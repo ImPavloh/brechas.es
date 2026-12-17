@@ -4,6 +4,7 @@ import { millones, numero, porcentaje } from '../data/aepd-formato'
 
 const {
   mes,
+  mesSolo,
   year,
   previo,
   recibidas,
@@ -32,7 +33,7 @@ const {
   </div>
   <div>
     <dt>
-      notificaciones en lo que va de {year}
+      notificaciones de enero a {mesSolo} de {year}
       <small>
         <b>{numero(totalPrevio)}</b> en todo {previo}
       </small>

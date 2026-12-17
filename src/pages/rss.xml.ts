@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
   const xmlItems = items.map((b) => {
     const link = `${origin}/brecha/${b.slug}/`
     const titulo = escapar(b.titulo)
-    const descripcion = escapar(`${b.nombre} · Riesgo ${b.riesgo}. ${b.resumen}`)
+    const descripcion = escapar(`${b.nombre} · riesgo ${b.riesgo.toLowerCase()}. ${b.resumen}`)
     return `    <item>
       <title>${titulo}</title>
       <link>${link}</link>

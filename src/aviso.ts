@@ -134,9 +134,9 @@ window.addEventListener('pageshow', iniciar)
 fetch('/api/correo')
   .then((res) => res.json())
   .then(({ activo }) => {
-    if (activo) {
-      document.getElementById('correo')!.hidden = false
-      document.getElementById('pendiente')!.hidden = true
+    if (!activo) {
+      document.getElementById('correo')!.hidden = true
+      document.getElementById('pendiente')!.hidden = false
     }
   })
   .catch(() => {})
