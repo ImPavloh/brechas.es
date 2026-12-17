@@ -82,7 +82,7 @@ function registroEstaticoPlugin() {
             b.fecha,
             riesgos.indexOf(b.riesgo),
             b.resumen,
-            normalizar(b.titulo + ' ' + b.datos),
+            normalizar(b.datos + ' ' + b.titulo),
             b.revisar ? 1 : 0,
           ]),
         }
