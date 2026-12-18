@@ -42,6 +42,8 @@ Estos iconos proceden de Wikimedia Commons, están redimensionados y conservan s
 
 - [Guardia Civil](https://commons.wikimedia.org/wiki/File:Emblem_of_the_Spanish_Civil_Guard.svg), de Heralder, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [Paracuellos de Jarama](https://commons.wikimedia.org/wiki/File:Escudo_de_Paracuellos_del_Jarama.svg), de SanchoPanzaXXI, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [Arganda del Rey](https://commons.wikimedia.org/wiki/File:Escudo_de_Arganda_del_Rey.svg), de SanchoPanzaXXI, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [Senado](https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_the_Senate_of_Spain.svg), de Heralder, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [CNMC](https://commons.wikimedia.org/wiki/File:CNMC_logo_2.png), de CNMC, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [Junta de Andalucía](https://commons.wikimedia.org/wiki/File:Emblema_de_la_Junta_de_Andaluc%C3%ADa_2020.svg), de Basque mapping, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [Melilla](https://commons.wikimedia.org/wiki/File:Escudo_de_Melilla_%28Espa%C3%B1a%29.svg), de Erlenmeyer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
