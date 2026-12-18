@@ -99,5 +99,6 @@ export function descripcionEmpresa(
     historial + ' Consulta los datos afectados y las fuentes.',
     historial + ' Consulta las fuentes.',
     historial,
+    `${nombre} registra ${casos.length} brechas documentadas, la última del ${fecha(casos[0].fecha)}. Consulta los datos afectados y las fuentes.`,
   )
 }
