@@ -1,4 +1,4 @@
-// Contornos simplificados de las comunidades autónomas (es-atlas, licencia MIT / IGN).
+// Contornos simplificados de las comunidades autónomas. Origen y licencias en mapa.LICENSE.txt.
 export interface Region {
   nombre: string
   d: string
