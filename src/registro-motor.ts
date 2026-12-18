@@ -308,9 +308,9 @@ export async function actualizar(
   const vista = objetivo?.vista ?? vistaActual()
   const filtros = objetivo?.filtros ?? filtrosFormulario()
   const url = historial ? location.pathname + location.search : ruta(vista, filtros)
+  const turno = ++peticionId
   if (!historial && url === actual) return
 
-  const turno = ++peticionId
   const datos = await cargarDatos()
   if (turno !== peticionId) return
   if (!datos) {
