@@ -18,17 +18,11 @@ const color = (valor: number) => {
   const b = Math.round(222 + (33 - 222) * t)
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`
 }
-const etiqueta = (nombre: string, valor: number) =>
-  `${nombre}: ${numero(valor)} ${valor === 1 ? 'notificación' : 'notificaciones'} (${porcentaje(valor, total)})`
 ---
 
-<div class="mapa-caja">
-  <svg
-    class="mapa"
-    viewBox="0 0 510 420"
-    role="img"
-    aria-label="Mapa de notificaciones por comunidad y ciudad autónoma"
-  >
+{/* La lista contigua da los mismos datos con texto: el mapa no entra en el recorrido del teclado. */}
+<div class="mapa-caja" aria-hidden="true">
+  <svg class="mapa" viewBox="0 0 510 420">
     <path class="marco-canarias" d="M8 346h122v60" />
     <text class="etiqueta-mapa" x="12" y="339">Canarias</text>
     {regiones.map(({ nombre, d, x, y }) => {
@@ -44,9 +38,6 @@ const etiqueta = (nombre: string, valor: number) =>
           data-p={porcentaje(valor, total)}
           data-x={x}
           data-y={y}
-          tabindex="0"
-          role="button"
-          aria-label={etiqueta(nombre, valor)}
         />
       )
     })}
@@ -61,9 +52,6 @@ const etiqueta = (nombre: string, valor: number) =>
           data-p={porcentaje(valor, total)}
           data-x={x}
           data-y={y}
-          tabindex="0"
-          role="button"
-          aria-label={etiqueta(nombre, valor)}
         >
           <circle cx={x} cy={y} r="7" fill={color(valor)} />
           <text class="etiqueta-mapa" x={lx} y={ly} text-anchor="middle">
@@ -74,7 +62,7 @@ const etiqueta = (nombre: string, valor: number) =>
     })}
   </svg>
   <output hidden></output>
-  <div class="escala" aria-hidden="true">
+  <div class="escala">
     <span>0</span>
     <span class="barra-escala"></span>
     <span>{numero(maximo)}</span>

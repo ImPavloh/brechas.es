@@ -144,18 +144,19 @@ export function iniciarMapa() {
     for (const [nombre, region] of regiones) {
       region.addEventListener('pointerenter', () => mostrar(nombre), { passive: true })
       region.addEventListener('pointerdown', () => mostrar(nombre), { passive: true })
-      region.addEventListener('focus', () => mostrar(nombre))
-      region.addEventListener('blur', () => {
-        if (activa === nombre) mostrar('')
-      })
-      region.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') mostrar('')
-      })
     }
 
     svg.addEventListener('pointerleave', (event) => {
       if (event.pointerType !== 'touch') mostrar('')
     })
+    // En pantallas táctiles, la lectura se cierra al tocar fuera de las comunidades.
+    document.addEventListener(
+      'pointerdown',
+      ({ target }) => {
+        if (!(target as Element).closest('.mapa .region, .territorio .barras li')) mostrar('')
+      },
+      { passive: true },
+    )
 
     for (const [nombre, li] of filas) {
       li.addEventListener('pointerenter', () => mostrar(nombre), { passive: true })

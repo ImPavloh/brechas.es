@@ -124,22 +124,16 @@
   transform-origin: center;
 }
 .mapa path.region:hover,
-.mapa path.region.activa,
-.mapa path.region:focus-visible {
+.mapa path.region.activa {
   stroke: var(--ink);
   stroke-width: 1.75;
   filter: brightness(0.94);
-  outline: none;
 }
 .mapa .ciudad:hover circle,
-.mapa .ciudad.activa circle,
-.mapa .ciudad:focus-visible circle {
+.mapa .ciudad.activa circle {
   stroke: var(--ink);
   stroke-width: 1.75;
   transform: scale(1.18);
-}
-.mapa .ciudad:focus-visible {
-  outline: none;
 }
 .mapa-caja output {
   position: absolute;
