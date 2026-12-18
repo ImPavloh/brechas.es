@@ -2,11 +2,17 @@
 export type Trazo = [color: string, d: string]
 const fondo = 'M0 0h18v12H0z'
 
-// Cada franja llega hasta el final y la siguiente la tapa.
+// Cada franja sigue un píxel por debajo de la siguiente para que no quede una línea entre ambas. Si llegara
+// hasta el final, su color asomaría en las esquinas redondeadas.
+const franjas = (total: number, colores: string[], trazo: (desde: number, hasta: number) => string) =>
+  colores.map((color, i): Trazo => {
+    const ancho = total / colores.length
+    return [color, trazo(i * ancho, Math.min(total, (i + 1) * ancho + 1))]
+  })
 const filas = (...colores: string[]) =>
-  colores.map((color, i): Trazo => [color, `M0 ${(i * 12) / colores.length}h18v12H0z`])
+  franjas(12, colores, (desde, hasta) => `M0 ${desde}h18V${hasta}H0z`)
 const columnas = (...colores: string[]) =>
-  colores.map((color, i): Trazo => [color, `M${(i * 18) / colores.length} 0h18v12h-18z`])
+  franjas(18, colores, (desde, hasta) => `M${desde} 0H${hasta}v12H${desde}z`)
 const cruz = (color: string, brazos: string): Trazo[] => [
   [color, fondo],
   [brazos, 'M0 5h5V0h2v5h11v2H7v5H5V7H0z'],
@@ -66,7 +72,7 @@ export const banderas: Record<string, Trazo[]> = {
   'Países Bajos': filas('#a12', '#fff', '#248'),
   Polonia: filas('#fff', '#d13'),
   Portugal: [
-    ['#d11', fondo],
+    ['#d11', 'M6 0h12v12H6z'],
     ['#063', 'M0 0h7v12H0z'],
     ['#fd0', 'M7 3.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z'],
     ['#d11', 'M5.5 4.5h3v2q0 1-1.5 1.5-1.5-.5-1.5-1.5z'],

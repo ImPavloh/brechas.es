@@ -73,7 +73,9 @@
   height: 12px;
   margin-right: 8px;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px #0002;
+  /* Por dentro: el texto recorta lo que sobresale. */
+  outline: 1px solid #0002;
+  outline-offset: -1px;
   vertical-align: -1px;
 }
 .territorio {
