@@ -54,7 +54,7 @@ const url = '/empresa/' + b.empresa + '/'
     <p>{b.hechos}</p>
     <h2>Qué datos pudieron quedar expuestos</h2>
     <p>{b.datos}</p>
-    <h2>Qué hizo la empresa</h2>
+    <h2>Qué hizo {b.publica === 'organismo' ? 'la entidad' : 'la empresa'}</h2>
     <p>{b.respuesta}</p>
     <h2>Qué puedes hacer</h2>
     <p>{b.consejo}</p>
