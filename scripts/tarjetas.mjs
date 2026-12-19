@@ -7,6 +7,8 @@ import { encodePng8 } from './png8.mjs'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
 import { claveSector, ruta } from '../src/data/filtros.ts'
+import { datos, datosConGuia } from '../src/data/guias.ts'
+import { guias } from '../src/data/guias-textos.ts'
 
 const sha1 = (partes) => {
   const h = createHash('sha1')
@@ -23,7 +25,7 @@ async function enParalelo(elementos, limite, tarea) {
 }
 
 export async function tarjetas({ dir }) {
-  const { brechas, empresas, historial } = leerRegistro()
+  const { brechas, empresas, historial, origenes, sanciones } = leerRegistro()
   const carpetaCache = '.astro/cache-tarjetas'
   await mkdir(carpetaCache, { recursive: true })
 
@@ -244,6 +246,20 @@ export async function tarjetas({ dir }) {
       '/manifiesto/',
       'Manifiesto ciudadano por la protección de datos',
       'Ocho peticiones ciudadanas',
+    ),
+    resumen('/guias/', 'Qué hacer si se han filtrado tus datos', 'Guías paso a paso'),
+    ...datos.map((dato) => resumen(datosConGuia[dato].ruta, guias[dato].titulo, 'Guía paso a paso')),
+    resumen('/mis-empresas/', 'Qué datos tuyos pueden circular', 'La lista no sale de tu navegador'),
+    resumen('/plazos/', 'Cuánto tardan las empresas en avisar', 'Del incidente al aviso, en días'),
+    resumen(
+      '/proveedores/',
+      'Proveedores atacados: un fallo, muchas empresas',
+      origenes.length + ' orígenes identificados',
+    ),
+    resumen(
+      '/sanciones/',
+      'Multas y sanciones por brechas de datos',
+      sanciones.filter((s) => s.tipo === 'multa').length + ' multas',
     ),
   ]
 

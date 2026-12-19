@@ -10,6 +10,7 @@ import {
   type Empresa,
   type Resumen,
 } from './registro'
+import { sinResultados } from './sin-resultados'
 import { conMarca } from './textos'
 
 const entidadesHtml: Record<string, string> = {
@@ -125,7 +126,8 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
 
   let resultados: string
   if (!brechas.length) {
-    resultados = `<div id="empty"><p>Sin resultados para esta búsqueda.</p><a href="${esc(ruta(vista))}">Ver todo el registro</a></div>`
+    const [todas, sinFiltros] = await Promise.all([datos.empresas(), datos.filtrar({ q: filtros.q })])
+    resultados = sinResultados(vista, filtros, todas, sinFiltros.length)
   } else if (porEmpresa) {
     const filas = empresas
       .map(

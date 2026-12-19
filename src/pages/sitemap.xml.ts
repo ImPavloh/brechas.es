@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
 import { claveSector, ruta } from '../data/filtros'
+import { datos, datosConGuia } from '../data/guias'
+import { revisionGuias } from '../data/guias-textos'
 
 export const prerender = true
 
@@ -20,7 +22,14 @@ export const GET: APIRoute = ({ site }) => {
   const ultima = reciente(brechas)
   const paths: [string, string?][] = [
     ['/', ultima],
-    ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/'].map((path): [string] => [path]),
+    ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/', '/mis-empresas/'].map(
+      (path): [string] => [path],
+    ),
+    ...['/plazos/', '/proveedores/', '/sanciones/'].map((path): [string, string] => [path, ultima]),
+    ...['/guias/', ...datos.map((dato) => datosConGuia[dato].ruta)].map((path): [string, string] => [
+      path,
+      revisionGuias,
+    ]),
     ...(['brechas', 'empresas'] as const).flatMap((vista): [string, string][] => [
       [ruta(vista), ultima],
       ...fechasAnio.map(([anio, fecha]): [string, string] => [ruta(vista, { anio }), fecha]),

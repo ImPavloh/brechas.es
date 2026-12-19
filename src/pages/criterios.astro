@@ -38,6 +38,32 @@ import { autor } from '../data/autor'
       resume datos afectados o potencialmente expuestos. Consulta cada ficha para conocer los matices.
       Solo mencionamos sanciones cuando hay una fuente que las documenta.
     </p>
+    <h2 id="datos">Qué datos se expusieron</h2>
+    <p>
+      Cada ficha enlaza a las <a href="/guias/">guías</a> de los datos que pudieron quedar expuestos:
+      salud, documento de identidad, tarjeta, IBAN, contraseña y contacto. Nos basamos en lo que dice el
+      aviso o la autoridad. Si la entidad no lo ha aclarado, no lo suponemos.
+    </p>
+    <h2 id="plazos">Cómo contamos los días hasta el aviso</h2>
+    <p>
+      Restamos la fecha del aviso a los afectados, o la primera publicación si no la conocemos, de la del
+      incidente y de la del día en que la entidad lo detectó. Solo usamos días exactos que figuran en una
+      fuente. Si el ataque duró varios días, contamos desde el primero. Más días no significan que la
+      entidad haya incumplido la ley. Los resultados están en <a href="/plazos/">Plazos</a>.
+    </p>
+    <h2 id="origen">Cuándo agrupamos brechas por proveedor</h2>
+    <p>
+      Solo si una fuente relaciona los casos o nombra al proveedor. Si la entidad dice que fue un
+      proveedor y no cuál, lo contamos aparte. Usar el mismo proveedor no basta. Están en
+      {' '}<a href="/proveedores/">Proveedores</a>.
+    </p>
+    <h2 id="sanciones">Cómo contamos las sanciones</h2>
+    <p>
+      Mostramos el importe que fijó la autoridad y, si lo conocemos, lo que se pagó tras las reducciones.
+      La suma usa el primero y solo incluye a las autoridades españolas. Los recursos pueden cambiar el
+      resultado después. Si encuentras una sentencia que lo haga, <a href="/avisar/">avísanos</a>. Las
+      resoluciones están enlazadas en <a href="/sanciones/">Sanciones</a>.
+    </p>
     <h2 id="riesgo">Cómo estimamos el riesgo</h2>
     <p>
       Es una orientación editorial según el posible daño para una persona. Puede cambiar al conocerse
@@ -119,12 +145,30 @@ import { autor } from '../data/autor'
       No tratamos como sector público a los colegios profesionales, las mutuas de accidentes de
       trabajo, los partidos, los sindicatos ni las federaciones deportivas.
     </p>
+    <h2 id="mis-empresas">Privacidad de «Mis empresas»</h2>
+    <p>
+      La lista de <a href="/mis-empresas/">Mis empresas</a> se guarda en el almacenamiento local de tu
+      navegador, sin cookies. Para enseñarte los resultados, tu navegador descarga el registro entero y
+      lo filtra él mismo, así que no nos llega qué empresas has marcado. Por eso tampoco verás allí sus logos: pedirlos
+      uno a uno las delataría. Si abres una ficha o un
+      historial, el servidor recibe esa visita como cualquier otra. Puedes borrar la lista cuando
+      quieras. Quien use este mismo navegador también podrá verla.
+    </p>
+    <p>
+      El correo para preguntar a una empresa se abre en tu programa de correo. No pasa por nosotros.
+    </p>
     <h2 id="privacidad">Privacidad de los avisos</h2>
     <p>
       En las listas, el buscador filtra el registro en tu navegador. Si buscas desde la portada o abres
       un enlace con una búsqueda, la consulta llega al servidor. Evita introducir datos personales. Las
-      búsquedas no se guardan en la caché compartida. Cloudflare puede usar cookies de seguridad para
-      detectar abusos. Esta web no usa analítica de terceros.
+      búsquedas no se guardan en la caché compartida. Esta web no usa analítica de terceros.
+    </p>
+    <h3 id="cookies">Cookies</h3>
+    <p>
+      No usamos cookies propias, de publicidad ni de analítica. Solo hay una excepción: al abrir el
+      <a href="/avisar/">formulario de avisos</a>, Cloudflare guarda la cookie <code>cf_clearance</code>,
+      que distingue a las personas de los bots y evita mensajes automáticos. Si detecta un abuso,
+      Cloudflare también puede usarla en otras páginas.
     </p>
     <p>
       El formulario cifra el texto en tu navegador. El buzón guarda el mensaje cifrado durante un máximo

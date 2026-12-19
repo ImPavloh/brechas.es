@@ -1,0 +1,36 @@
+---
+import '../styles/portada-ayuda.css'
+import Icon from './Icon.astro'
+import { datos, datosConGuia } from '../data/guias'
+
+const paginas = [
+  ['/mis-empresas/', 'Mis empresas', 'Marca de cuáles eres cliente y mira qué datos tuyos pueden circular.'],
+  ['/plazos/', 'Cuánto tardan en avisar', 'Los días que pasan entre el incidente y el aviso.'],
+  ['/sanciones/', 'Multas y sanciones', 'Importe, qué pasó y enlace a cada resolución.'],
+  ['/proveedores/', 'Proveedores atacados', 'Un solo ataque que expuso datos de varias empresas.'],
+]
+---
+
+<section class="tus-datos" aria-labelledby="tus-datos">
+  <h2 id="tus-datos">¿Se han filtrado tus datos?</h2>
+  <p>Elige qué ha salido y te decimos qué hacer primero.</p>
+  <ul class="guias-portada">
+    {datos.map((d) => (
+      <li>
+        <a href={datosConGuia[d].ruta}>{datosConGuia[d].nombre}</a>
+      </li>
+    ))}
+  </ul>
+  <ul class="paginas">
+    {paginas.map(([ruta, titulo, texto]) => (
+      <li>
+        <a href={ruta}>
+          <strong>
+            {titulo} <Icon name="arrow" size={17} />
+          </strong>
+          <span>{texto}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -15,7 +15,9 @@ export async function estilos({ dir }) {
         ? '/brecha/*'
         : ruta.startsWith('/empresa/')
           ? '/empresa/*'
-          : ruta
+          : ruta.startsWith('/guias/')
+            ? '/guias/*'
+            : ruta
       if (!linksPorRuta.has(clave)) {
         const hints = []
         for (const [, href] of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g))

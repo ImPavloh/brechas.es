@@ -2,9 +2,12 @@
 import { brechas, empresas } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
+import '../../styles/ayuda.css'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
+import Mia from '../../components/Mia.astro'
+import Pregunta from '../../components/Pregunta.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import { claveSector, ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
@@ -31,7 +34,7 @@ export function getStaticPaths() {
 }
 
 const { empresa } = Astro.props
-const { id, nombre, sector, casos, casosSector } = empresa
+const { id, nombre, sector, privacidad, casos, casosSector } = empresa
 const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
 const entidades = new Set<string>()
@@ -67,6 +70,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
     </div>
     <h1>Historial de {nombre}</h1>
     <p>{resumen}</p>
+    <Mia {id} />
     {casos.map((c) => (
       <a class="case" href={'/brecha/' + slug(c) + '/'}>
         <div class="meta">
@@ -84,6 +88,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
         </span>
       </a>
     ))}
+    <Pregunta {nombre} {privacidad} />
     {cercanos.length > 0 && (
       <section aria-labelledby="sector">
         <h2 id="sector">{sector} en el registro</h2>
@@ -110,3 +115,4 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
     </p>
   </article>
 </Layout>
+<script src="../../ficha.ts"></script>

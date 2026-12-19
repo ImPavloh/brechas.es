@@ -773,10 +773,24 @@ input[type='checkbox'] {
   transition-duration: 0.12s;
 }
 #empty {
+  max-width: 560px;
+  margin: auto;
+  padding: 56px 0;
   text-align: center;
-  padding: 60px 0;
+  text-wrap: pretty;
 }
-#empty p {
-  font: 24px var(--serif);
-  margin-bottom: 12px;
+#empty p + p {
+  margin-top: 14px;
+}
+#empty .titular {
+  font: 24px/1.3 var(--serif);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#empty .sugerencia {
+  font-size: 18px;
+}
+#empty .sugerencia a {
+  font-weight: 600;
 }

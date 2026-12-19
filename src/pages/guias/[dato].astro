@@ -1,0 +1,107 @@
+---
+import { brechas } from 'virtual:registro-estatico'
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import '../../styles/ayuda.css'
+import Enlazado from '../../components/Enlazado.astro'
+import Externo from '../../components/Externo.astro'
+import Icon from '../../components/Icon.astro'
+import Pregunta from '../../components/Pregunta.astro'
+import { datos, datosConGuia } from '../../data/guias'
+import { guias, revisionGuias } from '../../data/guias-textos'
+import { fecha } from '../../data/registro'
+
+export const prerender = true
+
+export function getStaticPaths() {
+  return datos.map((dato) => ({
+    params: { dato: datosConGuia[dato].ruta.split('/')[2] },
+    props: { dato },
+  }))
+}
+
+const { dato } = Astro.props
+const guia = guias[dato]
+const casos = brechas.filter((b) => b.expuestos.includes(dato))
+---
+
+<Layout title={guia.titulo} description={guia.descripcion} modified={revisionGuias}>
+  <article>
+    <a class="back" href="/guias/">
+      <Icon name="back" />
+      Todas las guías
+    </a>
+    <h1>{guia.titulo}</h1>
+    {guia.entrada.map((texto) => (
+      <p>
+        <Enlazado {texto} />
+      </p>
+    ))}
+    <h2>Qué hacer ahora</h2>
+    <ol class="pasos">
+      {guia.ahora.map(([titulo, texto]) => (
+        <li>
+          <h3>{titulo}</h3>
+          <p>
+            <Enlazado {texto} />
+          </p>
+        </li>
+      ))}
+    </ol>
+    <h2>{guia.usado.titulo}</h2>
+    <ul class="pasos">
+      {guia.usado.pasos.map(([titulo, texto]) => (
+        <li>
+          <h3>{titulo}</h3>
+          <p>
+            <Enlazado {texto} />
+          </p>
+        </li>
+      ))}
+    </ul>
+    <h2>Lo que no hace falta</h2>
+    <ul>
+      {guia.innecesario.map((texto) => (
+        <li>
+          <Enlazado {texto} />
+        </li>
+      ))}
+    </ul>
+    <Pregunta />
+    <h2>Últimas brechas con este dato</h2>
+    <p>
+      En el registro hay {casos.length} {casos.length === 1 ? 'brecha' : 'brechas'} que pudieron
+      exponerlo. Las más recientes:
+    </p>
+    <ul>
+      {casos.slice(0, 5).map((b) => (
+        <li>
+          <a href={`/brecha/${b.slug}/`}>{b.nombre}</a> · {fecha(b.fecha)}
+        </li>
+      ))}
+    </ul>
+    <h2>Otras guías</h2>
+    <ul>
+      {datos
+        .filter((d) => d !== dato)
+        .map((d) => (
+          <li>
+            <a href={datosConGuia[d].ruta}>{datosConGuia[d].nombre}</a>
+          </li>
+        ))}
+    </ul>
+    <h2>Fuentes</h2>
+    <ul class="sources">
+      {guia.fuentes.map(([nombre, url]) => (
+        <li>
+          <Externo href={url}>{nombre}</Externo>
+        </li>
+      ))}
+    </ul>
+    <p class="note">
+      Guía contrastada con sus fuentes el <time datetime={revisionGuias}>{fecha(revisionGuias)}</time>. Es
+      información general, no asesoramiento legal.
+    </p>
+  </article>
+</Layout>
+<script src="../../ficha.ts"></script>

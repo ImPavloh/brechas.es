@@ -55,11 +55,14 @@ const publisher = {
   },
 }
 const organization = article?.company ?? company
-const parent =
-  article || company || path.startsWith('/empresas/')
-    ? { name: 'Empresas', item: absolute('/empresas/') }
-    : { name: 'Brechas', item: absolute('/brechas/') }
+const guia = path.startsWith('/guias/') && path !== '/guias/'
+const parent = guia
+  ? { name: 'Guías', item: absolute('/guias/') }
+  : article || company || path.startsWith('/empresas/')
+      ? { name: 'Empresas', item: absolute('/empresas/') }
+      : { name: 'Brechas', item: absolute('/brechas/') }
 const nested =
+  guia ||
   article ||
   company ||
   (path.startsWith('/brechas/') && path !== '/brechas/') ||
@@ -168,7 +171,17 @@ const pie: [string, [string, string][]][] = [
     [
       ['Brechas', '/brechas/'],
       ['Empresas', '/empresas/'],
+      ['Proveedores', '/proveedores/'],
+      ['Sanciones', '/sanciones/'],
+      ['Plazos', '/plazos/'],
       ['Estadísticas', '/estadisticas/'],
+    ],
+  ],
+  [
+    'Para ti',
+    [
+      ['Guías', '/guias/'],
+      ['Mis empresas', '/mis-empresas/'],
       ['Canal RSS', '/rss.xml'],
     ],
   ],
@@ -269,6 +282,15 @@ const pie: [string, [string, string][]][] = [
         </a>
       )}
       <nav aria-label="Principal">
+        {path === '/mis-empresas/' ? (
+          <a href="/" class="action">
+            <Icon name="back" /> Portada
+          </a>
+        ) : (
+          <a href="/mis-empresas/" class="action">
+            <Icon name="marcador" /> Mis empresas
+          </a>
+        )}
         {path === '/estadisticas/' ? (
           <a href="/" class="action">
             <Icon name="back" /> Portada
@@ -352,7 +374,8 @@ const pie: [string, [string, string][]][] = [
           ))}
         </nav>
         <p class="credito">
-          Creado por <a href="/criterios/#responsable">midudev</a>, sin patrocinadores.
+          Creado por <a href="/criterios/#responsable">midudev</a>, sin patrocinadores. Esta web no usa
+          cookies, salvo <a href="/criterios/#cookies">la de seguridad del formulario de avisos</a>.
         </p>
       </div>
     </footer>

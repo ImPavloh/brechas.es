@@ -6,6 +6,7 @@ import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
 import { codigoTransiciones } from './src/data/transiciones.ts'
+import { codigoDatos, leerDatos } from './src/data/guias.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
@@ -31,7 +32,14 @@ function registroEstaticoPlugin() {
     load(origen) {
       if (origen !== resuelto) return
       if (!cache) {
-        const { brechas: brechasRaw, empresas: empresasRaw, fuentes: fuentesRaw } = leerRegistro()
+        const {
+          brechas: brechasRaw,
+          empresas: empresasRaw,
+          fuentes: fuentesRaw,
+          origenes,
+          sanciones,
+        } = leerRegistro()
+        const sancionPorSlug = new Map(sanciones.map((s) => [s.empresa + '-' + s.fecha, s]))
         const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
         const fuentesPorSlug = new Map()
         for (const f of fuentesRaw) {
@@ -62,6 +70,14 @@ function registroEstaticoPlugin() {
             consejo: b.consejo,
             revision: b.revision,
             revisar: b.revisar,
+            expuestos: leerDatos(b.expuestos),
+            incidente: b.incidente,
+            deteccion: b.deteccion,
+            aviso: b.aviso ?? b.fecha,
+            origen: b.origen,
+            proveedor_anonimo: b.proveedor_anonimo,
+            privacidad: e.privacidad,
+            sancion: sancionPorSlug.get(s) ?? null,
             slug: s,
             fuentes: fuentesPorSlug.get(s) ?? [],
           }
@@ -84,9 +100,10 @@ function registroEstaticoPlugin() {
             b.resumen,
             normalizar(b.datos + ' ' + b.titulo),
             b.revisar ? 1 : 0,
+            codigoDatos(b.expuestos),
           ]),
         }
-        cache = `export const brechas = ${JSON.stringify(brechas)};\nexport const empresas = ${JSON.stringify(empresasRaw)};\nexport const registroCliente = ${JSON.stringify(registroCliente)};`
+        cache = `export const brechas = ${JSON.stringify(brechas)};\nexport const empresas = ${JSON.stringify(empresasRaw)};\nexport const origenes = ${JSON.stringify(origenes)};\nexport const registroCliente = ${JSON.stringify(registroCliente)};`
       }
       return cache
     },

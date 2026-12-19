@@ -1,0 +1,11 @@
+---
+interface Props {
+  id: string
+}
+---
+
+<p class="mia">
+  <button class="boton secundario" type="button" data-mia={Astro.props.id} hidden>Añadir a mis empresas</button>
+  <a id="ver-mias" href="/mis-empresas/" hidden>Ver mis empresas</a>
+  <small hidden>Se guarda solo en tu dispositivo. No se envía a Internet.</small>
+</p>

@@ -3,7 +3,11 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
 import { claveSector, ruta } from '../src/data/filtros.ts'
+import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
 import { medios } from '../src/data/medios.ts'
+import { parecidos } from '../src/data/parecidos.ts'
+import { diasHastaAviso } from '../src/data/plazos.ts'
+import { correo, solicitud } from '../src/data/pregunta.ts'
 import { graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
@@ -14,7 +18,7 @@ import {
   tituloEmpresa,
 } from '../src/data/textos.ts'
 
-const { brechas, empresas, historial, fuentes } = leerRegistro()
+const { brechas, empresas, historial, fuentes, origenes, sanciones } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
@@ -31,6 +35,42 @@ const etiquetadas = new Set(
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
+
+// Datos expuestos, plazos y origen de cada brecha.
+const porOrigen = new Set(origenes.map((o) => o.id))
+for (const b of brechas) {
+  leerDatos(b.expuestos)
+  const aviso = b.aviso ?? b.fecha
+  for (const dia of [b.incidente, b.deteccion, aviso])
+    assert(!dia || new Date(dia).toISOString().startsWith(dia), `Fecha ${dia} en ${slug(b)}`)
+  assert(!b.incidente || !b.deteccion || b.incidente <= b.deteccion, 'Detección anterior en ' + slug(b))
+  const { incidente, deteccion } = diasHastaAviso({ ...b, aviso })
+  assert(incidente === null || incidente >= 0, 'Incidente posterior al aviso en ' + slug(b))
+  assert(deteccion === null || deteccion >= 0, 'Detección posterior al aviso en ' + slug(b))
+  assert(!b.origen || porOrigen.has(b.origen), 'Origen desconocido en ' + slug(b))
+  assert(!b.origen || !b.proveedor_anonimo, 'El proveedor se conoce en ' + slug(b))
+}
+for (const id of porOrigen)
+  assert(
+    brechas.some((b) => b.origen === id),
+    'Origen sin brechas: ' + id,
+  )
+for (const s of sanciones) {
+  if (s.url) new URL(s.url)
+  assert(s.tipo !== 'multa' || s.importe || s.pagado, 'Multa sin importe en ' + slug(s))
+  assert(!s.importe || !s.pagado || s.pagado <= s.importe, 'Pagó más que la multa en ' + slug(s))
+}
+// Algunos programas de correo cortan los enlaces más largos.
+for (const b of brechas) {
+  const { privacidad } = empresas.find((e) => e.id === b.empresa)
+  if (!privacidad) continue
+  assert.match(privacidad, /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, 'Correo de ' + b.empresa)
+  const { length } = correo(privacidad, solicitud(b.nombre, b.aviso ?? b.fecha))
+  assert(length <= 2000, `Correo de ${length} caracteres en ${slug(b)}`)
+}
+assert.equal(parecidos('iberdola', empresas)[0].id, 'iberdrola')
+assert.deepEqual(parecidos('xyzw', empresas), [])
+
 for (const { id, url } of medios) {
   accessSync(`public/medios/${id}.svg`)
   new URL(url)
@@ -105,6 +145,12 @@ if (host) {
     '/criterios/',
     '/estadisticas/',
     '/avisar/',
+    '/guias/',
+    ...datos.map((dato) => datosConGuia[dato].ruta),
+    '/mis-empresas/',
+    '/plazos/',
+    '/proveedores/',
+    '/sanciones/',
   ]
   const seguridad = [
     'Content-Security-Policy',
@@ -277,6 +323,8 @@ if (host) {
       const caso = brechas.find((b) => path === `/brecha/${slug(b)}/`)
       assert.equal(etiquetas, Number(!!conEtiquetas(caso)), path)
       assert.equal(contar(html, /class="etiqueta pendiente"/g), Number(!!caso.revisar), path)
+      for (const dato of leerDatos(caso.expuestos))
+        assert(html.includes(`href="${datosConGuia[dato].ruta}"`), 'Guía en ' + path)
     } else if (tipo === 'empresa') {
       // La empresa lleva las suyas en la cabecera y cada caso abierto, la de alcance por confirmar.
       const abiertos = historial.get(empresa).filter((b) => b.revisar).length
@@ -284,6 +332,12 @@ if (host) {
     } else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
     else if (path === '/brechas/') assert.equal(etiquetas, brechas.filter(conEtiquetas).length, path)
     if (path === '/estadisticas/') assert(page.mainEntity.license, path)
+    // Cada fila enlaza su ficha una sola vez.
+    const filas = {
+      '/sanciones/': sanciones.length,
+      '/proveedores/': brechas.filter((b) => b.origen || b.proveedor_anonimo).length,
+    }[path]
+    if (filas) assert.equal(contar(html, /href="\/brecha\//g), filas, path)
     if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
   }
 
@@ -312,6 +366,11 @@ if (host) {
   }
   const busqueda = await (await pedir(combinada)).text()
   assert(busqueda.includes('noindex') && contar(busqueda, /href="\/brecha\//g) > 0)
+  // Una búsqueda sin resultados propone nombres parecidos y cómo avisar.
+  for (const path of ['/brechas/?q=iberdola', '/empresas/?q=iberdola']) {
+    const [, vacia] = (await (await pedir(path)).text()).split('id="empty"')
+    assert(vacia.includes('href="/empresa/iberdrola/"') && vacia.includes('href="/avisar/"'), path)
+  }
   for (const path of [
     '/brechas/sector-nada/',
     '/brechas/nada/',

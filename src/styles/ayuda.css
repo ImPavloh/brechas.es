@@ -1,0 +1,180 @@
+/* Guías, solicitud a la empresa y botones de «Mis empresas». */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  font: 500 15px/1.3 var(--sans);
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.boton:hover {
+  border-color: var(--red);
+  background: var(--red);
+  color: white;
+}
+.boton.secundario {
+  background: white;
+  color: var(--ink);
+}
+.boton.secundario:hover {
+  color: var(--red);
+}
+.boton svg {
+  flex: none;
+}
+.botones,
+.mia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+.mia {
+  font: 400 15px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+}
+/* Sin JavaScript no hay botón y la línea sobra. */
+.mia:not(:has(:not([hidden]))) {
+  display: none;
+}
+.mia small {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mia [aria-pressed='true']::before {
+  content: '✓';
+}
+.pregunta {
+  margin-top: 48px;
+  padding: 28px;
+  border-radius: 12px;
+  background: #f6f6f5;
+}
+.pregunta h2 {
+  margin-top: 0;
+  font-size: 26px;
+}
+.pregunta .nota {
+  margin-top: 16px;
+  font: 400 14px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+  color: var(--muted);
+}
+.pregunta details {
+  margin-top: 16px;
+  font: 400 15px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+}
+.pregunta summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.pregunta summary:hover {
+  color: var(--red);
+}
+.pregunta pre {
+  margin: 12px 0 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.lista-guias {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+article .lista-guias li {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.lista-guias a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 16px;
+  padding: 16px 0;
+  text-decoration: none;
+}
+.lista-guias strong {
+  font-weight: 600;
+}
+.lista-guias span:not(.ic) {
+  grid-row: 2;
+  font: 400 14px/1.5 var(--sans);
+  letter-spacing: -0.015em;
+  color: var(--muted);
+}
+.lista-guias .ic {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+.pasos {
+  padding-left: 1.3em;
+}
+article .pasos > li {
+  margin-bottom: 22px;
+}
+.pasos h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+ol.pasos > li::marker {
+  font-weight: 600;
+  color: var(--red);
+}
+ul.pasos {
+  padding-left: 0;
+  list-style: none;
+}
+/* En la ficha, enlaces a la guía de cada dato expuesto. */
+.guias-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 500 14px/1.4 var(--sans);
+  letter-spacing: -0.015em;
+}
+article .guias-ficha li {
+  margin: 0;
+}
+.guias-ficha + p {
+  margin-top: 18px;
+}
+.guias-ficha a {
+  display: block;
+  padding: 9px 13px;
+  border: 1px solid #c9c6c0;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.guias-ficha a:hover {
+  border-color: var(--red);
+}
+@media (max-width: 760px) {
+  .pregunta {
+    margin-top: 40px;
+    padding: 22px 18px;
+  }
+  .pregunta h2 {
+    font-size: 23px;
+  }
+}

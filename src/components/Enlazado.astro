@@ -1,0 +1,21 @@
+---
+import Externo from './Externo.astro'
+
+/** Texto con enlaces escritos como [texto](url). */
+interface Props {
+  texto: string
+}
+const partes = Astro.props.texto.split(/\[([^\]]+)\]\(([^)]+)\)/)
+---
+
+{partes.map((parte, i) =>
+  i % 3 === 0 ? (
+    parte
+  ) : i % 3 === 1 ? (
+    partes[i + 1].startsWith('http') ? (
+      <Externo href={partes[i + 1]}>{parte}</Externo>
+    ) : (
+      <a href={partes[i + 1]}>{parte}</a>
+    )
+  ) : null,
+)}

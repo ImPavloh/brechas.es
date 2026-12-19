@@ -1,0 +1,50 @@
+---
+import Externo from './Externo.astro'
+import Icon from './Icon.astro'
+import { correo, modeloAepd, solicitud } from '../data/pregunta'
+
+interface Props {
+  nombre?: string
+  /** Correo de protección de datos de la entidad, si lo conocemos. */
+  privacidad?: string | null
+  /** Fecha del aviso de la brecha. */
+  aviso?: string
+}
+const { nombre, privacidad, aviso } = Astro.props
+const texto = solicitud(nombre, aviso)
+---
+
+<section class="pregunta" id="preguntar" aria-labelledby="preguntar-titulo">
+  <h2 id="preguntar-titulo">Pregunta {nombre ? `a ${nombre}` : 'a la empresa'} qué tiene de ti</h2>
+  <p>
+    Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. La
+    respuesta es gratis y, por norma general, debe llegar en un mes.
+  </p>
+  <div class="botones">
+    {privacidad && (
+      <a class="boton" href={correo(privacidad, texto)}>
+        <Icon name="mail" size={17} /> Escribir a {privacidad}
+      </a>
+    )}
+    <button class:list={['boton', privacidad && 'secundario']} type="button" data-copiar="solicitud" hidden>
+      Copiar el texto
+    </button>
+  </div>
+  {!privacidad && (
+    <p class="nota">
+      {nombre ? 'No tenemos el correo de su responsable de protección de datos.' : ''} Busca el correo en
+      la política de privacidad de su web. Suele empezar por «dpd», «dpo», «privacidad» o «protección de
+      datos».
+    </p>
+  )}
+  <details>
+    <summary>Ver el texto</summary>
+    <pre id="solicitud">{texto}</pre>
+  </details>
+  <p class="nota">
+    Es un resumen del <Externo href={modeloAepd}>modelo de la AEPD</Externo>. Escribe desde el correo con
+    el que te conoce la empresa y pon tu nombre antes de enviarlo. No mandes una copia de tu DNI si no te
+    la pide con un motivo. Si no contesta en un mes, puedes{' '}
+    <Externo href="https://sedeaepd.gob.es/">reclamar ante la AEPD</Externo>.
+  </p>
+</section>

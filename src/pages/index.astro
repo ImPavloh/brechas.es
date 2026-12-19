@@ -3,6 +3,7 @@ import Layout from '../components/Layout.astro'
 import '../styles/registro.css'
 import '../styles/portada.css'
 import '../styles/etiquetas-iconos.css'
+import Ayuda from '../components/Ayuda.astro'
 import AyudaRiesgo from '../components/AyudaRiesgo.astro'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
@@ -58,6 +59,7 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
       <a href="/criterios/#etiquetas">Qué significan los iconos</a>
     </p>
   </section>
+  <Ayuda />
   <Contexto />
   <Medios />
   <script src="../buscador-portada.ts"></script>

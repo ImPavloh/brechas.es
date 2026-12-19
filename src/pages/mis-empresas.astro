@@ -1,0 +1,114 @@
+---
+import { brechas, empresas } from 'virtual:registro-estatico'
+import Layout from '../components/Layout.astro'
+import '../styles/cifras.css'
+import '../styles/ayuda.css'
+import '../styles/registros.css'
+import Icon from '../components/Icon.astro'
+import Logo from '../components/Logo.astro'
+
+export const prerender = true
+
+const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
+const casos = (id: string) => porEmpresa.get(id)!
+const sugeridas = empresas
+  .filter((e) => !e.publica)
+  .sort(
+    (a, b) =>
+      casos(b.id).length - casos(a.id).length || casos(b.id)[0].fecha.localeCompare(casos(a.id)[0].fecha),
+  )
+  .slice(0, 8)
+---
+
+<Layout
+  title="Mis empresas: qué datos tuyos pueden circular"
+  description="Marca las empresas de las que eres cliente y mira sus brechas, qué datos se expusieron y qué hacer. La lista se guarda solo en tu dispositivo."
+>
+  <div class="cifras registros">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Mis empresas</h1>
+    <p class="entradilla">
+      Marca las empresas de las que eres o has sido cliente. Verás sus brechas, qué datos se expusieron y
+      qué puedes hacer.
+    </p>
+    <p class="local">
+      <Icon name="risk" />
+      <span>
+        <strong>Tu lista se guarda solo en este dispositivo y no se envía a Internet.</strong> No la
+        recibimos ni podemos verla. <a href="/criterios/#mis-empresas">Cómo funciona</a>.
+      </span>
+    </p>
+    <noscript>
+      <p class="aviso">
+        Esta página necesita JavaScript, porque tu lista no sale del navegador. También puedes buscar cada
+        empresa en <a href="/empresas/">el registro</a>.
+      </p>
+    </noscript>
+    <div id="mias" hidden>
+      <form id="anadir" role="search">
+        <label for="empresa">Añade una empresa</label>
+        <input
+          id="empresa"
+          type="search"
+          placeholder="Escribe su nombre"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="done"
+          aria-describedby="estado"
+        />
+        <ul id="resultados" class="elegir"></ul>
+        <p id="estado" class="aclaracion" role="status"></p>
+      </form>
+      <section id="sugeridas" aria-labelledby="sugeridas-titulo" hidden>
+        <h2 id="sugeridas-titulo">Empieza por aquí</h2>
+        <p class="aclaracion">Son las empresas con más brechas en el registro.</p>
+        <ul class="elegir">
+          {sugeridas.map(({ id, nombre }) => (
+            <li>
+              <button type="button" data-anadir={id}>
+                <Logo {id} size={24} loading="lazy" />
+                {nombre}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <div id="lista" hidden>
+        <section aria-labelledby="tuyas">
+          <h2 id="tuyas" tabindex="-1">Tu lista</h2>
+          <ul id="marcadas" class="elegir"></ul>
+          <button id="vaciar" class="enlace" type="button">Borrar la lista</button>
+        </section>
+        <section aria-labelledby="circulan">
+          <h2 id="circulan">Qué datos tuyos pueden circular</h2>
+          <p class="aclaracion">
+            Una brecha no siempre alcanza a todos los clientes. Esto es lo que se expuso o pudo exponerse
+            en cada empresa, no una prueba de que tus datos estén ahí. Solo la empresa puede confirmártelo.
+          </p>
+          <ul id="circulando" class="filas"></ul>
+        </section>
+        <section aria-labelledby="suyas">
+          <h2 id="suyas">Sus brechas</h2>
+          <ol id="casos" class="filas"></ol>
+        </section>
+        <section aria-labelledby="preguntales">
+          <h2 id="preguntales">Pregúntales qué tienen de ti</h2>
+          <p class="aclaracion">
+            Tienes derecho a saber qué datos tuyos guardan y si una brecha te ha afectado. En cada enlace
+            encontrarás un correo ya escrito.
+          </p>
+          <ul id="preguntas" class="elegir"></ul>
+        </section>
+      </div>
+    </div>
+    <p class="note">
+      El registro es parcial. Que una empresa no aparezca, o aparezca sin un dato, no significa que nunca
+      lo haya perdido. Si falta una brecha, <a href="/avisar/">avísanos</a>.
+    </p>
+  </div>
+  <script src="../mis-empresas.ts"></script>
+</Layout>

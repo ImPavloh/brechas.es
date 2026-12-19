@@ -12,6 +12,7 @@ import Logo from './Logo.astro'
 import * as datos from '../data/consultas'
 import { describir, ruta, type Filtros, type Vista } from '../data/filtros'
 import { fecha, slug } from '../data/registro'
+import { sinResultados } from '../data/sin-resultados'
 
 interface Props {
   vista: Vista
@@ -26,6 +27,15 @@ const [brechas, anios, sectores] = await Promise.all([
 ])
 const ids = new Set(brechas.map((b) => b.empresa))
 const empresas = porEmpresa ? await datos.empresas(ids) : []
+
+const vacio = brechas.length
+  ? ''
+  : sinResultados(
+      vista,
+      filtros,
+      await datos.empresas(),
+      (await datos.filtrar({ q: filtros.q })).length,
+    )
 
 const detalle = describir(filtros, vista, sectores)
 const titulo =
@@ -73,10 +83,7 @@ const total =
     <Buscador {vista} {anios} {sectores} {filtros} brechas={brechas.length} empresas={ids.size} vivo />
     <div id="resultados">
       {!brechas.length ? (
-        <div id="empty">
-          <p>Sin resultados para esta búsqueda.</p>
-          <a href={ruta(vista)}>Ver todo el registro</a>
-        </div>
+        <Fragment set:html={vacio} />
       ) : porEmpresa ? (
         <div id="empresas">
           <Leyenda {empresas} sprite />

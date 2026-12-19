@@ -36,11 +36,30 @@ declare module 'virtual:registro-estatico' {
     sector: string
     slug: string
     fechaMs: number
+    /** Datos que la ficha da por expuestos o posiblemente expuestos. */
+    expuestos: import('./data/guias').Dato[]
+    /** Días exactos documentados, o null si las fuentes no los dan. */
+    incidente: string | null
+    deteccion: string | null
+    aviso: string
+    /** Proveedor o ataque que causó la brecha. */
+    origen: string | null
+    /** 1 si se atribuye a un proveedor sin nombrarlo. */
+    proveedor_anonimo: number
+    privacidad: string | null
+    sancion: import('./data/registro').Sancion | null
   }
   export type EmpresaEstatica = import('./data/registro').Distintivos & {
     id: string
     nombre: string
     sector: string
+    /** Correo de protección de datos que la entidad ha dado a los afectados. */
+    privacidad: string | null
+  }
+  export interface Origen {
+    id: string
+    nombre: string
+    descripcion: string
   }
   export interface RegistroCliente {
     e: [
@@ -59,9 +78,12 @@ declare module 'virtual:registro-estatico' {
       resumen: string,
       extraNorm: string,
       revisar: 0 | 1,
+      /** Letras de los datos expuestos, como «dm». Ver codigoDatos en guias.ts. */
+      expuestos: string,
     ][]
   }
   export const brechas: BrechaEstatica[]
   export const empresas: EmpresaEstatica[]
+  export const origenes: Origen[]
   export const registroCliente: RegistroCliente
 }

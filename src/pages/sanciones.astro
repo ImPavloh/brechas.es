@@ -1,0 +1,156 @@
+---
+import { brechas } from 'virtual:registro-estatico'
+import Layout from '../components/Layout.astro'
+import '../styles/cifras.css'
+import '../styles/registros.css'
+import Externo from '../components/Externo.astro'
+import Fila from '../components/Fila.astro'
+import Icon from '../components/Icon.astro'
+import { numero } from '../data/aepd-formato'
+import { fecha } from '../data/registro'
+
+export const prerender = true
+
+const autoridades: Record<string, string> = {
+  AEPD: 'Agencia Española de Protección de Datos',
+  APDCAT: 'Autoridad Catalana de Protección de Datos',
+  CTPDA: 'Consejo de Transparencia y Protección de Datos de Andalucía',
+  AVPD: 'Autoridad Vasca de Protección de Datos',
+  DPC: 'Comisión de Protección de Datos de Irlanda',
+}
+const oficial = /(^|\.)(aepd\.es|apdcat\.cat|ctpdandalucia\.es|euskadi\.eus|dataprotection\.ie)$/
+const casos = brechas.flatMap((b) => {
+  if (!b.sancion) return []
+  const { sancion: s } = b
+  const enlace = s.url && {
+    url: s.url,
+    texto: oficial.test(new URL(s.url).hostname)
+      ? (s.tipo === 'multa' || s.expediente ? 'Resolución' : 'Documento') + (s.expediente ? ' ' + s.expediente : '')
+      : 'Fuente',
+  }
+  return [{ ...b, s, enlace }]
+})
+const multas = casos
+  .filter(({ s }) => s.tipo === 'multa')
+  .sort((a, b) => (b.s.importe ?? b.s.pagado ?? 0) - (a.s.importe ?? a.s.pagado ?? 0))
+const espanolas = multas.filter(({ s }) => s.autoridad !== 'DPC')
+const total = espanolas.reduce((suma, { s }) => suma + (s.importe ?? 0), 0)
+const rebajadas = espanolas.filter(({ s }) => s.importe && s.pagado)
+const ahorro = rebajadas.reduce((suma, { s }) => suma + s.importe! - s.pagado!, 0)
+const otras = casos.filter(({ s }) => s.tipo !== 'multa')
+const resultados = {
+  infraccion: 'Infracción declarada',
+  apercibimiento: 'Apercibimiento',
+  resolucion: 'Procedimiento resuelto',
+} as const
+const euros = (n: number) => numero(n) + ' €'
+---
+
+<Layout
+  title="Multas y sanciones por brechas de datos"
+  description={`Las ${multas.length} multas del registro, de mayor a menor: importe, qué pasó y enlace a la resolución. Y las infracciones de administraciones, que no pagan multa.`}
+>
+  <div class="cifras registros">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Multas por brechas de datos</h1>
+    <p class="entradilla">
+      Qué importe fijaron las autoridades de protección de datos, qué había pasado y dónde leer cada
+      resolución. Solo están los casos que recoge el registro.
+    </p>
+    <dl class="claves tres">
+      <div>
+        <dt>
+          de euros en multas de autoridades españolas
+          <small>
+            <b>{espanolas.length}</b> casos, antes de las reducciones
+          </small>
+        </dt>
+        <dd>{numero(Math.round(total / 1e5) / 10)} M</dd>
+      </div>
+      <div>
+        <dt>
+          de euros menos por pagar pronto o reconocer la responsabilidad
+          <small>
+            en <b>{rebajadas.length}</b> casos
+          </small>
+        </dt>
+        <dd>{numero(Math.round(ahorro / 1e5) / 10)} M</dd>
+      </div>
+      <div>
+        <dt>
+          casos resueltos sin multa
+          <small>casi todos, de administraciones</small>
+        </dt>
+        <dd>{otras.length}</dd>
+      </div>
+    </dl>
+
+    <section aria-labelledby="multas">
+      <h2 id="multas">De mayor a menor</h2>
+      <p class="aclaracion">
+        La ley rebaja la multa al menos un 20 % por pagarla antes de la resolución y otro 20 % por
+        reconocer la responsabilidad. Muchas admiten recurso, así que el importe puede haber cambiado
+        después.
+      </p>
+      <ol class="filas">
+        {multas.map(({ s, enlace, ...b }) => (
+          <Fila brecha={b}>
+            {s.nota && <p class="matiz">{s.nota}</p>}
+            <p class="pie">
+              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · Aviso del {fecha(b.fecha, true)}
+              {enlace && (
+                <>
+                  {' '}
+                  · <Externo href={enlace.url}>{enlace.texto}</Externo>
+                </>
+              )}
+            </p>
+            <Fragment slot="valor">
+              <strong>{euros(s.importe ?? s.pagado!)}</strong>
+              {s.pagado && <span>{s.importe ? 'Pagó ' + euros(s.pagado) : 'Importe pagado'}</span>}
+            </Fragment>
+          </Fila>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="sin-multa">
+      <h2 id="sin-multa">Casos resueltos sin multa</h2>
+      <p class="aclaracion">
+        En España no se multa a las administraciones por incumplir la ley de protección de datos: la
+        autoridad declara la infracción y puede ordenar medidas. En los «procedimientos resueltos», el
+        resultado está en el documento y aún no lo hemos resumido en la ficha.
+      </p>
+      <ol class="filas">
+        {otras.map(({ s, enlace, ...b }) => (
+          <Fila brecha={b}>
+            {s.nota && <p class="matiz">{s.nota}</p>}
+            <p class="pie">
+              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · Aviso del {fecha(b.fecha, true)}
+              {enlace && (
+                <>
+                  {' '}
+                  · <Externo href={enlace.url}>{enlace.texto}</Externo>
+                </>
+              )}
+            </p>
+            <span slot="valor">{resultados[s.tipo as keyof typeof resultados]}</span>
+          </Fila>
+        ))}
+      </ol>
+    </section>
+    <p class="note">
+      «Qué pasó» es el titular de nuestra ficha, no el fundamento jurídico de la sanción: consúltalo en la
+      resolución. Reducciones:{' '}
+      <Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a85">
+        artículo 85 de la Ley 39/2015
+      </Externo>. Administraciones:{' '}
+      <Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a7-9">
+        artículo 77 de la Ley Orgánica 3/2018
+      </Externo>.
+    </p>
+  </div>
+</Layout>

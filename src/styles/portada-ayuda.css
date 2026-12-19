@@ -1,0 +1,84 @@
+.tus-datos {
+  margin-top: 88px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.tus-datos h2 {
+  font-size: clamp(30px, 4vw, 40px);
+}
+.tus-datos > p {
+  margin-top: 12px;
+  font: 400 19px/1.5 var(--serif);
+  letter-spacing: -0.015em;
+}
+.tus-datos ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tus-datos a {
+  text-decoration: none;
+}
+.tus-datos .guias-portada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.guias-portada a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #c9c6c0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.guias-portada a:hover {
+  border-color: var(--red);
+}
+.tus-datos .paginas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  margin-top: 40px;
+}
+.paginas a {
+  display: block;
+}
+.paginas strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.paginas a:hover strong {
+  color: var(--red);
+}
+.paginas a > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+@media (max-width: 940px) {
+  .tus-datos .paginas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .tus-datos {
+    margin-top: 60px;
+    padding-top: 34px;
+  }
+}
+@media (max-width: 480px) {
+  .tus-datos .paginas {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

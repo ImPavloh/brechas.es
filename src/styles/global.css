@@ -410,6 +410,10 @@ footer a:hover {
   .frame {
     width: calc(100% - 56px);
   }
+  footer .frame {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
   .risk {
     font-size: 13px;
   }
@@ -480,11 +484,23 @@ footer a:hover {
     padding: 48px 0 28px;
   }
   footer nav {
-    flex-wrap: wrap;
-    gap: 32px 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
   }
   footer li a {
     padding: 8px 0;
+  }
+}
+/* En el móvil no caben los iconos y los tres nombres. */
+@media (max-width: 520px) {
+  header .action > :is(svg, .ic) {
+    display: none;
+  }
+  header nav {
+    flex: none;
+    gap: 14px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 380px) {
@@ -493,6 +509,14 @@ footer a:hover {
   }
   header {
     font-size: 11px;
+  }
+}
+@media (max-width: 350px) {
+  header nav {
+    gap: 10px;
+  }
+  header .brand {
+    font-size: 18px;
   }
 }
 @media (max-width: 340px) {

@@ -30,6 +30,20 @@ export interface Brecha extends Resumen {
   revision: string
   fuentes: [string, string][]
 }
+export interface Sancion {
+  empresa: string
+  fecha: string
+  autoridad: string
+  /** Una resolución es un procedimiento cuyo resultado no recoge la ficha. */
+  tipo: 'multa' | 'infraccion' | 'apercibimiento' | 'resolucion'
+  /** Multa fijada, en euros, o null si no consta. */
+  importe: number | null
+  /** Lo que se pagó con las reducciones, si consta. */
+  pagado: number | null
+  nota: string | null
+  expediente: string | null
+  url: string | null
+}
 export interface Empresa extends Distintivos {
   id: string
   nombre: string

@@ -1,0 +1,154 @@
+---
+import { brechas } from 'virtual:registro-estatico'
+import Layout from '../components/Layout.astro'
+import '../styles/cifras.css'
+import '../styles/registros.css'
+import Barras from '../components/Barras.astro'
+import Externo from '../components/Externo.astro'
+import Fila from '../components/Fila.astro'
+import Icon from '../components/Icon.astro'
+import { decimal } from '../data/aepd-formato'
+import { diasHastaAviso, enDias, mediana } from '../data/plazos'
+import { fecha } from '../data/registro'
+
+export const prerender = true
+
+const casos = brechas.map((b) => ({ ...b, dias: diasHastaAviso(b) }))
+type Desde = 'incidente' | 'deteccion'
+const ordenados = (desde: Desde) =>
+  casos
+    .filter((c) => c.dias[desde] !== null)
+    .map((c) => ({ ...c, n: c.dias[desde]!, inicio: c[desde]! }))
+    .sort((a, b) => b.n - a.n || b.aviso.localeCompare(a.aviso))
+const incidente = ordenados('incidente')
+const deteccion = ordenados('deteccion')
+const total = casos.filter((c) => c.dias.incidente !== null || c.dias.deteccion !== null).length
+
+const tramos: [string, number, number][] = [
+  ['Hasta 3 días', 0, 3],
+  ['De 4 a 7 días', 4, 7],
+  ['De 8 a 14 días', 8, 14],
+  ['De 15 a 30 días', 15, 30],
+  ['Más de 30 días', 31, Infinity],
+]
+const repartir = (lista: { n: number }[]) =>
+  tramos.map(([nombre, min, max]): [string, number] => [
+    nombre,
+    lista.filter(({ n }) => n >= min && n <= max).length,
+  ])
+const bloques = [
+  {
+    id: 'incidente',
+    titulo: 'Desde el incidente',
+    texto: 'Días entre el primer día del incidente y el aviso, cuando las fuentes dan las dos fechas.',
+    lista: incidente,
+    verbo: 'Ocurrió el',
+  },
+  {
+    id: 'deteccion',
+    titulo: 'Desde que se detectó',
+    texto: 'Días entre el momento en que la entidad supo del problema y el aviso.',
+    lista: deteccion,
+    verbo: 'Se detectó el',
+  },
+]
+const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) => c.n))]
+---
+
+<Layout
+  title="Cuánto tardan las empresas en avisar de una brecha"
+  description={`La mitad de las entidades tardó ${decimal(medianas[0])} días o más en avisar desde el incidente. Comparamos las fechas de ${total} brechas documentadas en España.`}
+>
+  <div class="cifras registros">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Cuánto tardan en avisar</h1>
+    <p class="entradilla">
+      La primera petición de nuestro <a href="/manifiesto/">manifiesto</a> es que las empresas nos avisen
+      en cuanto sepan que una filtración compromete nuestros datos. Esto es lo que tardan.
+    </p>
+    <dl class="claves tres">
+      <div>
+        <dt>
+          días de mediana desde el incidente
+          <small>
+            la mitad tardó eso o más, en <b>{incidente.length}</b> casos
+          </small>
+        </dt>
+        <dd>{decimal(medianas[0])}</dd>
+      </div>
+      <div>
+        <dt>
+          días de mediana desde que se detectó
+          <small>
+            la mitad tardó eso o más, en <b>{deteccion.length}</b> casos
+          </small>
+        </dt>
+        <dd>{decimal(medianas[1])}</dd>
+      </div>
+      <div>
+        <dt>
+          brechas con alguna de estas fechas
+          <small>
+            de las <b>{brechas.length}</b> del registro
+          </small>
+        </dt>
+        <dd>{total}</dd>
+      </div>
+    </dl>
+    <div class="pareja">
+      {bloques.map(({ titulo, lista }) => (
+        <figure class="grafica">
+          <h3>{titulo}</h3>
+          <p class="aclaracion">Número de brechas en cada tramo.</p>
+          <Barras datos={repartir(lista)} total={lista.length} />
+        </figure>
+      ))}
+    </div>
+
+    <section aria-labelledby="leer">
+      <h2 id="leer">Cómo leer estos datos</h2>
+      <ul class="notas">
+        <li>
+          <strong>Tardar no siempre es incumplir.</strong> Una entidad puede no haberse enterado hasta
+          semanas después o necesitar tiempo para saber a quién afecta.
+        </li>
+        <li>
+          <strong>Qué dice la ley.</strong> Tiene 72 horas para avisar a la autoridad desde que conoce la
+          brecha. A las personas debe avisarlas «sin dilación indebida», y solo si hay un alto riesgo para
+          ellas. Son los{' '}
+          <Externo href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679">
+            artículos 33 y 34 del RGPD
+          </Externo>.
+        </li>
+        <li>
+          <strong>Qué contamos como aviso.</strong> El día en que la entidad avisó a los afectados o lo
+          hizo público. No es el día en que lo notificó a la autoridad, que no suele publicarse.
+        </li>
+        <li>
+          <strong>Faltan muchos casos.</strong> Solo usamos días exactos que figuran en una fuente. Si
+          la empresa no los da, no aparece aquí.
+        </li>
+      </ul>
+    </section>
+
+    {bloques.map(({ id, titulo, texto, lista, verbo }) => (
+      <section aria-labelledby={id}>
+        <h2 {id}>{titulo}</h2>
+        <p class="aclaracion">{texto}</p>
+        <ol class="filas">
+          {lista.map((c) => (
+            <Fila brecha={c}>
+              <p class="pie">
+                {verbo} {fecha(c.inicio, true)} · Aviso del {fecha(c.aviso, true)}
+              </p>
+              <strong slot="valor">{c.n === 0 ? 'Mismo día' : enDias(c.n)}</strong>
+            </Fila>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Layout>

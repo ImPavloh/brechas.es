@@ -24,7 +24,7 @@ La portada, las listas, las fichas, el formulario, el RSS y el sitemap se genera
 
 El HTML se guarda por versión de los datos y por despliegue: la portada, un día, y el resto, una semana.
 
-Al buscar o filtrar, `src/registro.ts` pide la misma URL con la cabecera `X-Parcial` y `src/data/parcial.ts` devuelve solo la lista. Ese archivo repite el marcado de `Listado.astro`, `Filas.astro` y `Etiquetas.astro`: si cambias uno, cambia el otro.
+Al buscar o filtrar, `src/registro.ts` pide la misma URL con la cabecera `X-Parcial` y `src/data/parcial.ts` devuelve solo la lista. Ese archivo repite el marcado de `Listado.astro`, `Filas.astro` y `Etiquetas.astro`: si cambias uno, cambia el otro. El mensaje de las búsquedas sin resultados sale siempre de `src/data/sin-resultados.ts`.
 
 Si el RSS o el sitemap no han cambiado, el Worker responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
 
@@ -58,11 +58,22 @@ Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del f
 4. Añade la ficha en `brechas` con la fecha de la comunicación o publicación citada. Distingue la fecha del incidente en el relato. Actualiza la ficha existente si cambia el alcance del mismo incidente. La combinación de empresa y fecha determina la URL y debe ser única.
 5. Distingue las categorías potencialmente afectadas de las confirmadas y las cifras de tarjetas, registros y personas. Documenta las medidas y añade en `fuentes` al menos un enlace. Busca siempre el aviso oficial en la web de la entidad, de su matriz o del proveedor atacado. Si existe, ponlo primero con el orden 0 y conserva también las fuentes externas. Si ya no está publicado, enlaza la copia de Internet Archive e indícalo en el título. Revisa el criterio de riesgo en `src/pages/criterios.astro`, que se resume en `src/components/AyudaRiesgo.astro`.
 6. Si la entidad confirma el ataque, o solo lo ha publicado la prensa, y no se ha aclarado si hubo datos personales afectados o cuáles, pon en `revisar` el día en que hay que volver a mirarlo, una semana después si es reciente. La ficha muestra la etiqueta «Alcance por confirmar» mientras esa columna tenga fecha. `pnpm test` lista estos casos y avisa con ⚠ de los que ya toca revisar. Al hacerlo, actualiza `revision` y pon otra fecha, o `NULL` si se ha aclarado. No la uses si solo falta la cifra de personas afectadas. Si no hay confirmación oficial, dilo en el título y en los hechos.
-7. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica los datos con `pnpm datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
+7. Rellena las columnas que usan las guías, los plazos y los proveedores:
+   - `expuestos`: los datos que pudieron quedar expuestos, separados por comas (`salud`, `dni`, `tarjeta`, `iban`, `contrasena` y `contacto`). La ficha enlaza a sus guías.
+   - `incidente` y `deteccion`: el primer día del incidente y el día en que la entidad lo supo. Solo si una fuente da el día exacto. Si no, `NULL`.
+   - `aviso`: el día en que se avisó a los afectados, solo si es distinto de `fecha`.
+   - `origen`: el identificador de `origenes` si una fuente nombra al proveedor o relaciona el ataque con otros casos. Añade ahí el origen si es nuevo. Si la entidad dice que fue un proveedor y no lo nombra, deja `origen` vacío y pon `proveedor_anonimo` a 1.
+   - En `empresas`, `privacidad`: el correo de protección de datos que publica la entidad.
+8. Si una autoridad ha resuelto el caso, añádelo en `sanciones` con su `tipo`: `multa`, `infraccion`, `apercibimiento` o `resolucion` si aún no has comprobado el resultado. `importe` es la multa antes de las reducciones y `pagado`, lo que se abonó.
+9. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica los datos con `pnpm datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
 
 ## Menciones en medios
 
 La portada enlaza las noticias sobre brechas.es que figuran en `src/data/medios.ts`. Para añadir una, guarda el logo en `public/medios/<id>.svg`, en un solo color (`#19191b`), sin fondo y recortado al dibujo, y ajusta `ancho` y `alto` para que pese lo mismo que los demás. Comprueba que es el logo actual: en Wikimedia Commons hay versiones antiguas y de medios con el mismo nombre en otros países.
+
+## Guías
+
+Los textos de `/guias/` están en `src/data/guias-textos.ts`. Si cambias un consejo, contrástalo con su fuente y actualiza `revisionGuias`, que es la fecha que se muestra en la página.
 
 ## Estadísticas de la AEPD
 

@@ -5,8 +5,10 @@ import { config } from './config.mjs'
 
 const consultas = [
   'SELECT b.*, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY fecha DESC, empresa',
-  'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas ORDER BY id',
+  'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica, privacidad FROM empresas ORDER BY id',
   'SELECT empresa, fecha, titulo, url FROM fuentes ORDER BY empresa, fecha, orden',
+  'SELECT id, nombre, descripcion FROM origenes ORDER BY id',
+  'SELECT * FROM sanciones ORDER BY fecha DESC, empresa',
 ]
 
 function leerMigraciones() {
@@ -37,6 +39,15 @@ function leerD1() {
 
 // Las migraciones no están en el repositorio: sin ellas, como en Workers Builds, se lee la D1 de producción.
 export function leerRegistro() {
-  const [brechas, empresas, fuentes] = existsSync('migrations') ? leerMigraciones() : leerD1()
-  return { brechas, empresas, fuentes, historial: Map.groupBy(brechas, (b) => b.empresa) }
+  const [brechas, empresas, fuentes, origenes, sanciones] = existsSync('migrations')
+    ? leerMigraciones()
+    : leerD1()
+  return {
+    brechas,
+    empresas,
+    fuentes,
+    origenes,
+    sanciones,
+    historial: Map.groupBy(brechas, (b) => b.empresa),
+  }
 }

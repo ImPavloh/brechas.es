@@ -1,0 +1,70 @@
+---
+import { brechas } from 'virtual:registro-estatico'
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import '../../styles/ayuda.css'
+import Externo from '../../components/Externo.astro'
+import Icon from '../../components/Icon.astro'
+import Pregunta from '../../components/Pregunta.astro'
+import { datos, datosConGuia } from '../../data/guias'
+
+export const prerender = true
+
+const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuestos.includes(dato)).length
+---
+
+<Layout
+  title="Qué hacer si se han filtrado tus datos"
+  description="Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa."
+>
+  <article>
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Qué hacer si se han filtrado tus datos</h1>
+    <p>
+      Depende de qué haya salido. Elige el dato y sigue los pasos por orden: los primeros son los más
+      urgentes.
+    </p>
+    <ul class="lista-guias">
+      {datos.map((d) => (
+        <li>
+          <a href={datosConGuia[d].ruta}>
+            <strong>{datosConGuia[d].nombre}</strong>
+            <span>
+              Aparece en {casos(d)} {casos(d) === 1 ? 'brecha' : 'brechas'} del registro
+            </span>
+            <Icon name="arrow" />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <h2>En cualquier caso</h2>
+    <ul>
+      <li>
+        <strong>Comprueba el aviso.</strong> Los estafadores también envían correos falsos sobre brechas
+        reales. No pulses sus enlaces: entra tú en la web de la empresa o búscala en{' '}
+        <a href="/brechas/">el registro</a>.
+      </li>
+      <li>
+        <strong>Guárdalo.</strong> Sirve como prueba si alguien usa tus datos más adelante.
+      </li>
+      <li>
+        <strong>No te fíes de las prisas.</strong> Los datos filtrados se siguen usando meses o años
+        después, así que las llamadas y los mensajes falsos pueden llegar más tarde.
+      </li>
+      <li>
+        <strong>Pide ayuda.</strong> Llama al <a href="tel:017">017</a>, la{' '}
+        <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">
+          línea gratuita de INCIBE
+        </Externo>.
+      </li>
+    </ul>
+    <Pregunta />
+    <a class="history" href="/mis-empresas/">
+      Mira las brechas de las empresas de las que eres cliente <Icon name="arrow" />
+    </a>
+  </article>
+</Layout>
+<script src="../../ficha.ts"></script>

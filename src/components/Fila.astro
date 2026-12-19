@@ -1,0 +1,26 @@
+---
+import Logo from './Logo.astro'
+import type { BrechaEstatica } from 'virtual:registro-estatico'
+
+/** Un caso en las páginas de sanciones, plazos y proveedores. El dato destacado va en el hueco «valor». */
+interface Props {
+  brecha: Pick<BrechaEstatica, 'empresa' | 'nombre' | 'slug' | 'titulo'>
+}
+const { brecha: b } = Astro.props
+---
+
+<li>
+  <Logo id={b.empresa} size={32} loading="lazy" />
+  <div class="caso">
+    <h3>
+      <a href={`/brecha/${b.slug}/`}>{b.nombre}</a>
+    </h3>
+    <p>{b.titulo}</p>
+    <slot />
+  </div>
+  {Astro.slots.has('valor') && (
+    <p class="valor">
+      <slot name="valor" />
+    </p>
+  )}
+</li>

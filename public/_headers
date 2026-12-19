@@ -14,6 +14,16 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /manifiesto/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/guias/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/mis-empresas/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/plazos/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/proveedores/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/sanciones/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=300, stale-while-revalidate=86400

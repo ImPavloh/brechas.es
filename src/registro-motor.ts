@@ -12,6 +12,7 @@ import {
   type Vista,
 } from './data/filtros'
 import { fecha, miniatura, original, riesgos, type Distintivos, type Riesgo } from './data/registro'
+import { sinResultados } from './data/sin-resultados'
 
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
@@ -255,7 +256,8 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
 
   let resultadosHtml: string
   if (!filtradas.length) {
-    resultadosHtml = `<div id="empty"><p>Sin resultados para esta búsqueda.</p><a href="${esc(ruta(vista))}">Ver todo el registro</a></div>`
+    const sinFiltros = datos.brechas.filter((b) => b.texto.includes(qNorm)).length
+    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros)
   } else if (porEmpresa) {
     const filas = empresas
       .map(
