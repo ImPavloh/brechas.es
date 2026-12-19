@@ -9,6 +9,7 @@ import Filas from '../components/Filas.astro'
 import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
+import Medios from '../components/Medios.astro'
 import * as datos from '../data/consultas'
 import { slug } from '../data/registro'
 
@@ -56,5 +57,6 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
     </p>
   </section>
   <Contexto />
+  <Medios />
   <script src="../buscador-portada.ts"></script>
 </Layout>

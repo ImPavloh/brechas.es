@@ -1,0 +1,18 @@
+---
+import '../styles/medios.css'
+import { medios } from '../data/medios'
+---
+
+<section class="medios" aria-labelledby="medios">
+  <h2 id="medios">brechas.es en los medios</h2>
+  <ul>
+    {medios.map(({ id, nombre, titular, url, ancho, alto }) => (
+      <li>
+        <a href={url} title={titular} target="_blank" rel="nofollow noopener">
+          <img src={`/medios/${id}.svg`} width={ancho} height={alto} alt={nombre} loading="lazy" decoding="async" />
+          <span class="sr"> (se abre en una pestaña nueva)</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

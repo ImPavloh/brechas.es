@@ -60,6 +60,10 @@ Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del f
 6. Si la entidad confirma el ataque pero no ha aclarado si hubo datos personales afectados o cuáles, pon en `revisar` el día en que hay que volver a mirarlo, una semana después si es reciente. La ficha muestra la etiqueta «Alcance por confirmar» mientras esa columna tenga fecha. `pnpm test` lista estos casos y avisa con ⚠ de los que ya toca revisar. Al hacerlo, actualiza `revision` y pon otra fecha, o `NULL` si se ha aclarado. No la uses si solo falta la cifra de personas afectadas.
 7. Comprueba el resultado con `pnpm datos` y `pnpm test`, y publica los datos con `pnpm datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
 
+## Menciones en medios
+
+La portada enlaza las noticias sobre brechas.es que figuran en `src/data/medios.ts`. Para añadir una, guarda el logo en `public/medios/<id>.svg`, en un solo color (`#19191b`), sin fondo y recortado al dibujo, y ajusta `ancho` y `alto` para que pese lo mismo que los demás. Comprueba que es el logo actual: en Wikimedia Commons hay versiones antiguas y de medios con el mismo nombre en otros países.
+
 ## Estadísticas de la AEPD
 
 La portada y `/estadisticas/` muestran los [informes mensuales de la AEPD](https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion/notificaciones-de-brechas-de-datos-personales). Los datos están en `src/data/informes.json` y se descargan desde `/datos/brechas-aepd.csv` y `/datos/brechas-aepd.json`.

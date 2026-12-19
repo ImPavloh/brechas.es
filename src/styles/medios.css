@@ -1,0 +1,45 @@
+.medios {
+  margin-top: 88px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.medios h2 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.medios ul {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.medios a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+}
+.medios img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.medios a:is(:hover, :focus-visible) img {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .medios {
+    margin-top: 64px;
+    padding-top: 40px;
+  }
+  .medios ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 16px;
+  }
+}

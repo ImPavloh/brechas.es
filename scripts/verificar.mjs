@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
 import { claveSector, ruta } from '../src/data/filtros.ts'
+import { medios } from '../src/data/medios.ts'
 import { graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
@@ -30,6 +31,10 @@ const etiquetadas = new Set(
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
+for (const { id, url } of medios) {
+  accessSync(`public/medios/${id}.svg`)
+  new URL(url)
+}
 
 // Sin recortes en Google ni textos repetidos entre páginas.
 const titles = new Set()
