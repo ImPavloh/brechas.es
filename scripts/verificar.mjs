@@ -290,6 +290,14 @@ if (host) {
   for (let i = 0; i < paginas.length; i += 4)
     await Promise.all(paginas.slice(i, i + 4).map(verificarPagina))
 
+  // Con el mismo riesgo van primero las más recientes, como en el resto de listas.
+  const porRiesgo = await (await pedir(ruta('brechas', { orden: 'mayor-riesgo' }))).text()
+  assert.deepEqual(
+    [...porRiesgo.matchAll(/href="\/brecha\/([^/]+)\/"/g)].map(([, caso]) => caso),
+    riesgos.flatMap((riesgo) => brechas.filter((b) => b.riesgo === riesgo)).map(slug),
+    'Orden por riesgo',
+  )
+
   // Cada combinación de filtros tiene una sola URL.
   const combinada = ruta('brechas', { anio: '2026', riesgo: 'Alto', q: 'dni' })
   for (const [origen, destino] of [

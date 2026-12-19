@@ -1,5 +1,16 @@
 import type { RegistroCliente } from 'virtual:registro-estatico'
-import { clave, claveSector, describir, leer, ruta, type Filtros, type Vista } from './data/filtros'
+import {
+  cabecera,
+  clave,
+  claveSector,
+  describir,
+  leer,
+  ordenar,
+  ruta,
+  type Filtros,
+  type Orden,
+  type Vista,
+} from './data/filtros'
 import { fecha, miniatura, original, riesgos, type Distintivos, type Riesgo } from './data/registro'
 
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -188,16 +199,16 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
 
 const vistaActual = (): Vista => (new URL(buscador.action).pathname.split('/')[1] as Vista) || 'brechas'
 
-function fijarOrden(antiguas: boolean) {
+function fijarOrden(orden?: Orden) {
   let hidden = buscador.querySelector<HTMLInputElement>('input[name="orden"]')
-  if (antiguas) {
+  if (orden) {
     if (!hidden) {
       hidden = document.createElement('input')
       hidden.type = 'hidden'
       hidden.name = 'orden'
-      hidden.value = 'antiguas'
       buscador.prepend(hidden)
     }
+    hidden.value = orden
   } else hidden?.remove()
 }
 
@@ -209,7 +220,7 @@ function filtrosFormulario(): Filtros {
 function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   const porEmpresa = vista === 'empresas'
   const qNorm = filtros.q ? normalizar(filtros.q) : ''
-  const filtradas: BrechaLocal[] = []
+  let filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
     if (filtros.anio && !b.fecha.startsWith(filtros.anio)) continue
     if (filtros.riesgo && b.riesgo !== filtros.riesgo) continue
@@ -218,7 +229,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
     if (qNorm && !b.texto.includes(qNorm)) continue
     filtradas.push(b)
   }
-  if (filtros.antiguas) filtradas.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
+  filtradas = ordenar(filtradas, filtros.orden)
   const ids = new Set(filtradas.map((b) => b.empresa))
   const empresas = porEmpresa ? datos.empresasOrdenadas.filter((e) => ids.has(e.id)) : []
 
@@ -254,20 +265,18 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       .join('')
     resultadosHtml = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
   } else {
-    const ordenHref = esc(ruta(vista, { ...filtros, antiguas: !filtros.antiguas }))
-    const ordenLabel = `Fecha, más ${filtros.antiguas ? 'antiguas' : 'recientes'} primero. Cambiar orden`
     const filas = filtradas
       .map(
         (b, i) =>
           `<a class="row grid" href="/brecha/${b.empresa}-${b.fecha}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span><span class="risk level${b.riesgoIdx}">${b.riesgo}</span></a>`,
       )
       .join('')
-    resultadosHtml = `<div id="brechas">${leyendaHtml(filtradas)}<div class="head grid"><a id="orden"${filtros.antiguas ? ' class="asc"' : ''} href="${ordenHref}" aria-label="${ordenLabel}">Fecha <span class="ic ic-down ic-14" aria-hidden="true"></span></a><span>Empresa</span><span class="data">Datos afectados</span><a href="/criterios/#riesgo">Riesgo</a></div>${filas}</div>`
+    resultadosHtml = `<div id="brechas">${leyendaHtml(filtradas)}${cabecera(filtros)}${filas}</div>`
   }
 
   const vistasHtml =
     `<a href="${esc(ruta('brechas', filtros))}"${vista === 'brechas' ? ' aria-current="true"' : ''}>Brechas <span>${filtradas.length}</span></a>` +
-    `<a href="${esc(ruta('empresas', { ...filtros, antiguas: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>`
+    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>`
 
   return { titulo, total, descripcion, noindex, canonical, resultadosHtml, vistasHtml }
 }
@@ -343,7 +352,7 @@ export async function actualizar(
   document.title = conMarca(titulo)
   if (!escribiendo) aplicarSeo(descripcion, noindex, canonical)
   buscador.action = ruta(vistaFinal)
-  fijarOrden(!!filtrosFinal.antiguas && vistaFinal === 'brechas')
+  fijarOrden(vistaFinal === 'brechas' ? filtrosFinal.orden : undefined)
   filtrar.classList.toggle('active', filtrosSelect.some((f) => f.value) || reiteradas.checked)
   if (actual !== url) {
     actual = url
@@ -373,6 +382,6 @@ export function alVolver() {
   risk.value = estado.riesgo ? clave(estado.riesgo) : ''
   sector.value = estado.sector ?? ''
   reiteradas.checked = !!estado.reiteradas
-  fijarOrden(!!estado.antiguas && vista === 'brechas')
+  fijarOrden(vista === 'brechas' ? estado.orden : undefined)
   void actualizar(false, true, { vista, filtros: estado })
 }

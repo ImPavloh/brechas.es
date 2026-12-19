@@ -1,5 +1,5 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
-import { claveSector, type Filtros } from './filtros'
+import { claveSector, ordenar, type Filtros } from './filtros'
 import { graves, type Brecha, type Empresa, type Resumen } from './registro'
 
 // Fast-path para cadenas ASCII (sin tildes): evita NFD y la regex Unicode en la mayoría de los casos.
@@ -73,21 +73,14 @@ export async function filtrar({
   sector: clave,
   reiteradas,
   q,
-  antiguas,
+  orden,
 }: Filtros): Promise<Entrada[]> {
   const idx = await leerIndice()
   const texto = q && normalizar(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
   if (clave && !sector) return []
-  if (!anio && !riesgo && !sector && !reiteradas && !texto)
-    return antiguas ? idx.brechasAntiguas() : idx.brechas
-
-  const origen = anio ? (idx.porAnio().get(anio) ?? []) : antiguas ? idx.brechasAntiguas() : idx.brechas
-  if (!riesgo && !sector && !reiteradas && !texto) {
-    return antiguas && anio
-      ? origen.toSorted((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
-      : origen
-  }
+  const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
+  if (!riesgo && !sector && !reiteradas && !texto) return ordenar(origen, orden)
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
@@ -97,10 +90,7 @@ export async function filtrar({
       (!repetidas || repetidas.has(b.empresa)) &&
       (!texto || textoDe(b).includes(texto)),
   )
-  // El orden es estable: las del mismo día siguen por empresa.
-  return antiguas && anio
-    ? resultado.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
-    : resultado
+  return ordenar(resultado, orden)
 }
 
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */

@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { waitUntil } from 'cloudflare:workers'
 import { version } from './data/almacen'
+import { ordenDe } from './data/filtros'
 import serif from './fonts/RegistroSerif.woff2?url'
 import sans from './fonts/RegistroSans.woff2?url'
 
@@ -199,11 +200,11 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
 
   let clave: URL | undefined
   if (etag) {
-    // Solo cuentan los parámetros que cambian la página (los filtros redirigen y orden la invierte).
+    // Solo cuentan los parámetros que cambian la página (los filtros redirigen).
     clave = new URL(url)
     clave.search = ''
-    if (lista && url.searchParams.get('orden') === 'antiguas')
-      clave.searchParams.set('orden', 'antiguas')
+    const orden = lista && ordenDe(url.searchParams.get('orden'))
+    if (orden) clave.searchParams.set('orden', orden)
     if (parcial) clave.searchParams.set('_parcial', '1')
     clave.searchParams.set('_version', etag)
 

@@ -47,7 +47,7 @@ filtrar.addEventListener('click', () => {
   filtrar.setAttribute('aria-expanded', String(!panel.hidden))
 })
 
-// Cambiar de pestaña (Brechas ↔ Empresas) u orden (Recientes ↔ Antiguas) en cliente sin tocar el Worker.
+// Cambiar de pestaña (Brechas ↔ Empresas) u orden (por fecha o por riesgo) en cliente sin tocar el Worker.
 document.addEventListener('click', (event) => {
   if (
     event.defaultPrevented ||
@@ -59,7 +59,7 @@ document.addEventListener('click', (event) => {
   )
     return
   if (!(event.target instanceof Element)) return
-  const enlace = event.target.closest<HTMLAnchorElement>('#vistas a, #orden')
+  const enlace = event.target.closest<HTMLAnchorElement>('#vistas a, .orden')
   if (!enlace) return
   event.preventDefault()
   void cargar().then((m) => m.navegarEnlace(enlace.href))

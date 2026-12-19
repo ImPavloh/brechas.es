@@ -24,7 +24,8 @@
 .search,
 .row strong,
 #filtrar,
-#orden,
+.orden,
+.col-riesgo,
 .campos,
 #filtros label {
   display: flex;
@@ -371,16 +372,81 @@ input[type='checkbox'] {
   min-height: 51px;
   font-weight: 480;
 }
-.head a {
-  text-decoration: underline dotted #aaa;
-  width: fit-content;
-}
-#orden {
+.orden {
   gap: 5px;
+  width: fit-content;
   text-decoration: none;
+}
+.orden.activo {
+  color: var(--ink);
+}
+.orden:not(.activo, :hover, :focus-visible) .ic {
+  opacity: 0.4;
 }
 .asc .ic {
   transform: rotate(180deg);
+}
+.ayuda {
+  position: relative;
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-left: 6px;
+  border: 1px solid #b9b9b9;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 570;
+  line-height: 15px;
+  text-align: center;
+}
+/* Amplía la zona que se puede pulsar sin tapar el enlace de al lado. */
+.ayuda::after {
+  content: '';
+  position: absolute;
+  inset: -13px -14px -13px -5px;
+}
+.ayuda:hover {
+  border-color: currentColor;
+}
+/* Sin anclaje de CSS, el navegador lo muestra centrado en la pantalla. */
+#ayuda-riesgo {
+  width: 330px;
+  max-width: calc(100vw - 28px);
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow:
+    0 8px 26px #19191b1f,
+    0 1px 5px #19191b0d;
+  opacity: 0;
+  transition:
+    opacity 0.15s var(--ease-out),
+    overlay 0.15s allow-discrete,
+    display 0.15s allow-discrete;
+}
+#ayuda-riesgo:popover-open {
+  opacity: 1;
+}
+@starting-style {
+  #ayuda-riesgo:popover-open {
+    opacity: 0;
+  }
+}
+@supports (position-area: bottom span-left) {
+  #ayuda-riesgo {
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block;
+    margin: 10px 0;
+  }
+}
+#ayuda-riesgo .niveles {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding: 0;
+  list-style: none;
 }
 .row {
   min-height: 74px;
@@ -493,8 +559,28 @@ input[type='checkbox'] {
   .campos {
     gap: 12px;
   }
+  /* Sin columnas, la cabecera solo sirve para ordenar. */
   #brechas .head {
+    display: flex;
+    gap: 20px;
+    min-height: 48px;
+    padding: 0;
+  }
+  #brechas .head::before {
+    content: 'Ordenar por';
+  }
+  #brechas .head > span:not(.col-riesgo) {
     display: none;
+  }
+  .orden {
+    min-height: 44px;
+  }
+  /* Centrada en el botón, sin pegarse a los bordes de la pantalla. */
+  @supports (position-area: bottom span-all) {
+    #ayuda-riesgo {
+      position-area: bottom span-all;
+      margin-inline: 14px;
+    }
   }
   #brechas .row {
     grid-template-columns: 1fr auto 16px;

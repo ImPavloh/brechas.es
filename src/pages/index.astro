@@ -3,6 +3,7 @@ import Layout from '../components/Layout.astro'
 import '../styles/registro.css'
 import '../styles/portada.css'
 import '../styles/etiquetas-iconos.css'
+import AyudaRiesgo from '../components/AyudaRiesgo.astro'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
 import Filas from '../components/Filas.astro'
@@ -46,6 +47,7 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
   <section aria-label="Últimas brechas" id="registro">
     <Buscador vista="brechas" {anios} {sectores} {brechas} {empresas} />
     <Filas brechas={ultimas} eager={0} />
+    <AyudaRiesgo />
     <a class="todas" href="/brechas/">
       Ver las {brechas} brechas <Icon name="arrow" size={17} />
     </a>

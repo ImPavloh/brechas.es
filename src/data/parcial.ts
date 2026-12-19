@@ -1,5 +1,5 @@
 import * as datos from './consultas'
-import { describir, ruta, type Filtros, type Vista } from './filtros'
+import { cabecera, describir, ruta, type Filtros, type Vista } from './filtros'
 import {
   fecha,
   miniatura,
@@ -97,8 +97,6 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
 const riesgoHtml = (nivel: Resumen['riesgo']) =>
   `<span class="risk level${riesgos.indexOf(nivel)}">${nivel}</span>`
 
-const iconoDown = '<span class="ic ic-down ic-14" aria-hidden="true"></span>'
-
 /** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {
   const porEmpresa = vista === 'empresas'
@@ -137,15 +135,13 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
       .join('')
     resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
   } else {
-    const ordenHref = esc(ruta(vista, { ...filtros, antiguas: !filtros.antiguas }))
-    const ordenLabel = `Fecha, más ${filtros.antiguas ? 'antiguas' : 'recientes'} primero. Cambiar orden`
     const filas = brechas
       .map(
         (b, i) =>
           `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}</a>`,
       )
       .join('')
-    resultados = `<div id="brechas">${leyendaHtml(brechas)}<div class="head grid"><a id="orden"${filtros.antiguas ? ' class="asc"' : ''} href="${ordenHref}" aria-label="${ordenLabel}">Fecha ${iconoDown}</a><span>Empresa</span><span class="data">Datos afectados</span><a href="/criterios/#riesgo">Riesgo</a></div>${filas}</div>`
+    resultados = `<div id="brechas">${leyendaHtml(brechas)}${cabecera(filtros)}${filas}</div>`
   }
 
   const head = noindex
@@ -155,7 +151,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
   const vistas =
     `<nav id="vistas" aria-label="Vista del registro">` +
     `<a href="${esc(ruta('brechas', filtros))}"${vista === 'brechas' ? ' aria-current="true"' : ''}>Brechas <span>${brechas.length}</span></a>` +
-    `<a href="${esc(ruta('empresas', { ...filtros, antiguas: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>` +
+    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>` +
     `</nav>`
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">${head}</head><body><h1 id="titulo">${esc(titulo)}</h1>${vistas}<div id="resultados">${resultados}</div><p class="sr" aria-live="polite" id="total">${esc(total)}</p></body></html>`

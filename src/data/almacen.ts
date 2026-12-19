@@ -32,7 +32,6 @@ export interface Indice {
   porEmpresa: Map<string, Entrada[]>
   totales: { brechas: number; empresas: number; revision: string }
   // Vistas derivadas perezosas: solo se construyen si el isolate sirve una ruta que las necesita.
-  brechasAntiguas: () => Entrada[]
   porSector: () => Map<string, Entrada[]>
   porAnio: () => Map<string, Entrada[]>
   reiteradas: () => Set<string>
@@ -318,7 +317,6 @@ function construirIndice(copia: CopiaIndice): Indice {
     listaEmpresa.push(entrada)
   }
 
-  let cacheAntiguas: Entrada[] | undefined
   let cacheSector: Map<string, Entrada[]> | undefined
   let cacheAnio: Map<string, Entrada[]> | undefined
   let cacheReiteradas: Set<string> | undefined
@@ -347,10 +345,6 @@ function construirIndice(copia: CopiaIndice): Indice {
     porSlug,
     porEmpresa,
     totales: { brechas: brechas.length, empresas: porEmpresa.size, revision: ultimaRevision },
-    brechasAntiguas: () =>
-      (cacheAntiguas ??= brechas.toSorted((a, b) =>
-        a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0,
-      )),
     porSector: () => {
       if (!cacheSector) {
         cacheSector = new Map()

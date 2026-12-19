@@ -1,6 +1,7 @@
 ---
 import '../styles/registro.css'
 import '../styles/etiquetas-iconos.css'
+import AyudaRiesgo from './AyudaRiesgo.astro'
 import Buscador from './Buscador.astro'
 import Etiquetas from './Etiquetas.astro'
 import Filas from './Filas.astro'
@@ -99,18 +100,10 @@ const total =
           ))}
         </div>
       ) : (
-        <Filas {brechas}>
-          <a
-            id="orden"
-            class:list={{ asc: filtros.antiguas }}
-            href={ruta(vista, { ...filtros, antiguas: !filtros.antiguas })}
-            aria-label={`Fecha, más ${filtros.antiguas ? 'antiguas' : 'recientes'} primero. Cambiar orden`}
-          >
-            Fecha <Icon name="down" size={14} />
-          </a>
-        </Filas>
+        <Filas {brechas} {filtros} />
       )}
     </div>
+    <AyudaRiesgo />
     <p class="sr" aria-live="polite" id="total">
       {total}
     </p>
