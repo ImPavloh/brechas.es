@@ -34,7 +34,9 @@ const plazo = frasePlazo(b)
 const origen = origenes.find((o) => o.id === b.origen)
 const hermanas = b.origen ? brechas.filter((o) => o.origen === b.origen && o.slug !== b.slug) : []
 // Algunos proveedores tienen su propia ficha: en ella sobra decir que el problema estuvo en un proveedor.
-const ajeno = origen && !origen.nombre.startsWith(nombre)
+const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const ajeno =
+  origen && origen.id !== b.empresa && !sinTildes(origen.nombre).startsWith(sinTildes(nombre))
 ---
 
 <Layout
