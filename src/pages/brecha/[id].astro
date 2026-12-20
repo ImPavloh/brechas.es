@@ -41,7 +41,7 @@ const ajeno = origen && !origen.nombre.startsWith(nombre)
   title={tituloBrecha(b)}
   modified={b.revision}
   description={descripcionBrecha(b)}
-  article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href) }}
+  article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href).filter(Boolean) }}
 >
   <article>
     <a class="back" href="/brechas/">
@@ -122,9 +122,7 @@ const ajeno = origen && !origen.nombre.startsWith(nombre)
     <h2>Fuentes</h2>
     <ul class="sources">
       {b.fuentes.map(([label, href]) => (
-        <li>
-          <Externo href={href}>{label}</Externo>
-        </li>
+        <li>{href ? <Externo href={href}>{label}</Externo> : label}</li>
       ))}
     </ul>
     <Mia id={b.empresa} />

@@ -34,7 +34,12 @@ const etiquetadas = new Set(
 )
 const documentadas = new Set(fuentes.map(slug))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
-for (const { url } of fuentes) new URL(url)
+// El correo que una entidad envía a sus clientes no tiene enlace: las copias web muestran al destinatario.
+const sinEnlace = 'Correo enviado a clientes'
+for (const { url, titulo } of fuentes) {
+  if (url) new URL(url)
+  else assert.equal(titulo, sinEnlace, 'Solo puede faltar el enlace en ' + sinEnlace)
+}
 
 // Datos expuestos, plazos y origen de cada brecha.
 const porOrigen = new Set(origenes.map((o) => o.id))
@@ -407,7 +412,7 @@ if (host) {
   assert.equal(aviso.scopePending, !!ultima.revisar)
   assert.deepEqual(
     aviso.sources.map((fuente) => fuente.url),
-    fuentes.filter((fuente) => slug(fuente) === slug(ultima)).map((fuente) => fuente.url),
+    fuentes.filter((fuente) => slug(fuente) === slug(ultima)).map((fuente) => fuente.url || null),
   )
   const altas = brechas.filter((b) => b.riesgo === 'Alto')
   const { structuredContent: segunda } = await buscar({ risk: 'high', limit: 3, offset: 3 })

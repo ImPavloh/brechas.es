@@ -79,7 +79,16 @@ export const herramienta = {
         affectedData: texto,
         response: texto,
         advice: texto,
-        sources: { type: 'array', items: objeto({ title: texto, url: texto }) },
+        sources: {
+          type: 'array',
+          items: objeto({
+            title: texto,
+            url: {
+              type: ['string', 'null'],
+              description: 'Null when the source is an email sent to customers and not published online.',
+            },
+          }),
+        },
       }),
     },
     nextOffset: { type: ['integer', 'null'] },
@@ -198,7 +207,7 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
         affectedData: b.datos,
         response: detalle.respuesta,
         advice: detalle.consejo,
-        sources: detalle.fuentes.map(([title, url]) => ({ title, url })),
+        sources: detalle.fuentes.map(([title, url]) => ({ title, url: url || null })),
       }
     }),
     nextOffset: hayMas ? fin : null,

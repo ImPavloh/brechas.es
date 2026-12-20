@@ -94,7 +94,7 @@ const page = {
     headline: article.headline,
     author: { '@id': publisher['@id'] },
     articleSection: 'Brechas de seguridad',
-    citation: article.sources,
+    ...(article.sources.length && { citation: article.sources }),
     mainEntityOfPage: canonical,
     image,
   }),
