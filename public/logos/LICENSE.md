@@ -14,4 +14,5 @@ Estos iconos proceden de Wikimedia Commons, están redimensionados y conservan s
 - [Formentera](https://commons.wikimedia.org/wiki/File:Escudo_de_Formentera_%28Islas_Baleares%29.svg), de Erlenmeyer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [Castilla-La Mancha](https://commons.wikimedia.org/wiki/File:Escudo_de_Castilla-La_Mancha.svg), de Valadrem y Miguillen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [Cantabria](https://commons.wikimedia.org/wiki/File:Emblema_del_Gobierno_de_Cantabria.svg), de Rafael San Emeterio y Andreuvv, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [Salamanca](https://commons.wikimedia.org/wiki/File:Escudo_her%C3%A1ldico_de_Salamanca.svg), de Miguillen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - [Generalitat de Catalunya](https://commons.wikimedia.org/wiki/File:Senyal_de_la_Generalitat_de_Catalunya_bicolor.svg), de Generalitat de Catalunya, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)
