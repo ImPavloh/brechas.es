@@ -177,4 +177,6 @@ if (grafica) {
   observador.observe(grafica)
 }
 
+addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}))
+
 export {}

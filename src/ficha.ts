@@ -42,3 +42,5 @@ if (marcar) {
   addEventListener('storage', pintar)
   addEventListener('pageshow', pintar)
 }
+
+addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}))

@@ -223,3 +223,5 @@ $('mias').hidden = false
 cargar().catch(() => {
   estado.textContent = 'No hemos podido cargar el registro. Recarga la página para intentarlo otra vez.'
 })
+
+addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}))

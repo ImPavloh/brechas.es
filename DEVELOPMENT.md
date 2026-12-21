@@ -36,6 +36,8 @@ Si el RSS o el sitemap no han cambiado, el Worker responde 304. Las páginas no 
 
 En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain está desactivado en Cloudflare porque responde 503 a todas las precargas de las páginas de un Worker.
 
+`public/sw.js` guarda en el navegador las últimas 60 páginas visitadas con sus archivos de `/_astro/` y el último `registro.json`. Si la red falla, da un 5xx o tarda más de 4 segundos, sirve la copia con un aviso. No guarda búsquedas, `/api/`, `/mcp` ni `/avisar/`. Para quitarlo hay que borrar las llamadas a `register('/sw.js')` y publicar un `sw.js` que borre las cachés y llame a `self.registration.unregister()`, porque los navegadores conservan el que tienen.
+
 Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. El orden va aparte, en `?orden=` (`antiguas`, `mayor-riesgo` o `menor-riesgo`), y no cambia la URL canónica. Las búsquedas y las listas vacías no se indexan.
 
 Para comprobar el sitemap, las URL canónicas, las descripciones y los datos estructurados, usa `bun run verificar` con la URL del sitio como argumento.

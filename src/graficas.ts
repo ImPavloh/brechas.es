@@ -171,3 +171,5 @@ if (document.querySelector('.estadisticas')) {
   iniciarGraficas()
   iniciarMapa()
 }
+
+addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}))
