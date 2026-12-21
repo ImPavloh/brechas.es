@@ -1,5 +1,198 @@
 [
   {
+    "mes": "2026-11",
+    "url": "https://www.aepd.es/documento/informe-brechas-noviembre-2026.pdf",
+    "entrada": {
+      "Recibidas": 1771,
+      "Formulario en la sede electrónica": 1692,
+      "Otros medios": 79
+    },
+    "tipo": {
+      "Nueva": 1427,
+      "Inicial": 853,
+      "Completa": 574,
+      "Modificación": 265
+    },
+    "organizacion": {
+      "Privadas": 1624,
+      "Públicas": 68
+    },
+    "tipologia": {
+      "Confidencialidad": 1659,
+      "Integridad": 41,
+      "Disponibilidad": 87
+    },
+    "resolucion": {
+      "Resueltas": 905,
+      "No resueltas o no indicado": 787
+    },
+    "medios": {
+      "Revelación verbal no autorizada": 6,
+      "Documentación perdida o robada": 40,
+      "Correo postal perdido o abierto": 4,
+      "Eliminación incorrecta de datos en papel": 1,
+      "Datos enviados por error": 38,
+      "Datos eliminados o destruidos": 18,
+      "Abuso de privilegios de acceso": 20,
+      "Datos residuales en dispositivos obsoletos": 1,
+      "Publicación no intencionada o no autorizada": 45,
+      "Correo a varios destinatarios sin CCO": 19,
+      "Dispositivo perdido o robado": 16,
+      "Ciberincidente: Secuestro de información (ransomware)": 149,
+      "Ciberincidente: Suplantación de identidad (phishing)": 530,
+      "Ciberincidente: Acceso no autorizado a un sistema": 1284,
+      "Incidencia técnica": 47,
+      "Modificación no autorizada de datos": 28,
+      "Datos mostrados a la persona equivocada": 44
+    },
+    "origen": {
+      "Externo": 1418,
+      "Interno, en la organización": 116,
+      "Interno, en un proveedor": 158
+    },
+    "intencion": {
+      "Malintencionado": 1389,
+      "Accidental": 170,
+      "Desconocida": 133
+    },
+    "categorias": {
+      "Categorías especiales": 161,
+      "Condenas e infracciones penales": 7
+    },
+    "especiales": {
+      "Salud": 113,
+      "Afiliación sindical": 10,
+      "Origen racial": 2,
+      "Vida sexual": 8,
+      "Datos biométricos": 2,
+      "Datos genéticos": 6,
+      "Opinión política": 5,
+      "Religión o creencias": 3
+    },
+    "perfiles": {
+      "Clientes o ciudadanos": 1346,
+      "Empleados": 342,
+      "Usuarios": 244,
+      "Suscriptores o clientes potenciales": 141,
+      "Estudiantes": 48,
+      "Pacientes": 57,
+      "Afiliados o asociados": 37,
+      "Militares o policías": 2,
+      "Otros": 160
+    },
+    "severidad": {
+      "Muy alta": 14,
+      "Alta": 134,
+      "Media": 480,
+      "Baja": 807,
+      "Desconocida": 257
+    },
+    "afectados": {
+      "Menos de 100": 537,
+      "De 100 a 999": 533,
+      "De 1000 a 9999": 385,
+      "De 10.000 a 99.999": 177,
+      "De 100.000 a 999.999": 50,
+      "De 1 a 10 millones": 10,
+      "Más de 10 millones": 0,
+      "Otro": 0
+    },
+    "comunidades": {
+      "Andalucía": 164,
+      "Aragón": 43,
+      "Asturias": 45,
+      "Illes Balears": 133,
+      "Cantabria": 18,
+      "Castilla y León": 43,
+      "Castilla-La Mancha": 35,
+      "Cataluña": 364,
+      "Comunidad Valenciana": 148,
+      "Extremadura": 16,
+      "Galicia": 81,
+      "Comunidad de Madrid": 286,
+      "Región de Murcia": 33,
+      "Navarra": 26,
+      "País Vasco": 65,
+      "La Rioja": 7,
+      "Canarias": 164,
+      "Ceuta": 4,
+      "Melilla": 0
+    },
+    "paises": {
+      "Alemania": 294,
+      "Austria": 131,
+      "Bélgica": 175,
+      "Bulgaria": 73,
+      "República Checa": 120,
+      "Chipre": 50,
+      "Croacia": 60,
+      "Dinamarca": 114,
+      "Francia": 266,
+      "Eslovaquia": 78,
+      "Eslovenia": 75,
+      "Estonia": 74,
+      "Finlandia": 100,
+      "Grecia": 85,
+      "Hungría": 84,
+      "Irlanda": 155,
+      "Italia": 242,
+      "Letonia": 69,
+      "Lituania": 71,
+      "Luxemburgo": 85,
+      "Malta": 60,
+      "Países Bajos": 205,
+      "Portugal": 183,
+      "Rumanía": 103,
+      "Suecia": 134,
+      "Polonia": 145
+    },
+    "transfronterizas": 386,
+    "evolucion": {
+      "notificaciones": {
+        "mensual": {
+          "2025-11": 216,
+          "2025-12": 268,
+          "2026-01": 216,
+          "2026-02": 287,
+          "2026-03": 786,
+          "2026-04": 527,
+          "2026-05": 696,
+          "2026-06": 518,
+          "2026-07": 919,
+          "2026-08": 626,
+          "2026-09": 939,
+          "2026-10": 1576,
+          "2026-11": 1771
+        },
+        "anual": {
+          "2024": 2933,
+          "2025": 2765
+        }
+      },
+      "personas": {
+        "mensual": {
+          "2025-11": 60129000,
+          "2025-12": 24914000,
+          "2026-01": 10328000,
+          "2026-02": 21976000,
+          "2026-03": 7238000,
+          "2026-04": 12263000,
+          "2026-05": 2696000,
+          "2026-06": 17280000,
+          "2026-07": 1399000,
+          "2026-08": 1825000,
+          "2026-09": 24020000,
+          "2026-10": 4576000,
+          "2026-11": 43072000
+        },
+        "anual": {
+          "2024": 96601000,
+          "2025": 209281000
+        }
+      }
+    }
+  },
+  {
     "mes": "2026-10",
     "url": "https://www.aepd.es/documento/informe-brechas-octubre-2026.pdf",
     "entrada": {
