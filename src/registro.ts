@@ -8,40 +8,52 @@ const panel = campo('filtros')
 const filtrosSelect = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const reiteradas = campo<HTMLInputElement>('repite')
 
-let motor: Promise<typeof import('./registro-motor')> | undefined
-const cargar = () => (motor ??= import('./registro-motor'))
+type Motor = typeof import('./registro-motor')
+let motor: Promise<Motor> | undefined
+const cargar = () =>
+  (motor ??= import('./registro-motor').catch((error: unknown) => {
+    motor = undefined
+    throw error
+  }))
+const precargar = () => void cargar().catch(() => {})
+
+// Cada despliegue borra los archivos del anterior. Una página abierta antes pide un motor que ya no
+// existe: entonces busca en el servidor, que redirige a la URL canónica y responde con la versión nueva.
+const enServidor = () => buscador.submit()
+const usar = (accion: (m: Motor) => unknown, sinMotor = enServidor) =>
+  void cargar().then(accion, sinMotor)
 
 let espera: ReturnType<typeof setTimeout>
 
 const borrar = () => {
   buscar.value = ''
-  void cargar().then((m) => m.actualizar(true))
+  usar((m) => m.actualizar(true))
   buscar.focus()
 }
 
-buscar.addEventListener('focus', () => void cargar(), { once: true })
-filtrar.addEventListener('pointerenter', () => void cargar(), { once: true })
-document.getElementById('vistas')!.addEventListener('pointerenter', () => void cargar(), { once: true })
+buscar.addEventListener('focus', precargar, { once: true })
+filtrar.addEventListener('pointerenter', precargar, { once: true })
+document.getElementById('vistas')!.addEventListener('pointerenter', precargar, { once: true })
 
 buscador.addEventListener('submit', (event) => {
   event.preventDefault()
   clearTimeout(espera)
-  void cargar().then((m) => m.actualizar())
+  usar((m) => m.actualizar())
 })
 buscar.addEventListener('input', () => {
   clearTimeout(espera)
-  const promesa = cargar()
-  espera = setTimeout(() => void promesa.then((m) => m.actualizar(true)), 80)
+  precargar()
+  espera = setTimeout(() => usar((m) => m.actualizar(true)), 80)
 })
-panel.addEventListener('change', () => void cargar().then((m) => m.actualizar()))
+panel.addEventListener('change', () => usar((m) => m.actualizar()))
 campo('borrar').addEventListener('click', borrar)
 campo<HTMLButtonElement>('limpiar').addEventListener('click', () => {
   for (const f of filtrosSelect) f.value = ''
   reiteradas.checked = false
-  void cargar().then((m) => m.actualizar())
+  usar((m) => m.actualizar())
 })
 filtrar.addEventListener('click', () => {
-  void cargar()
+  precargar()
   panel.dataset.animar = ''
   panel.hidden = !panel.hidden
   filtrar.setAttribute('aria-expanded', String(!panel.hidden))
@@ -62,10 +74,18 @@ document.addEventListener('click', (event) => {
   const enlace = event.target.closest<HTMLAnchorElement>('#vistas a, .orden')
   if (!enlace) return
   event.preventDefault()
-  void cargar().then((m) => m.navegarEnlace(enlace.href))
+  usar(
+    (m) => m.navegarEnlace(enlace.href),
+    () => location.assign(enlace.href),
+  )
 })
 
-window.addEventListener('popstate', () => void cargar().then((m) => m.alVolver()))
+window.addEventListener('popstate', () =>
+  usar(
+    (m) => m.alVolver(),
+    () => location.reload(),
+  ),
+)
 
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing)
