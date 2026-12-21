@@ -18,7 +18,7 @@ Un saludo,
 /**
  * Solicitud del derecho de acceso, resumida del modelo de la AEPD, con la información que el artículo 34
  * del RGPD exige dar a los afectados por una brecha. Algunos programas de correo cortan los enlaces de más
- * de 2.000 caracteres: `pnpm test` avisa si se pasa.
+ * de 2.000 caracteres: `bun run verificar` avisa si se pasa.
  */
 export function solicitud(entidad?: string, aviso?: string) {
   return `${saludo(entidad, aviso)}

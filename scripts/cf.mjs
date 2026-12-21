@@ -1,4 +1,4 @@
-// Lanza el cf del proyecto con node, no con pnpm ni con el cf del sistema:
+// Lanza el cf del proyecto con node, no con bunx ni con el cf del sistema:
 // en Windows los dos son archivos .cmd que execFileSync y spawnSync no encuentran sin shell.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'

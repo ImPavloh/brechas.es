@@ -1,5 +1,5 @@
 // Extrae las tablas de los informes mensuales de la AEPD y las guarda en src/data/informes.json.
-// Uso: pnpm informes [AAAA-MM | archivo.pdf]… Sin argumentos importa los informes nuevos.
+// Uso: bun run informes [AAAA-MM | archivo.pdf]… Sin argumentos importa los informes nuevos.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

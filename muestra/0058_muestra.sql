@@ -1,5 +1,5 @@
--- Generado con `pnpm muestra` con las migraciones hasta la 0058. No lo edites: vuelve a generarlo.
--- Borra la muestra anterior para que `pnpm datos` la sustituya en la base de datos local.
+-- Generado con `bun run muestra` con las migraciones hasta la 0058. No lo edites: vuelve a generarlo.
+-- Borra la muestra anterior para que `bun run datos` la sustituya en la base de datos local.
 DROP TABLE IF EXISTS fuentes;
 DROP TABLE IF EXISTS sanciones;
 DROP TABLE IF EXISTS brechas;

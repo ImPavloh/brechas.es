@@ -46,7 +46,7 @@ const criterios = [
   (b) => b.publica === 'organismo',
   (b) => b.participacion_publica,
   (b) => porCorreo.has(slug(b)),
-  // `pnpm test` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
+  // `bun run verificar` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
   (b) => b.empresa === 'iberdrola',
   (b) => /tel[eé]fono/i.test(b.datos),
 ]
@@ -83,8 +83,8 @@ const esquema = todas(
   "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
 )
 const lineas = [
-  `-- Generado con \`pnpm muestra\` con las migraciones hasta la ${ultima.slice(0, 4)}. No lo edites: vuelve a generarlo.`,
-  '-- Borra la muestra anterior para que `pnpm datos` la sustituya en la base de datos local.',
+  `-- Generado con \`bun run muestra\` con las migraciones hasta la ${ultima.slice(0, 4)}. No lo edites: vuelve a generarlo.`,
+  '-- Borra la muestra anterior para que `bun run datos` la sustituya en la base de datos local.',
   ...tablas.toReversed().map((tabla) => `DROP TABLE IF EXISTS ${tabla};`),
   ...esquema.map(({ sql }) => sql + ';'),
 ]
@@ -95,7 +95,7 @@ for (const tabla of tablas)
     )
 db.close()
 
-// Un número nuevo en cada versión hace que `pnpm datos` la vuelva a aplicar.
+// Un número nuevo en cada versión hace que `bun run datos` la vuelva a aplicar.
 const archivo = `muestra/${ultima.slice(0, 4)}_muestra.sql`
 rmSync('muestra', { recursive: true, force: true })
 mkdirSync('muestra')

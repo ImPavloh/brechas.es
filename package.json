@@ -2,22 +2,20 @@
   "name": "brechas-es",
   "type": "module",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "format": "bun fmt",
-    "lint": "bun lint",
     "deploy": "cf deploy",
     "datos": "node scripts/datos.mjs",
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
     "informes": "node scripts/informes.mjs",
     "muestra": "node scripts/muestra.mjs",
-    "test": "node scripts/verificar.mjs",
-    "test:e2e": "bun test",
-    "build:ci": "pnpm test && pnpm check && cf build",
+    "verificar": "node scripts/verificar.mjs",
+    "build:ci": "bun run verificar && bun run check && cf build",
     "deploy:ci": "cf deploy --prebuilt"
   },
   "dependencies": {
@@ -34,5 +32,9 @@
     "happy-dom": "21.0.4",
     "typescript": "^6.0.0"
   },
+  "trustedDependencies": [
+    "sharp",
+    "workerd"
+  ],
   "license": "MIT"
 }

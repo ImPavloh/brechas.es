@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { raiz } from './navegador'
 
-// En Windows, pnpm y cf son .cmd que execFileSync y spawnSync no encuentran: como si no estuvieran en el PATH.
-test('los scripts lanzan cf aunque ni pnpm ni cf estén en el PATH', () => {
+// En Windows, bunx y cf son .cmd que execFileSync y spawnSync no encuentran: como si no estuvieran en el PATH.
+test('los scripts lanzan cf aunque ni bun ni cf estén en el PATH', () => {
   const { stdout, exitCode } = Bun.spawnSync(
     [
       Bun.which('node')!,
@@ -18,10 +18,10 @@ test('los scripts lanzan cf aunque ni pnpm ni cf estén en el PATH', () => {
   expect(stdout.toString().trim()).toBe(version)
 })
 
-test('ningún script lanza pnpm, npx ni cf por su nombre', () => {
+test('ningún script lanza bunx, npx, pnpm ni cf por su nombre', () => {
   const carpeta = join(raiz, 'scripts')
   const porNombre = readdirSync(carpeta).filter((archivo) =>
-    /(execFileSync|spawnSync|execSync|spawn|execFile|exec)\(\s*['"`](pnpm|npx|npm|cf)\b/.test(
+    /(execFileSync|spawnSync|execSync|spawn|execFile|exec)\(\s*['"`](bunx?|pnpm|npx|npm|cf)\b/.test(
       readFileSync(join(carpeta, archivo), 'utf8'),
     ),
   )
