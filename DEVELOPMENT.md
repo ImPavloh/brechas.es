@@ -8,6 +8,8 @@ Con Node 26 y pnpm 12, instala con `pnpm install`, crea la base de datos local c
 
 Formatea el código con `pnpm format` y revísalo con `pnpm lint`. Ambos comandos usan Bun (probado con 1.5.0-canary) y su configuración está en `bunfig.toml`. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `pnpm check`.
 
+Los tests de extremo a extremo de `e2e/` usan `bun test` y happy-dom en lugar de un navegador, y tardan un par de segundos. Compila antes con `pnpm build` y lánzalos con `pnpm test:e2e`. Arrancan la vista previa de esa compilación con la base de datos local, abren cada página con su HTML y sus scripts compilados y comprueban la búsqueda y los filtros del registro, el buscador de la portada, «Mis empresas», los botones de las fichas y el envío cifrado de avisos. No corren en Workers Builds porque allí no hay base de datos local.
+
 Las migraciones de D1 no se publican en GitHub. Si tienes tu copia de la carpeta `migrations`, `pnpm datos` la aplica en local. Guarda una copia de seguridad, porque Git no la conserva. Sin ella, `pnpm test` y la compilación leen el registro de la base de datos de producción si `config.local.json` o Workers Builds dan acceso a la cuenta de Cloudflare.
 
 Sin migraciones ni cuenta, todo funciona con la muestra de `muestra/`: unas 30 fichas reales elegidas para que aparezcan todos los riesgos, datos expuestos, etiquetas, sanciones y proveedores. `pnpm datos` la carga en la base de datos local y `pnpm test`, `pnpm check`, `pnpm build` y `pnpm dev` la usan sin credenciales. Para comprobar las páginas, ejecuta `pnpm build`, `pnpm preview` y `pnpm test http://localhost:4321`. El registro completo no se publica: la muestra es solo para desarrollar.

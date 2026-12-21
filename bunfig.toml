@@ -2,3 +2,8 @@
 printWidth = 105
 semi = false
 singleQuote = true
+
+[test]
+root = "e2e"
+environment = "happy-dom"
+preload = ["./e2e/servidor.ts"]
