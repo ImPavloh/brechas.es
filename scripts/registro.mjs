@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { ejecutarCf } from './cf.mjs'
 import { config, conCuenta } from './config.mjs'
 
 const consultas = [
@@ -31,8 +31,8 @@ function leerMigraciones(carpeta) {
 }
 
 function leerD1() {
-  const argumentos = ['exec', 'cf', 'd1', 'query', config.baseDatos, '--sql=' + consultas.join(';')]
-  const salida = execFileSync('pnpm', argumentos, {
+  const argumentos = ['d1', 'query', config.baseDatos, '--sql=' + consultas.join(';')]
+  const salida = ejecutarCf(argumentos, {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'inherit'],

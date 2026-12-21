@@ -1,31 +1,28 @@
 // Aplica las migraciones pendientes a la base de datos local o, con --remoto, a la de producción.
 // En producción también publica el índice, los detalles y la versión en KV para evitar consultas a D1 en runtime.
 // Sin la carpeta migrations, la base de datos local recibe la muestra del registro.
-import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { ejecutarCf, lanzarCf } from './cf.mjs'
 import { config } from './config.mjs'
 import { leerRegistro } from './registro.mjs'
 
 const remoto = process.argv.includes('--remoto')
 const muestra = !existsSync('migrations')
 if (remoto && muestra) throw new Error('Falta la carpeta migrations: la muestra no se publica')
-// Con node y no con pnpm: en Windows, pnpm es un .cmd que spawnSync no encuentra sin shell.
-const cf = fileURLToPath(new URL('../node_modules/cf/bin/cf', import.meta.url))
-const argumentos = [cf, 'd1', 'migrations', 'apply', config.baseDatos]
+const argumentos = ['d1', 'migrations', 'apply', config.baseDatos]
 if (!remoto) argumentos.push('--local')
 if (muestra) argumentos.push('--dir', 'muestra')
 console.log('Base de datos ' + (remoto ? 'de producción' : muestra ? 'local con la muestra' : 'local'))
-const { status, error } = spawnSync(process.execPath, argumentos, { stdio: 'inherit' })
+const { status, error } = lanzarCf(argumentos, { stdio: 'inherit' })
 if (error) console.error(error.message)
 const estado = status ?? 1
 process.exitCode = estado
 
 if (remoto && estado === 0 && config.namespace) {
   const sql = "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
-  const salida = execFileSync('pnpm', ['exec', 'cf', 'd1', 'query', config.baseDatos, '--sql=' + sql], {
+  const salida = ejecutarCf(['d1', 'query', config.baseDatos, '--sql=' + sql], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   })
@@ -65,28 +62,14 @@ if (remoto && estado === 0 && config.namespace) {
     const subir = (clave, contenido) => {
       const ruta = join(carpeta, clave.replace(/[^a-z0-9_-]/gi, '_') + '.json')
       writeFileSync(ruta, contenido)
-      execFileSync(
-        'pnpm',
-        ['exec', 'cf', 'kv', 'keys', 'put', clave, '--namespace-id', config.namespace, '--file', ruta],
-        { stdio: 'inherit' },
-      )
+      ejecutarCf(['kv', 'keys', 'put', clave, '--namespace-id', config.namespace, '--file', ruta], {
+        stdio: 'inherit',
+      })
     }
     subir('datos-i:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
-    execFileSync(
-      'pnpm',
-      [
-        'exec',
-        'cf',
-        'kv',
-        'keys',
-        'put',
-        'datos-version',
-        '--namespace-id',
-        config.namespace,
-        '--body',
-        version,
-      ],
+    ejecutarCf(
+      ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],
       { stdio: 'inherit' },
     )
     console.log('Copia publicada en KV: ' + version)

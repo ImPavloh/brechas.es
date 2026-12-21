@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process'
 import { Resolver } from 'node:dns/promises'
 import { setTimeout as wait } from 'node:timers/promises'
 
+import { ejecutarCf } from './cf.mjs'
 import { config } from './config.mjs'
 const { zona, namespace, regla } = config
 if (!zona || !namespace || !regla) throw Error('Completa config.local.json para activar el correo')
@@ -12,7 +12,7 @@ dns.setServers(['1.1.1.1', '8.8.8.8'])
 const vigilar = process.argv.includes('--esperar')
 const fin = Date.now() + 24 * 60 * 60 * 1000
 function cf(...args) {
-  const out = execFileSync('cf', args, {
+  const out = ejecutarCf(args, {
     encoding: 'utf8',
     timeout: 45000,
     stdio: ['ignore', 'pipe', 'pipe'],

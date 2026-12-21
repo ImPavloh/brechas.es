@@ -1,5 +1,5 @@
+import { ejecutarCf, lanzarCf } from './cf.mjs'
 import { config } from './config.mjs'
-import { execFileSync, spawnSync } from 'node:child_process'
 import { createDecipheriv, privateDecrypt, createPublicKey } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -11,14 +11,14 @@ if (createPublicKey(key).export({ format: 'jwk' }).n !== publicKey.n)
 const { namespace } = config
 if (!namespace) throw Error('Configura el buzón en config.local.json')
 function cf(...args) {
-  return execFileSync('cf', ['kv', 'keys', ...args, '--namespace-id', namespace], { encoding: 'utf8' })
+  return ejecutarCf(['kv', 'keys', ...args, '--namespace-id', namespace], { encoding: 'utf8' })
 }
 const entries = []
 let cursor
 do {
   const args = ['kv', 'keys', 'list', '--prefix', 'aviso-', '--namespace-id', namespace]
   if (cursor) args.push('--cursor', cursor)
-  const { stdout, stderr, status, error } = spawnSync('cf', args, { encoding: 'utf8' })
+  const { stdout, stderr, status, error } = lanzarCf(args, { encoding: 'utf8' })
   if (error || status) throw error ?? Error(stderr)
   entries.push(...JSON.parse(stdout))
   cursor = JSON.parse(stderr.match(/^result_info: (.+)$/m)?.[1] ?? '{}').cursor
