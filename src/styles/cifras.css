@@ -97,7 +97,7 @@
 .columnas output span {
   color: #cfcdcb;
 }
-.columnas + .aclaracion {
+:is(.columnas, .barras) + .aclaracion {
   margin-top: 16px;
 }
 .barras {
