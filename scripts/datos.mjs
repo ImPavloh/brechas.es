@@ -5,17 +5,22 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { config } from './config.mjs'
 import { leerRegistro } from './registro.mjs'
 
 const remoto = process.argv.includes('--remoto')
 const muestra = !existsSync('migrations')
 if (remoto && muestra) throw new Error('Falta la carpeta migrations: la muestra no se publica')
-const argumentos = ['exec', 'cf', 'd1', 'migrations', 'apply', config.baseDatos]
+// Con node y no con pnpm: en Windows, pnpm es un .cmd que spawnSync no encuentra sin shell.
+const cf = fileURLToPath(new URL('../node_modules/cf/bin/cf', import.meta.url))
+const argumentos = [cf, 'd1', 'migrations', 'apply', config.baseDatos]
 if (!remoto) argumentos.push('--local')
 if (muestra) argumentos.push('--dir', 'muestra')
 console.log('Base de datos ' + (remoto ? 'de producción' : muestra ? 'local con la muestra' : 'local'))
-const estado = spawnSync('pnpm', argumentos, { stdio: 'inherit' }).status ?? 1
+const { status, error } = spawnSync(process.execPath, argumentos, { stdio: 'inherit' })
+if (error) console.error(error.message)
+const estado = status ?? 1
 process.exitCode = estado
 
 if (remoto && estado === 0 && config.namespace) {
