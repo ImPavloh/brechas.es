@@ -41,6 +41,14 @@ for (const { url, titulo } of fuentes) {
   else assert.equal(titulo, sinEnlace, 'Solo puede faltar el enlace en ' + sinEnlace)
 }
 
+// Las fuentes de src/fonts solo tienen estos caracteres: los demás saldrían con otra letra.
+const sinLetra = /[^\n -~\u00a0¡ª«·º»¿À-ÏÑ-Üß-ïñ-öø-üŒœ–—‘’“”…€]/u
+for (const fila of [...empresas, ...brechas, ...fuentes, ...origenes])
+  for (const texto of Object.values(fila)) {
+    const letra = typeof texto === 'string' && texto.match(sinLetra)?.[0]
+    assert(!letra, `Falta «${letra}» en las fuentes de src/fonts: ${String(texto).slice(0, 80)}`)
+  }
+
 // Datos expuestos, plazos y origen de cada brecha.
 const porOrigen = new Set(origenes.map((o) => o.id))
 for (const b of brechas) {
