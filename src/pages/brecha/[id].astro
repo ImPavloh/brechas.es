@@ -15,6 +15,7 @@ import { datosConGuia } from '../../data/guias'
 import { frasePlazo } from '../../data/plazos'
 import { fecha } from '../../data/registro'
 import { descripcionBrecha, tituloBrecha } from '../../data/textos'
+import { esProveedorAjeno } from '../../data/proveedor-ajeno'
 
 export const prerender = true
 
@@ -34,9 +35,7 @@ const plazo = frasePlazo(b)
 const origen = origenes.find((o) => o.id === b.origen)
 const hermanas = b.origen ? brechas.filter((o) => o.origen === b.origen && o.slug !== b.slug) : []
 // Algunos proveedores tienen su propia ficha: en ella sobra decir que el problema estuvo en un proveedor.
-const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-const ajeno =
-  origen && origen.id !== b.empresa && !sinTildes(origen.nombre).startsWith(sinTildes(nombre))
+const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
 ---
 
 <Layout
@@ -83,7 +82,7 @@ const ajeno =
         . <a href="/proveedores/">Ver otros ataques a proveedores</a>.
       </p>
     ) : (
-      ajeno && (
+      ajeno && origen && (
         <p>
           Según lo publicado, el problema estuvo en un proveedor: {origen.nombre}.{' '}
           <a href="/proveedores/">Ver otros ataques a proveedores</a>.
