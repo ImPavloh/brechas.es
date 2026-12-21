@@ -1,5 +1,6 @@
 ---
 import { portadaAepd } from 'virtual:aepd-portada'
+import Externo from './Externo.astro'
 import { millones, numero, porcentaje } from '../data/aepd-formato'
 
 const {
@@ -15,13 +16,16 @@ const {
   formulario,
   malintencionado,
   personasUltimo,
+  url,
 } = portadaAepd
 ---
 
 <dl class="claves">
   <div>
     <dt>
-      notificaciones en {mes}
+      <Externo href={url}>
+        notificaciones en {mes}<span class="sr">, informe en PDF</span>
+      </Externo>
       <small>
         <b>
           {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
