@@ -16,12 +16,13 @@ export interface Guia {
 }
 
 /** Última vez que se contrastaron las guías con sus fuentes. */
-export const revisionGuias = '2026-12-19'
+export const revisionGuias = '2026-12-21'
 
 const ley = 'https://www.boe.es/buscar/act.php?id=BOE-A-2018-16036'
 const reclamarBanco =
   'https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/consultasreclama/comorealizarrecl/'
 const denunciar = 'https://denuncias.policia.es/OVD/'
+const denunciarGuardiaCivil = 'https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687'
 
 export const guias: Record<Dato, Guia> = {
   dni: {
@@ -59,7 +60,7 @@ export const guias: Record<Dato, Guia> = {
       pasos: [
         [
           'Denuncia',
-          `Hazlo en la [Policía Nacional](${denunciar}) o en la Guardia Civil. Lleva el aviso de la brecha y todo lo que demuestre que no fuiste tú.`,
+          'Ve a una comisaría o a un puesto de la Guardia Civil: la suplantación de identidad no se puede denunciar por internet. Lleva el aviso de la brecha y todo lo que demuestre que no fuiste tú.',
         ],
         [
           'Escribe a la empresa que te reclama',
@@ -138,7 +139,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Hazlo en la [Policía Nacional](${denunciar}) o en la Guardia Civil y guarda una copia.`,
+          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet en la [Guardia Civil](${denunciarGuardiaCivil}) con el extracto del banco, entrando con certificado digital, DNI electrónico o Cl@ve. Si no, ve a una comisaría o a un puesto de la Guardia Civil. Guarda una copia.`,
         ],
       ],
     },
@@ -197,7 +198,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Hazlo en la [Policía Nacional](${denunciar}) o en la Guardia Civil. El banco puede pedirte una copia.`,
+          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet con el extracto del banco. En la [Policía Nacional](${denunciar}), si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. En la [Guardia Civil](${denunciarGuardiaCivil}) hay que entrar con certificado digital, DNI electrónico o Cl@ve. El banco puede pedirte una copia.`,
         ],
         [
           'Reclama si el banco se niega',
@@ -323,7 +324,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Guarda las pruebas',
-          `Haz capturas del mensaje, del número y de la web, y [denuncia](${denunciar}) si has perdido dinero.`,
+          `Haz capturas del mensaje, del número y de la web. Si has perdido dinero, denuncia en una comisaría o un puesto de la Guardia Civil. Si te cobraron sin que tú pagaras, también puedes hacerlo por internet en la [Guardia Civil](${denunciarGuardiaCivil}).`,
         ],
         [
           'Pide ayuda',
@@ -358,9 +359,7 @@ export const guias: Record<Dato, Guia> = {
       ],
       [
         'No pagues si te amenazan',
-        'Pagar no garantiza que borren nada. Guarda el mensaje, no contestes y [denuncia](' +
-          denunciar +
-          ').',
+        'Pagar no garantiza que borren nada. Guarda el mensaje, no contestes y denuncia en una comisaría o un puesto de la Guardia Civil: las amenazas no se pueden denunciar por internet.',
       ],
       [
         'Comprueba las citas, los cobros y los resultados',
