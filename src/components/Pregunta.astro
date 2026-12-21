@@ -1,7 +1,7 @@
 ---
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import { correo, modeloAepd, solicitud } from '../data/pregunta'
+import { asuntoSupresion, correo, modeloAepd, modeloSupresion, solicitud, supresion } from '../data/pregunta'
 
 interface Props {
   nombre?: string
@@ -12,13 +12,15 @@ interface Props {
 }
 const { nombre, privacidad, aviso } = Astro.props
 const texto = solicitud(nombre, aviso)
+const textoSupresion = supresion(nombre, aviso)
 ---
 
 <section class="pregunta" id="preguntar" aria-labelledby="preguntar-titulo">
   <h2 id="preguntar-titulo">Pregunta {nombre ? `a ${nombre}` : 'a la empresa'} qué tiene de ti</h2>
   <p>
-    Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. La
-    respuesta es gratis y, por norma general, debe llegar en un mes.
+    Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. Si te
+    ha afectado, también qué consecuencias puede tener y qué ha hecho para reducirlas. La respuesta es
+    gratis y, por norma general, debe llegar en un mes.
   </p>
   <div class="botones">
     {privacidad && (
@@ -46,5 +48,27 @@ const texto = solicitud(nombre, aviso)
     el que te conoce la empresa y pon tu nombre antes de enviarlo. No mandes una copia de tu DNI si no te
     la pide con un motivo. Si no contesta en un mes, puedes{' '}
     <Externo href="https://sedeaepd.gob.es/">reclamar ante la AEPD</Externo>.
+  </p>
+
+  <h3>Si ya no eres cliente, pide que borren tus datos</h3>
+  <p>
+    Si ya no los necesita, tiene que borrarlos. Si la ley le obliga a guardar alguno, como las facturas,
+    debe decirte cuál y bloquearlo para que nadie lo use mientras tanto.
+  </p>
+  <div class="botones">
+    {privacidad && (
+      <a class="boton secundario" href={correo(privacidad, textoSupresion, asuntoSupresion)}>
+        <Icon name="mail" size={17} /> Pedir que borren mis datos
+      </a>
+    )}
+    <button class="boton secundario" type="button" data-copiar="supresion" hidden>Copiar el texto</button>
+  </div>
+  <details>
+    <summary>Ver el texto</summary>
+    <pre id="supresion">{textoSupresion}</pre>
+  </details>
+  <p class="nota">
+    Es un resumen del <Externo href={modeloSupresion}>modelo de la AEPD</Externo>. Si sigues siendo cliente,
+    primero tendrás que darte de baja.
   </p>
 </section>

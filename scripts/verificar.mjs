@@ -7,7 +7,7 @@ import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
 import { medios } from '../src/data/medios.ts'
 import { parecidos } from '../src/data/parecidos.ts'
 import { diasHastaAviso } from '../src/data/plazos.ts'
-import { correo, solicitud } from '../src/data/pregunta.ts'
+import { asuntoSupresion, correo, solicitud, supresion } from '../src/data/pregunta.ts'
 import { graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
@@ -70,8 +70,11 @@ for (const b of brechas) {
   const { privacidad } = empresas.find((e) => e.id === b.empresa)
   if (!privacidad) continue
   assert.match(privacidad, /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, 'Correo de ' + b.empresa)
-  const { length } = correo(privacidad, solicitud(b.nombre, b.aviso ?? b.fecha))
-  assert(length <= 2000, `Correo de ${length} caracteres en ${slug(b)}`)
+  for (const { length } of [
+    correo(privacidad, solicitud(b.nombre, b.aviso ?? b.fecha)),
+    correo(privacidad, supresion(b.nombre, b.aviso ?? b.fecha), asuntoSupresion),
+  ])
+    assert(length <= 2000, `Correo de ${length} caracteres en ${slug(b)}`)
 }
 assert.equal(parecidos('iberdola', empresas)[0].id, 'iberdrola')
 assert.deepEqual(parecidos('xyzw', empresas), [])

@@ -1,19 +1,27 @@
 import { fecha } from './registro.ts'
 
 export const modeloAepd = 'https://www.aepd.es/documento/formulario-derecho-de-acceso.pdf'
+export const modeloSupresion = 'https://www.aepd.es/documento/formulario-derecho-de-supresion.pdf'
 export const asunto = 'Solicitud de acceso a mis datos personales'
+export const asuntoSupresion = 'Solicitud de supresión de mis datos personales'
+
+const saludo = (entidad?: string, aviso?: string) =>
+  `A la persona responsable de protección de datos${entidad ? ' de ' + entidad : ''}:
+
+Me llamo [nombre y apellidos].${aviso ? ` Les escribo por la brecha de seguridad de la que se avisó el ${fecha(aviso)}.` : ''}`
+
+const firma = `Me pueden identificar por este correo. Si necesitan algo más, díganme qué dato. No adjunto mi DNI porque no es necesario para esta solicitud.
+
+Un saludo,
+[nombre y apellidos]`
 
 /**
- * Solicitud del derecho de acceso, resumida del modelo de la AEPD. Algunos programas de correo cortan
- * los enlaces de más de 2.000 caracteres: `pnpm test` avisa si se pasa.
+ * Solicitud del derecho de acceso, resumida del modelo de la AEPD, con la información que el artículo 34
+ * del RGPD exige dar a los afectados por una brecha. Algunos programas de correo cortan los enlaces de más
+ * de 2.000 caracteres: `pnpm test` avisa si se pasa.
  */
 export function solicitud(entidad?: string, aviso?: string) {
-  const brecha = aviso
-    ? ` Les escribo por la brecha de seguridad de la que se avisó el ${fecha(aviso)}.`
-    : ''
-  return `A la persona responsable de protección de datos${entidad ? ' de ' + entidad : ''}:
-
-Me llamo [nombre y apellidos].${brecha}
+  return `${saludo(entidad, aviso)}
 
 Según el artículo 15 del RGPD, pido que me faciliten gratis y en el plazo de un mes:
 
@@ -24,11 +32,21 @@ Según el artículo 15 del RGPD, pido que me faciliten gratis y en el plazo de u
 5. De dónde salieron, si no los di yo.
 6. Si toman decisiones automáticas con ellos y cómo.
 
-Me pueden identificar por este correo. Si necesitan algo más, díganme qué dato. No adjunto mi DNI porque no es necesario para esta solicitud.
+Si una brecha ha afectado a mis datos, pido también la información que recoge el artículo 34 del RGPD: qué ocurrió, qué consecuencias puede tener para mí y qué medidas han tomado o van a tomar para reducirlas.
 
-Un saludo,
-[nombre y apellidos]`
+${firma}`
 }
 
-export const correo = (destino: string, texto: string) =>
-  `mailto:${destino}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto.replaceAll('\n', '\r\n'))}`
+/** Solicitud del derecho de supresión, resumida del modelo de la AEPD, para quien ya no es cliente. */
+export function supresion(entidad?: string, aviso?: string) {
+  return `${saludo(entidad, aviso)} Ya no soy cliente ni tengo ninguna relación con ustedes.
+
+Según el artículo 17 del RGPD, pido que borren mis datos personales, porque ya no son necesarios para el fin con el que los recogieron, y que me confirmen el resultado en el plazo de un mes.
+
+Si la ley les obliga a guardar alguno, díganme cuál, por qué y hasta cuándo. Mientras tanto, deben bloquearlo, como exige el artículo 32 de la Ley Orgánica 3/2018. Si han comunicado mis datos a otras entidades, pido que les comuniquen la supresión y me digan cuáles son (artículo 19 del RGPD).
+
+${firma}`
+}
+
+export const correo = (destino: string, texto: string, tema = asunto) =>
+  `mailto:${destino}?subject=${encodeURIComponent(tema)}&body=${encodeURIComponent(texto.replaceAll('\n', '\r\n'))}`
