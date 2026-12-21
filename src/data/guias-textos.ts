@@ -16,7 +16,7 @@ export interface Guia {
 }
 
 /** Última vez que se contrastaron las guías con sus fuentes. */
-export const revisionGuias = '2026-12-19'
+export const revisionGuias = '2026-12-21'
 
 const ley = 'https://www.boe.es/buscar/act.php?id=BOE-A-2018-16036'
 const reclamarBanco =
@@ -139,7 +139,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet en la [Policía Nacional](${denunciar}) con el extracto del banco o en la [Guardia Civil](${denunciarGuardiaCivil}). Si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. Guarda una copia.`,
+          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet en la [Guardia Civil](${denunciarGuardiaCivil}) con el extracto del banco, entrando con certificado digital, DNI electrónico o Cl@ve. Si no, ve a una comisaría o a un puesto de la Guardia Civil. Guarda una copia.`,
         ],
       ],
     },
@@ -198,7 +198,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet en la [Policía Nacional](${denunciar}) con el extracto del banco o en la [Guardia Civil](${denunciarGuardiaCivil}). Si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. El banco puede pedirte una copia.`,
+          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet con el extracto del banco. En la [Policía Nacional](${denunciar}), si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. En la [Guardia Civil](${denunciarGuardiaCivil}) hay que entrar con certificado digital, DNI electrónico o Cl@ve. El banco puede pedirte una copia.`,
         ],
         [
           'Reclama si el banco se niega',
