@@ -12,6 +12,7 @@ import {
   type Vista,
 } from './data/filtros'
 import { fecha, miniatura, original, riesgos, type Distintivos, type Riesgo } from './data/registro'
+import { contiene, normalizar, palabras } from './data/busqueda'
 import { sinResultados } from './data/sin-resultados'
 
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -32,13 +33,6 @@ const iconoUse = (name: string, size: number) =>
   `<svg aria-hidden="true" width="${size}" height="${size}"><use href="#i-${name}"></use></svg>`
 const logoHtml = (id: string, i: number) =>
   `<img src="${import.meta.env.PROD ? miniatura(id) : original(id)}" width="28" height="28" decoding="async" loading="${i < 6 ? 'eager' : 'lazy'}" fetchpriority="low" alt="">`
-
-function normalizar(s: string) {
-  for (let i = 0; i < s.length; i++) {
-    if (s.charCodeAt(i) > 127) return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-  }
-  return s.toLowerCase().trim()
-}
 
 interface EntidadLocal extends Distintivos {
   id: string
@@ -220,14 +214,14 @@ function filtrosFormulario(): Filtros {
 
 function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   const porEmpresa = vista === 'empresas'
-  const qNorm = filtros.q ? normalizar(filtros.q) : ''
+  const buscadas = palabras(filtros.q)
   let filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
     if (filtros.anio && !b.fecha.startsWith(filtros.anio)) continue
     if (filtros.riesgo && b.riesgo !== filtros.riesgo) continue
     if (filtros.sector && b.sector !== filtros.sector) continue
     if (filtros.reiteradas && !datos.repetidas.has(b.empresa)) continue
-    if (qNorm && !b.texto.includes(qNorm)) continue
+    if (!contiene(b.texto, buscadas)) continue
     filtradas.push(b)
   }
   filtradas = ordenar(filtradas, filtros.orden)
@@ -256,7 +250,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
 
   let resultadosHtml: string
   if (!filtradas.length) {
-    const sinFiltros = datos.brechas.filter((b) => b.texto.includes(qNorm)).length
+    const sinFiltros = datos.brechas.filter((b) => contiene(b.texto, buscadas)).length
     resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros)
   } else if (porEmpresa) {
     const filas = empresas

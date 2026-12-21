@@ -1,5 +1,5 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
-import { normalizar } from './consultas'
+import { normalizar } from './busqueda'
 import type { Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const

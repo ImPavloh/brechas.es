@@ -6,17 +6,11 @@ import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
 import { codigoTransiciones } from './src/data/transiciones.ts'
+import { normalizar } from './src/data/busqueda.ts'
 import { codigoDatos, leerDatos } from './src/data/guias.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
-
-function normalizar(s) {
-  for (let i = 0; i < s.length; i++) {
-    if (s.charCodeAt(i) > 127) return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-  }
-  return s.toLowerCase().trim()
-}
 
 // Expone el registro en compilación solo para páginas prerenderizadas (fichas, empresas, sitemap, RSS y
 // el índice estático del buscador): 0 bytes añadidos al Worker en runtime.

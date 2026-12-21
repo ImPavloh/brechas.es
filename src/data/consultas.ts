@@ -1,14 +1,7 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
+import { contiene, normalizar, palabras } from './busqueda'
 import { claveSector, ordenar, type Filtros } from './filtros'
 import { graves, type Brecha, type Empresa, type Resumen } from './registro'
-
-// Fast-path para cadenas ASCII (sin tildes): evita NFD y la regex Unicode en la mayoría de los casos.
-export function normalizar(s: string) {
-  for (let i = 0; i < s.length; i++) {
-    if (s.charCodeAt(i) > 127) return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-  }
-  return s.toLowerCase().trim()
-}
 
 export async function totales() {
   return (await leerIndice()).totales
@@ -76,11 +69,11 @@ export async function filtrar({
   orden,
 }: Filtros): Promise<Entrada[]> {
   const idx = await leerIndice()
-  const texto = q && normalizar(q)
+  const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
   if (clave && !sector) return []
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
-  if (!riesgo && !sector && !reiteradas && !texto) return ordenar(origen, orden)
+  if (!riesgo && !sector && !reiteradas && !buscadas.length) return ordenar(origen, orden)
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
@@ -88,7 +81,7 @@ export async function filtrar({
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
       (!repetidas || repetidas.has(b.empresa)) &&
-      (!texto || textoDe(b).includes(texto)),
+      contiene(textoDe(b), buscadas),
   )
   return ordenar(resultado, orden)
 }
