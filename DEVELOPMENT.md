@@ -8,9 +8,13 @@ Con Node 26 y pnpm 12, instala con `pnpm install`, crea la base de datos local c
 
 Formatea el código con `pnpm format` y revísalo con `pnpm lint`. Ambos comandos usan Bun (probado con 1.5.0-canary) y su configuración está en `bunfig.toml`. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `pnpm check`.
 
-Las migraciones de D1 no se publican en GitHub: `pnpm datos` necesita tu copia de la carpeta `migrations`. Guarda una copia de seguridad, porque Git no la conserva. Si la carpeta no existe, `pnpm test` y la compilación leen el registro de la base de datos de producción.
+Las migraciones de D1 no se publican en GitHub. Si tienes tu copia de la carpeta `migrations`, `pnpm datos` la aplica en local. Guarda una copia de seguridad, porque Git no la conserva. Sin ella, `pnpm test` y la compilación leen el registro de la base de datos de producción si `config.local.json` o Workers Builds dan acceso a la cuenta de Cloudflare.
 
-Con esa carpeta, el desarrollo local no requiere credenciales. Para gestionar la instancia de producción, guarda en `config.local.json` los identificadores de Cloudflare de la cuenta (`accountId`), de la base de datos D1 (`baseDatos`), del espacio KV (`namespace`), de la zona (`zona`) y de la regla de reenvío (`regla`). Este archivo está excluido de Git. Si despliegas una instancia independiente, usa tu propio dominio y genera tu propio par de claves antes de recibir avisos. La clave pública incluida corresponde a brechas.es.
+Sin migraciones ni cuenta, todo funciona con la muestra de `muestra/`: unas 30 fichas reales elegidas para que aparezcan todos los riesgos, datos expuestos, etiquetas, sanciones y proveedores. `pnpm datos` la carga en la base de datos local y `pnpm test`, `pnpm check`, `pnpm build` y `pnpm dev` la usan sin credenciales. Para comprobar las páginas, ejecuta `pnpm build`, `pnpm preview` y `pnpm test http://localhost:4321`. El registro completo no se publica: la muestra es solo para desarrollar.
+
+Quien tiene las migraciones regenera la muestra con `pnpm muestra` cuando cambia el esquema, y la prueba con `REGISTRO=muestra pnpm test` y `REGISTRO=muestra pnpm build`. Cada versión lleva el número de la última migración para que `pnpm datos` sustituya la anterior. No la edites a mano.
+
+Con las migraciones o la muestra, el desarrollo local no requiere credenciales. Para gestionar la instancia de producción, guarda en `config.local.json` los identificadores de Cloudflare de la cuenta (`accountId`), de la base de datos D1 (`baseDatos`), del espacio KV (`namespace`), de la zona (`zona`) y de la regla de reenvío (`regla`). Este archivo está excluido de Git. Si despliegas una instancia independiente, usa tu propio dominio y genera tu propio par de claves antes de recibir avisos. La clave pública incluida corresponde a brechas.es.
 
 Para generar y desplegar una misma compilación usa `pnpm exec cf build`, `pnpm exec cf deploy --prebuilt --dry-run` y finalmente `pnpm exec cf deploy --prebuilt`. Comprueba las páginas con `pnpm test https://brechas.es`.
 

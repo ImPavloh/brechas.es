@@ -1,16 +1,20 @@
 // Aplica las migraciones pendientes a la base de datos local o, con --remoto, a la de producción.
 // En producción también publica el índice, los detalles y la versión en KV para evitar consultas a D1 en runtime.
+// Sin la carpeta migrations, la base de datos local recibe la muestra del registro.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { config } from './config.mjs'
 import { leerRegistro } from './registro.mjs'
 
 const remoto = process.argv.includes('--remoto')
+const muestra = !existsSync('migrations')
+if (remoto && muestra) throw new Error('Falta la carpeta migrations: la muestra no se publica')
 const argumentos = ['exec', 'cf', 'd1', 'migrations', 'apply', config.baseDatos]
 if (!remoto) argumentos.push('--local')
-console.log('Base de datos ' + (remoto ? 'de producción' : 'local'))
+if (muestra) argumentos.push('--dir', 'muestra')
+console.log('Base de datos ' + (remoto ? 'de producción' : muestra ? 'local con la muestra' : 'local'))
 const estado = spawnSync('pnpm', argumentos, { stdio: 'inherit' }).status ?? 1
 process.exitCode = estado
 

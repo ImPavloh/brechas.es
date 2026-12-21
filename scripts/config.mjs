@@ -9,6 +9,8 @@ const remoto = process.env.WORKERS_CI === '1' || !!BRECHAS_DB_ID
 if (remoto && !(BRECHAS_DB_ID && BRECHAS_KV_ID && BRECHAS_ZONE_ID && BRECHAS_ACCOUNT_ID)) {
   throw new Error('Faltan identificadores de producción en Workers Builds')
 }
+// Identificador de la base de datos local cuando no hay ninguna cuenta de Cloudflare configurada.
+const sinCuenta = '00000000-0000-4000-8000-000000000000'
 
 /** @type {{accountId?:string,baseDatos:string,namespace?:string,zona?:string,regla?:string,workersDevTemporal?:boolean}} */
 export const config = remoto
@@ -18,4 +20,7 @@ export const config = remoto
       namespace: BRECHAS_KV_ID,
       zona: BRECHAS_ZONE_ID,
     }
-  : { baseDatos: '00000000-0000-4000-8000-000000000000', ...local }
+  : { baseDatos: sinCuenta, ...local }
+
+/** Hay una D1 remota de la que leer: la de Workers Builds o la de `config.local.json`. */
+export const conCuenta = config.baseDatos !== sinCuenta

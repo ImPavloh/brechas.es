@@ -14,6 +14,7 @@
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
     "informes": "node scripts/informes.mjs",
+    "muestra": "node scripts/muestra.mjs",
     "test": "node scripts/verificar.mjs",
     "build:ci": "pnpm test && pnpm check && cf build",
     "deploy:ci": "cf deploy --prebuilt"
