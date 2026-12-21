@@ -85,7 +85,8 @@ export const herramienta = {
             title: texto,
             url: {
               type: ['string', 'null'],
-              description: 'Null when the source is an email sent to customers and not published online.',
+              description:
+                'Null when the source is an email sent to customers and not published online.',
             },
           }),
         },
