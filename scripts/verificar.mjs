@@ -2,6 +2,7 @@
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
+import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
 import { medios } from '../src/data/medios.ts'
@@ -22,6 +23,8 @@ const { brechas, empresas, historial, fuentes, origenes, sanciones } = leerRegis
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
+  // Va sin escapar en las direcciones y en los atributos del buscador.
+  assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/, 'Identificador de empresa')
   accessSync('public' + original(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
   assert(sector !== 'Administración' || publica, 'Falta la etiqueta del sector público en ' + id)
@@ -37,7 +40,7 @@ for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes
 // El correo que una entidad envía a sus clientes no tiene enlace: las copias web muestran al destinatario.
 const sinEnlace = 'Correo enviado a clientes'
 for (const { url, titulo } of fuentes) {
-  if (url) new URL(url)
+  if (url) enlaceWeb(url)
   else assert.equal(titulo, sinEnlace, 'Solo puede faltar el enlace en ' + sinEnlace)
 }
 
@@ -69,7 +72,7 @@ for (const id of porOrigen)
     'Origen sin brechas: ' + id,
   )
 for (const s of sanciones) {
-  if (s.url) new URL(s.url)
+  if (s.url) enlaceWeb(s.url)
   assert(s.tipo !== 'multa' || s.importe || s.pagado, 'Multa sin importe en ' + slug(s))
   assert(!s.importe || !s.pagado || s.pagado <= s.importe, 'Pagó más que la multa en ' + slug(s))
 }
@@ -89,7 +92,7 @@ assert.deepEqual(parecidos('xyzw', empresas), [])
 
 for (const { id, url } of medios) {
   accessSync(`public/medios/${id}.svg`)
-  new URL(url)
+  enlaceWeb(url)
 }
 
 // Sin recortes en Google ni textos repetidos entre páginas.
