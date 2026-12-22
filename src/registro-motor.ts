@@ -305,6 +305,27 @@ function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
 let peticionId = 0
 let actual = location.pathname + location.search
 
+// En la portada, la búsqueda sustituye las últimas brechas. Se guardan para reponerlas al borrarla.
+const guardarPortada = () => {
+  const guardados = ['vistas', 'resultados'].map((id) => {
+    const el = document.getElementById(id)!
+    return [el, [...el.childNodes]] as const
+  })
+  const titulo = document.title
+  const url = actual
+  return {
+    url,
+    reponer() {
+      for (const [el, nodos] of guardados) el.replaceChildren(...nodos)
+      document.getElementById('total')!.textContent = ''
+      document.title = titulo
+      document.querySelector<HTMLElement>('.todas')!.hidden = false
+      actual = url
+    },
+  }
+}
+const portada = location.pathname === '/' ? guardarPortada() : undefined
+
 export async function actualizar(
   escribiendo = false,
   historial = false,
@@ -312,9 +333,15 @@ export async function actualizar(
 ) {
   const vista = objetivo?.vista ?? vistaActual()
   const filtros = objetivo?.filtros ?? filtrosFormulario()
-  const url = historial ? location.pathname + location.search : ruta(vista, filtros)
+  let url = historial ? location.pathname + location.search : ruta(vista, filtros)
+  if (portada && url === ruta('brechas')) url = portada.url
   const turno = ++peticionId
   if (!historial && url === actual) return
+  if (url === portada?.url) {
+    portada.reponer()
+    history.replaceState(null, '', url)
+    return
+  }
 
   const datos = await cargarDatos()
   if (turno !== peticionId) return
@@ -336,7 +363,8 @@ export async function actualizar(
     filtrosFinal,
   )
   const cambiar = () => {
-    document.getElementById('titulo')!.textContent = titulo
+    const h1 = document.getElementById('titulo')
+    if (h1) h1.textContent = titulo
     document.getElementById('vistas')!.innerHTML = vistasHtml
     document.getElementById('resultados')!.innerHTML = resultadosHtml
   }
@@ -349,6 +377,12 @@ export async function actualizar(
   if (fundido && document.startViewTransition)
     await document.startViewTransition(cambiar).updateCallbackDone
   else cambiar()
+  if (portada) {
+    document.querySelector<HTMLElement>('.todas')!.hidden = true
+    // La lista cambia de alto y debajo hay más secciones: si ya se había bajado, vuelve a su principio.
+    const registro = document.getElementById('registro')!
+    if (registro.getBoundingClientRect().top < 0) registro.scrollIntoView()
+  }
   document.getElementById('total')!.textContent = total
   document.title = conMarca(titulo)
   if (!escribiendo) aplicarSeo(descripcion, noindex, canonical)
@@ -357,7 +391,9 @@ export async function actualizar(
   filtrar.classList.toggle('active', filtrosSelect.some((f) => f.value) || reiteradas.checked)
   if (actual !== url) {
     actual = url
-    if (!historial) history[escribiendo ? 'replaceState' : 'pushState'](null, '', actual)
+    // La primera búsqueda desde la portada deja una entrada para poder volver a ella.
+    const sustituir = escribiendo && location.pathname !== '/'
+    if (!historial) history[sustituir ? 'replaceState' : 'pushState'](null, '', actual)
   }
 }
 
@@ -373,6 +409,12 @@ export function navegarEnlace(href: string) {
 
 export function alVolver() {
   if (actual === location.pathname + location.search) return
+  if (portada && location.pathname === '/') {
+    peticionId++
+    buscar.value = ''
+    portada.reponer()
+    return
+  }
   const partes = location.pathname.split('/').filter(Boolean)
   const vista = partes[0] as Vista
   const estado = leer(partes.slice(1).join('/'), new URLSearchParams(location.search))

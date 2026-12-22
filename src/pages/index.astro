@@ -47,11 +47,14 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = awai
   <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
     <Buscador vista="brechas" {anios} {sectores} {brechas} {empresas} />
-    <Filas brechas={ultimas} eager={0} />
+    <div id="resultados">
+      <Filas brechas={ultimas} eager={0} />
+    </div>
     <AyudaRiesgo />
     <a class="todas" href="/brechas/">
       Ver las {brechas} brechas <Icon name="arrow" size={17} />
     </a>
+    <p class="sr" aria-live="polite" id="total"></p>
     <p class="note">
       Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
       La fecha corresponde al aviso o a la publicación citada.{' '}

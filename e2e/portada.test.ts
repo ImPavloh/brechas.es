@@ -1,5 +1,5 @@
 import { beforeAll, expect, spyOn, test } from 'bun:test'
-import { $, abrir } from './navegador'
+import { $, abrir, escribir, hasta } from './navegador'
 
 beforeAll(() => abrir('/'))
 
@@ -12,6 +12,41 @@ test('el buscador abre el listado con los filtros en la URL canónica', () => {
   $<HTMLFormElement>('#buscador').requestSubmit()
   expect(ir).toHaveBeenCalledWith(`/brechas/${anio}/riesgo-alto/?q=Iberdrola`)
   ir.mockRestore()
+})
+
+const filas = () =>
+  [...document.querySelectorAll('#resultados a.row')].map((a) => a.getAttribute('href'))
+
+test('al escribir filtra la lista y cambia la URL; al borrar o volver repone la portada', async () => {
+  const buscar = $<HTMLInputElement>('#buscar')
+  const ultimas = filas()
+  const vistas = $('#vistas').textContent
+  const titulo = document.title
+  const comoAlPrincipio = () => {
+    expect(filas()).toEqual(ultimas)
+    expect($('#vistas').textContent).toBe(vistas)
+    expect(document.title).toBe(titulo)
+    expect($('.todas').hidden).toBe(false)
+  }
+  buscar.value = ''
+  $<HTMLSelectElement>('#year').value = ''
+  $<HTMLSelectElement>('#risk').value = ''
+
+  escribir(buscar, 'iberdrola')
+  await hasta(() => location.pathname + location.search === '/brechas/?q=iberdrola')
+  expect(filas().length).toBeGreaterThan(0)
+  expect(filas().every((href) => href!.includes('iberdrola'))).toBe(true)
+  expect($('.todas').hidden).toBe(true)
+
+  $('#borrar').click()
+  await hasta(() => location.pathname + location.search === '/')
+  comoAlPrincipio()
+
+  escribir(buscar, 'iberdrola')
+  await hasta(() => location.search === '?q=iberdrola')
+  history.back()
+  await hasta(() => location.pathname === '/' && !buscar.value)
+  comoAlPrincipio()
 })
 
 test('«Cómo se producen» avisa de que una notificación puede indicar varias vías', () => {

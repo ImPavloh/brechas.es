@@ -24,13 +24,45 @@ const ir = () => {
   const query = q ? '?q=' + encodeURIComponent(q) : ''
   location.assign('/' + partes.filter(Boolean).join('/') + '/' + query)
 }
+
+// Al escribir, la lista se filtra aquí mismo con el motor de /brechas/, que se descarga al enfocar el campo.
+type Motor = typeof import('./registro-motor')
+let motor: Promise<Motor> | undefined
+const cargar = () =>
+  (motor ??= import('./registro-motor').catch((error: unknown) => {
+    motor = undefined
+    throw error
+  }))
+const precargar = () => void cargar().catch(() => {})
+// Si un despliegue ha borrado el motor, busca en el servidor.
+const filtrarLista = () =>
+  void cargar().then(
+    (m) => m.actualizar(true),
+    () => {
+      if (buscar.value.trim()) ir()
+    },
+  )
+let espera: ReturnType<typeof setTimeout>
+
 const borrar = () => {
+  clearTimeout(espera)
   buscar.value = ''
+  filtrarLista()
   buscar.focus()
 }
 
+buscar.addEventListener('focus', precargar, { once: true })
+buscar.addEventListener('input', () => {
+  clearTimeout(espera)
+  precargar()
+  espera = setTimeout(filtrarLista, 80)
+})
+// Sin motor no se ha buscado nada y la URL sigue siendo la de la portada.
+window.addEventListener('popstate', () => void motor?.then((m) => m.alVolver()))
+
 buscador.addEventListener('submit', (event) => {
   event.preventDefault()
+  clearTimeout(espera)
   ir()
 })
 panel.addEventListener('change', ir)

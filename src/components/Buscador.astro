@@ -11,10 +11,8 @@ interface Props {
   brechas: number
   empresas: number
   filtros?: Filtros
-  /** Actualiza la lista sin recargar la página. */
-  vivo?: boolean
 }
-const { vista, anios, sectores, brechas, empresas, filtros = {}, vivo } = Astro.props
+const { vista, anios, sectores, brechas, empresas, filtros = {} } = Astro.props
 const { anio, riesgo, sector, reiteradas, q, orden } = filtros
 const activos = !!(anio || riesgo || sector || reiteradas)
 
@@ -61,7 +59,7 @@ const grupos: Grupo[] = [
 const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level' + o.nivel
 ---
 
-<form id="buscador" action={ruta(vista)} data-vivo={vivo}>
+<form id="buscador" action={ruta(vista)}>
   {orden && <input type="hidden" name="orden" value={orden} />}
   <div class="toolbar">
     <nav id="vistas" aria-label="Vista del registro">
@@ -103,18 +101,10 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
           maxlength="100"
           placeholder="Buscar empresa o dato…"
           aria-keyshortcuts="/"
-          aria-describedby={vivo ? undefined : 'intro'}
           enterkeyhint="search"
           autocomplete="off"
         />
         <kbd aria-hidden="true">/</kbd>
-        {/* En la portada la lista no cambia al escribir: la búsqueda empieza al pulsar Intro. */}
-        {!vivo && (
-          <kbd class="intro" id="intro">
-            <span class="sr">Pulsa Intro para buscar</span>
-            <span aria-hidden="true">Intro ↵</span>
-          </kbd>
-        )}
         <button type="button" id="borrar" aria-label="Borrar búsqueda">
           <Icon name="close" />
         </button>
