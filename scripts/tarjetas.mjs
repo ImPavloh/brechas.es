@@ -242,6 +242,7 @@ export async function tarjetas({ dir }) {
     resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),
     resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado'),
     resumen('/criterios/', 'Cómo verificamos las brechas de seguridad', 'Criterios y privacidad'),
+    resumen('/aviso-legal/', 'Aviso legal', 'Titular y condiciones'),
     resumen(
       '/manifiesto/',
       'Manifiesto ciudadano por la protección de datos',
