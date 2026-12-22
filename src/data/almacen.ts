@@ -25,7 +25,7 @@ export interface Detalle {
 
 export interface Indice {
   version: string
-  /** De la más reciente a la más antigua (mismo día por empresa). */
+  /** De la más reciente a la más antigua (mismo día: primero la última añadida). */
   brechas: Entrada[]
   entidades: Map<string, Entidad>
   porSlug: Map<string, Entrada>
@@ -92,7 +92,7 @@ const alfabetico = new Intl.Collator('es').compare
 const ultimaMigracion =
   "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
 const sqlBrechas =
-  'SELECT empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision, revisar FROM brechas'
+  'SELECT rowid, empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision, revisar FROM brechas'
 const sqlEmpresas =
   'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas'
 const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
@@ -198,7 +198,7 @@ export async function version() {
   return comprobacion!.version
 }
 
-type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'>
+type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & { rowid: number }
 interface FilaFuenteDB {
   empresa: string
   fecha: string
@@ -222,17 +222,8 @@ function cargarDesdeDB() {
       ])
       const v = (migracion.results[0] as { version: string }).version
       const brechasRaw = brechasRes.results as FilaBrechaDB[]
-      brechasRaw.sort((a, b) =>
-        a.fecha < b.fecha
-          ? 1
-          : a.fecha > b.fecha
-            ? -1
-            : a.empresa < b.empresa
-              ? -1
-              : a.empresa > b.empresa
-                ? 1
-                : 0,
-      )
+      // rowid crece con cada alta: el mismo día, primero la última añadida.
+      brechasRaw.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.rowid - a.rowid))
       const fuentesPorCaso = Map.groupBy(fuentesRes.results as FilaFuenteDB[], (f) => slug(f))
       const fuentesOrdenadas: FilaFuente[] = []
       for (const [id, lista] of fuentesPorCaso) {

@@ -16,7 +16,7 @@ const ultima = readdirSync('migrations')
 const db = aplicarMigraciones('migrations')
 const todas = (sql) => db.prepare(sql).all()
 const brechas = todas(
-  'SELECT b.*, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica, e.privacidad FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY fecha DESC, empresa',
+  'SELECT b.*, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica, e.privacidad FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY b.fecha DESC, b.rowid DESC',
 )
 const sanciones = new Map(todas('SELECT * FROM sanciones').map((s) => [slug(s), s.tipo]))
 // Las fuentes sin enlace son correos enviados a clientes.
