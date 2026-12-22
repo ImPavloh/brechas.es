@@ -15,6 +15,7 @@
     "informes": "node scripts/informes.mjs",
     "muestra": "node scripts/muestra.mjs",
     "verificar": "node scripts/verificar.mjs",
+    "e2e": "bun test --isolate",
     "build:ci": "bun run verificar && bun run check && cf build",
     "deploy:ci": "cf deploy --prebuilt"
   },
@@ -28,7 +29,7 @@
     "@cloudflare/workers-types": "latest",
     "@napi-rs/canvas": "1.2.1",
     "@types/bun": "^1.5.0",
-    "cf": "1.1.0",
+    "cf": "1.2.0",
     "happy-dom": "21.0.4",
     "typescript": "^6.0.0"
   },
