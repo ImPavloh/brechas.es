@@ -1,5 +1,6 @@
 import { beforeAll, expect, spyOn, test } from 'bun:test'
-import { $, abrir, escribir, hasta } from './navegador'
+import { join } from 'node:path'
+import { $, abrir, assets, escribir, hasta } from './navegador'
 
 const mensaje = 'La empresa Ejemplo avisó ayer a sus clientes de un acceso indebido.'
 let texto: HTMLTextAreaElement
@@ -9,6 +10,16 @@ beforeAll(async () => {
   await abrir('/avisar/')
   texto = $('#texto')
   enviar = $('#aviso button[type="submit"]')
+})
+
+test('la nota bajo el formulario ocupa todo el ancho, sin equilibrar las líneas', async () => {
+  // happy-dom no descarga el CSS: se añade el de la compilación.
+  for (const hoja of document.querySelectorAll('link[rel="stylesheet"]')) {
+    const estilo = document.createElement('style')
+    estilo.textContent = await Bun.file(join(assets, hoja.getAttribute('href')!)).text()
+    document.head.append(estilo)
+  }
+  expect(getComputedStyle($('article .note')).getPropertyValue('text-wrap')).toBe('pretty')
 })
 
 test('no deja enviar hasta el mínimo de caracteres', () => {
