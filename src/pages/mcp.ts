@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { env } from 'cloudflare:workers'
+import { entretener, esGuion, permitir } from '../data/abuso'
 import { ArgumentoInvalido, buscar, herramienta } from '../data/mcp'
 
 export const prerender = false
@@ -51,9 +51,11 @@ async function llamar(params: any, request: Request, site: URL) {
   // Los errores se devuelven como resultado: el modelo lee el motivo y puede corregir la búsqueda.
   const error = (text: string) => ({ isError: true, content: [{ type: 'text', text }] })
   try {
-    const ip = request.headers.get('cf-connecting-ip') || 'local'
-    if (!(await env.LIMITE_MCP.limit({ key: ip })).success)
+    if (!(await permitir(request, 'mcp'))) {
+      // Consultar con curl es legítimo: solo se frena a quien ya ha pasado el límite.
+      if (esGuion(request)) await entretener()
       return error('Too many searches. Wait a minute and try again.')
+    }
     const datos = await buscar(argumentos, site)
     return { structuredContent: datos, content: [{ type: 'text', text: JSON.stringify(datos) }] }
   } catch (motivo) {

@@ -56,6 +56,12 @@ Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petició
 
 Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos.
 
+## Límites y abusos
+
+`src/limite.ts` es un Durable Object que cuenta de forma exacta las peticiones de cada IP: 5 avisos, 30 búsquedas en `/mcp` y 30 consultas a `/api/correo` por minuto. Las IPv6 se agrupan por /64. La cuenta se guarda aparte del aviso y se borra sola al minuto.
+
+`src/data/abuso.ts` también reconoce por su `User-Agent` a herramientas como curl. `/api/aviso` les responde 201 al cabo de un minuto y no guarda nada, porque el formulario solo funciona en un navegador. En `/mcp` y `/api/correo` solo se las hace esperar cuando pasan del límite. Quien cambie su `User-Agent` se salta la espera, pero no el límite.
+
 ## Añadir un incidente
 
 1. Contrasta el aviso con información pública. Si la entidad solo ha avisado por correo a sus clientes, basta con el texto de ese correo. No copies el mensaje recibido, datos de víctimas ni identificadores de informantes.

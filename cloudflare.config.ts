@@ -1,9 +1,10 @@
 import { config } from './scripts/config.mjs'
-import { bindings, defineConfig } from 'cf/config'
+import { bindings, defineConfig, exports } from 'cf/config'
 export default defineConfig({
   accountId: config.accountId,
   worker: {
     name: 'brechas-es',
+    entrypoint: './src/worker.ts',
     compatibilityDate: '2026-12-10',
     domains: config.zona ? ['brechas.es'] : [],
     workersDev: config.workersDevTemporal === true,
@@ -14,8 +15,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({ id: config.baseDatos }),
       AVISOS: bindings.kv({ id: config.namespace }),
-      LIMITE: bindings.rateLimit({ namespace: '914327', simple: { limit: 5, period: 60 } }),
-      LIMITE_MCP: bindings.rateLimit({ namespace: '914328', simple: { limit: 30, period: 60 } }),
     },
+    exports: { Limite: exports.durableObject({ storage: 'sqlite' }) },
   },
 })
