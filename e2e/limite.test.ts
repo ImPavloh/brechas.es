@@ -13,8 +13,10 @@ const avisar = (agente: string) =>
       'Content-Type': 'application/octet-stream',
       'User-Agent': agente,
       'CF-Connecting-IP': ip,
+      'X-Turnstile': 'XXXX.DUMMY.TOKEN.XXXX',
     },
-    body: new Uint8Array(500),
+    // Distinto cada vez: los avisos repetidos se rechazan.
+    body: crypto.getRandomValues(new Uint8Array(500)),
   }).then((r) => r.status)
 /** Si la respuesta no ha llegado en segundo y medio. */
 const espera = (peticion: Promise<unknown>) =>

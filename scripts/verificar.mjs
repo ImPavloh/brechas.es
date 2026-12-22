@@ -178,9 +178,16 @@ if (host) {
     'X-Frame-Options',
     'Permissions-Policy',
   ]
-  // Compara la política de las páginas sin los hashes ni el nonce propios de cada respuesta.
+  // Compara la política de las páginas sin los hashes, el nonce ni el Turnstile del formulario.
   const proteccion = (res) =>
-    seguridad.map((nombre) => res.headers.get(nombre)?.replace(/ '(?:nonce|sha256)-[^']+'/g, ''))
+    seguridad.map((nombre) =>
+      res.headers
+        .get(nombre)
+        ?.replace(
+          / '(?:nonce|sha256)-[^']+'|(?:; frame-src)? https:\/\/challenges\.cloudflare\.com/g,
+          '',
+        ),
+    )
   const criterios = await pedir('/criterios/')
   const referencia = proteccion(criterios)
   await criterios.body.cancel()
@@ -201,7 +208,7 @@ if (host) {
   assert.notEqual(await nonce(), await nonce())
   // Solo el formulario permite el script antibots.
   const portada = await pedir('/')
-  assert(!portada.headers.get(seguridad[0]).includes('nonce-'))
+  assert(!/nonce-|challenges/.test(portada.headers.get(seguridad[0])))
   await portada.body.cancel()
   // Los lectores de RSS no vuelven a descargar lo que no ha cambiado.
   const canal = await pedir('/rss.xml')

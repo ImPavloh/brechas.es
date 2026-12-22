@@ -2,6 +2,7 @@ declare module 'cloudflare:workers' {
   export const env: {
     DB: import('@cloudflare/workers-types').D1Database
     AVISOS: import('@cloudflare/workers-types').KVNamespace
+    TURNSTILE?: string
   }
   export const exports: {
     Limite: import('@cloudflare/workers-types').DurableObjectNamespace<import('./limite').Limite>

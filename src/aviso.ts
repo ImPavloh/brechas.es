@@ -1,4 +1,60 @@
 import clave from './clave.json'
+import { claveDePrueba, esLocal, origenTurnstile } from './data/turnstile'
+
+interface Turnstile {
+  render(caja: HTMLElement, opciones: Record<string, unknown>): string
+  remove(id: string): void
+}
+const claveTurnstile = esLocal(location.hostname) ? claveDePrueba : '0x4AAAAAAG8FFrtFwADYrRql'
+const turnstileDe = () => (window as unknown as { turnstile?: Turnstile }).turnstile
+let guion: Promise<Turnstile> | undefined
+
+// Se descarga al enviar: quien solo lee la página no se conecta a Turnstile.
+const cargarTurnstile = () =>
+  (guion ??= new Promise<Turnstile>((resolve, reject) => {
+    const listo = () => {
+      const turnstile = turnstileDe()
+      if (turnstile) resolve(turnstile)
+      else reject(Error('Turnstile no está disponible'))
+    }
+    if (turnstileDe()) return listo()
+    const script = document.createElement('script')
+    script.src = origenTurnstile + '/turnstile/v0/api.js?render=explicit'
+    script.onload = listo
+    script.onerror = () => reject(Error('No se ha podido cargar Turnstile'))
+    document.head.append(script)
+  }).catch((error: unknown) => {
+    guion = undefined
+    throw error
+  }))
+
+/** El código que demuestra al Worker que envía una persona. Solo sirve una vez y durante cinco minutos. */
+async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
+  const turnstile = await cargarTurnstile()
+  let id: string | undefined
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const fallo = () => {
+        reject(Error('Turnstile no ha dado el visto bueno'))
+        return true
+      }
+      id = turnstile.render(caja, {
+        sitekey: claveTurnstile,
+        language: 'es',
+        size: 'flexible',
+        appearance: 'interaction-only',
+        retry: 'never',
+        callback: resolve,
+        'before-interactive-callback': alPedirAyuda,
+        'error-callback': fallo,
+        'timeout-callback': fallo,
+        'unsupported-callback': fallo,
+      })
+    })
+  } finally {
+    if (id) turnstile.remove(id)
+  }
+}
 
 const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
 const cifradoDisponible = !!globalThis.crypto?.subtle
@@ -93,7 +149,17 @@ document.addEventListener('submit', async (event) => {
   button.disabled = texto.readOnly = true
   button.setAttribute('aria-busy', 'true')
   estado.textContent = ''
+  const sinComprobar =
+    'No hemos podido comprobar que no eres un programa. Inténtalo de nuevo, desactiva los bloqueadores en esta página o escríbenos por correo.'
   try {
+    const codigo = await comprobar(form.querySelector<HTMLElement>('#comprobacion')!, () => {
+      estado.textContent = 'Marca la casilla para terminar de enviar el aviso.'
+    }).catch(() => undefined)
+    if (!codigo) {
+      estado.textContent = sinComprobar
+      return
+    }
+    estado.textContent = ''
     const [pub, key] = await Promise.all([
       obtenerClave(),
       crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']),
@@ -107,16 +173,20 @@ document.addEventListener('submit', async (event) => {
       method: 'POST',
       credentials: 'omit',
       redirect: 'error',
+      headers: { 'X-Turnstile': codigo },
       body: new Blob([wrapped, iv, data], { type: 'application/octet-stream' }),
     })
-    if (res.status === 201) {
+    // 409: el navegador ha repetido el envío y ya estaba guardado.
+    if (res.status === 201 || res.status === 409) {
       texto.value = ''
       mostrarRecibo(form, true)
     } else {
       estado.textContent =
         res.status === 429
           ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
-          : 'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.'
+          : res.status === 403
+            ? sinComprobar
+            : 'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.'
     }
   } catch {
     estado.textContent =

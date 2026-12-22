@@ -80,6 +80,9 @@
 #aviso .acciones {
   gap: 16px;
 }
+#comprobacion:not(:empty) {
+  margin-bottom: 14px;
+}
 #ayuda {
   font-size: 13px;
   color: var(--muted);

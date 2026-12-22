@@ -9,7 +9,8 @@ const puerto = String(libre.port)
 libre.stop(true)
 const servidor = Bun.spawn(
   ['node', 'node_modules/astro/bin/astro.mjs', 'preview', '--ignore-lock', '--port', puerto],
-  { cwd: raiz, stdout: 'ignore' },
+  // En local se usa la clave de prueba de Turnstile; sin esta variable, cada arranque avisa de que falta.
+  { cwd: raiz, stdout: 'ignore', env: { ...process.env, TURNSTILE: 'local' } },
 )
 afterAll(() => servidor.kill())
 
