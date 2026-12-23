@@ -32,6 +32,10 @@ describe('búsqueda de /mcp', () => {
     expect(await empresas({ company: 'ejido ayuntamiento' })).toEqual(['Ayuntamiento de El Ejido'])
   })
 
+  test('encuentra una entidad por su identificador, como la web', async () => {
+    expect(await empresas({ company: 'culturajove' })).toEqual(['Cultura Jove'])
+  })
+
   test('descarta las fichas en las que falta alguna palabra', async () => {
     expect(await empresas({ company: 'forus', affectedData: 'DNI pasaporte' })).toEqual([])
     expect(await empresas({ company: 'ayuntamiento forus' })).toEqual([])
