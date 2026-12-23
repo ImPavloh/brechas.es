@@ -9,8 +9,8 @@
   text-align: center;
 }
 .medios ul {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px 24px;
   margin: 28px 0 0;
   padding: 0;
@@ -38,7 +38,6 @@
     padding-top: 40px;
   }
   .medios ul {
-    display: grid;
     grid-template-columns: 1fr 1fr;
     margin-top: 16px;
   }
