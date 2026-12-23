@@ -69,6 +69,11 @@ export const banderas: Record<string, Trazo[]> = {
   Lituania: filas('#fb1', '#064', '#c22'),
   Luxemburgo: filas('#e34', '#fff', '#0ae'),
   Malta: [...columnas('#fff', '#c12'), ['#999', 'M3 1h1v1h1v1H4v1H3V3H2V2h1z']],
+  México: [
+    ...columnas('#064', '#fff', '#c12'),
+    ['#8a5a2b', 'M9 3.6q2 .5 1.7 2.6L9.6 7.6 7.6 6.8 8 4.9z'],
+    ['#3a8a4a', 'M6.9 7q2.1 2.6 4.2 0l.4.7q-2.5 2.8-5 0z'],
+  ],
   'Países Bajos': filas('#a12', '#fff', '#248'),
   Polonia: filas('#fff', '#d13'),
   Portugal: [
@@ -77,6 +82,14 @@ export const banderas: Record<string, Trazo[]> = {
     ['#fd0', 'M7 3.5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z'],
     ['#d11', 'M5.5 4.5h3v2q0 1-1.5 1.5-1.5-.5-1.5-1.5z'],
     ['#fff', 'M6.3 5.2h1.4v1.3l-.7.6-.7-.6z'],
+  ],
+  Uruguay: [
+    ['#fff', fondo],
+    ['#0038a8', 'M7 1.33h11v1.34H7zM7 4h11v1.33H7zM0 6.67h18V8H0zM0 9.33h18v1.34H0z'],
+    [
+      '#fcb813',
+      'M3.5.9l.6 1.2 1.3-.4-.4 1.3 1.2.6-1.2.6.4 1.3-1.3-.4-.6 1.2-.6-1.2-1.3.4L2 4.2.8 3.6 2 3l-.4-1.3 1.3.4z',
+    ],
   ],
   'República Checa': [...filas('#fff', '#d12'), ['#148', 'M0 0l9 6-9 6z']],
   Rumanía: columnas('#028', '#fd1', '#c12'),

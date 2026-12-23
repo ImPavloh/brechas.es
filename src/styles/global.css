@@ -633,6 +633,37 @@ footer a[aria-current] {
 footer a:hover {
   color: var(--red);
 }
+.hermanos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  grid-column: 1 / -1;
+  margin-bottom: -40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borde);
+}
+.hermanos h2 {
+  margin: 0;
+}
+.hermanos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.hermanos li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hermanos .bandera {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  outline: 1px solid light-dark(#0002, #fff3);
+  outline-offset: -1px;
+}
 .credito {
   grid-column: 1 / -1;
   font-size: 13px;
@@ -707,6 +738,9 @@ footer a:hover {
   }
   footer li a {
     padding: 8px 0;
+  }
+  .hermanos {
+    margin-bottom: -24px;
   }
 }
 @media (max-width: 380px) {
