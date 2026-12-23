@@ -1,8 +1,14 @@
 import { ruta, type Filtros, type Vista } from './filtros.ts'
 import { parecidos } from './parecidos.ts'
 
-const entidades: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => entidades[c])
+const entidades: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#x27;',
+}
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entidades[c])
 
 /**
  * Lo que se muestra cuando una búsqueda no encuentra nada. Lo usan la página, la respuesta parcial y

@@ -49,3 +49,11 @@ test('un aviso repetido se rechaza aunque traiga una comprobación válida', asy
   expect(await enviar()).toBe(201)
   expect(await enviar()).toBe(409)
 })
+
+test('la comilla simple se escapa en la respuesta parcial', async () => {
+  const res = await Bun.fetch(process.env.E2E_URL + '/brechas/?q=' + encodeURIComponent("'"), {
+    headers: { 'X-Parcial': '1' },
+  })
+  const html = await res.text()
+  expect(html).toContain('«&#x27;»')
+})

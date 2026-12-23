@@ -18,8 +18,9 @@ const entidadesHtml: Record<string, string> = {
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
+  "'": '&#x27;',
 }
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => entidadesHtml[c])
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entidadesHtml[c])
 
 const iconoUse = (name: string, size: number) =>
   `<svg aria-hidden="true" width="${size}" height="${size}"><use href="#i-${name}"></use></svg>`
