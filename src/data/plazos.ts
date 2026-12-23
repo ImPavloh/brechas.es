@@ -19,11 +19,16 @@ const pasaron = (n: number) => (n === 1 ? 'Pasó 1 día' : `Pasaron ${n} días`)
 /** «Pasaron 15 días desde el incidente hasta el aviso y 2 desde que se detectó». */
 export function frasePlazo(fechas: Fechas) {
   const { incidente, deteccion } = diasHastaAviso(fechas)
+  if (incidente === 0) return 'El aviso llegó el mismo día del incidente.'
   if (incidente !== null)
     return (
       pasaron(incidente) +
       ' desde el incidente hasta el aviso' +
-      (deteccion === null || deteccion === incidente ? '' : ` y ${deteccion} desde que se detectó`) +
+      (deteccion === null || deteccion === incidente
+        ? ''
+        : deteccion === 0
+          ? ', que llegó el mismo día en que se detectó'
+          : ` y ${deteccion} desde que se detectó`) +
       '.'
     )
   if (deteccion === null) return ''
