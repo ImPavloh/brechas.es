@@ -24,7 +24,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: white;
+  background: var(--papel);
 }
 .cajon-cabecera,
 .cajon-listo,
@@ -79,11 +79,11 @@
 }
 .toolbar a span {
   font-size: 12px;
-  background: #f3f3f3;
+  background: var(--pulsado);
   border-radius: 6px;
   padding: 1px 6px;
   font-weight: 500;
-  color: #616165;
+  color: var(--muted);
 }
 .tools {
   gap: 26px;
@@ -94,8 +94,8 @@
   position: relative;
   gap: 10px;
   height: 43px;
-  color: #666;
-  border-bottom: 1px solid #b9b9b9;
+  color: var(--muted);
+  border-bottom: 1px solid light-dark(#b9b9b9, #5d5851);
 }
 .search::after {
   content: '';
@@ -113,7 +113,7 @@
 .search label {
   display: flex;
   cursor: text;
-  color: #38383b;
+  color: light-dark(#38383b, #dedad4);
 }
 .search:focus-within label {
   color: var(--red);
@@ -129,7 +129,7 @@
   background: none;
 }
 .search input::placeholder {
-  color: #656569;
+  color: var(--muted);
 }
 .search input::-webkit-search-cancel-button {
   display: none;
@@ -145,9 +145,9 @@
 }
 .search kbd {
   font: 13px var(--sans);
-  border: 1px solid #e0dfdd;
-  color: #717171;
-  background: #f8f8f7;
+  border: 1px solid var(--borde);
+  color: var(--muted);
+  background: var(--tenue);
 }
 .search:has(input:not(:placeholder-shown)) kbd,
 .search:has(input:placeholder-shown) #borrar {
@@ -163,7 +163,7 @@
   height: 40px;
 }
 #borrar:hover {
-  background: #f4f4f4;
+  background: var(--pulsado);
 }
 #filtrar {
   font-weight: 500;
@@ -235,7 +235,7 @@
 .selects :is(svg, .ic) {
   position: absolute;
   pointer-events: none;
-  color: #55565b;
+  color: var(--gris);
 }
 .selects svg:first-child {
   left: 13px;
@@ -248,8 +248,8 @@
   appearance: none;
   cursor: pointer;
   border-radius: 9px;
-  border: 1px solid #dfdfde;
-  background: #fafaf9;
+  border: 1px solid var(--borde);
+  background: var(--tenue);
   width: 185px;
   padding: 0 36px 0 40px;
   height: 42px;
@@ -266,16 +266,16 @@
   width: 208px;
 }
 .selects select:hover {
-  border-color: #aba9a6;
-  background: #f6f6f5;
+  border-color: light-dark(#aba9a6, #6b6660);
+  background: var(--relieve);
 }
 .selects select:has(option:not(:first-child):checked) {
-  background: white;
-  border-color: #999;
+  background: var(--papel);
+  border-color: light-dark(#999, #7a756e);
 }
 .selects select:open {
   border-color: var(--ink);
-  background: white;
+  background: var(--papel);
 }
 .selects select:open + .ic {
   transform: rotate(180deg);
@@ -292,7 +292,7 @@
     display: none;
   }
   .selects select::picker(select) {
-    background: white;
+    background: var(--alza);
     margin-block: 6px;
     padding: 5px;
     border-radius: 12px;
@@ -314,10 +314,10 @@
   }
   .selects option:checked {
     font-weight: 570;
-    background: #f4f4f3;
+    background: var(--pulsado);
   }
   .selects option:is(:hover, :focus-visible) {
-    background: #efefee;
+    background: light-dark(#efefee, #302d2a);
     outline: none;
   }
   .selects option::checkmark {
@@ -390,7 +390,7 @@ input[type='checkbox'] {
   width: 17px;
   height: 17px;
   margin-left: 6px;
-  border: 1px solid #b9b9b9;
+  border: 1px solid light-dark(#b9b9b9, #5d5851);
   border-radius: 50%;
   font-size: 11px;
   font-weight: 570;
@@ -414,6 +414,7 @@ input[type='checkbox'] {
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
+  background: var(--alza);
   font-size: 13px;
   box-shadow:
     0 8px 26px #19191b1f,
@@ -465,17 +466,17 @@ input[type='checkbox'] {
 }
 /* Respuesta al pulsar, también en táctil, donde no hay hover. */
 .row:active {
-  background: #f4f4f3;
+  background: var(--pulsado);
 }
 /* Solo con cursor: en táctil, el hover se queda pegado al volver a la lista. */
 @media (hover: hover) {
   .row:hover {
     /* Sin esto, la fila recorta el detalle de las etiquetas. */
     content-visibility: visible;
-    background: #fafafa;
+    background: var(--tenue);
   }
   .row:hover:active {
-    background: #f4f4f3;
+    background: var(--pulsado);
   }
   .row:hover::after {
     background: var(--red);
@@ -483,7 +484,7 @@ input[type='checkbox'] {
 }
 .row time {
   font-size: 14px;
-  color: #56565c;
+  color: var(--gris);
   font-variant-numeric: tabular-nums;
 }
 .row strong {
@@ -499,7 +500,7 @@ input[type='checkbox'] {
   border-radius: 5px;
 }
 .row .data {
-  color: #49494c;
+  color: light-dark(#49494c, #c6c2bb);
   line-height: 1.4;
 }
 .row::after {
@@ -507,7 +508,7 @@ input[type='checkbox'] {
   width: 19px;
   height: 19px;
   justify-self: end;
-  background: #87878a;
+  background: light-dark(#87878a, #837e77);
   clip-path: polygon(
     19% 46.5%,
     67.5% 46.5%,
@@ -521,6 +522,16 @@ input[type='checkbox'] {
   );
 }
 @media (max-width: 940px) {
+  /* Deja sitio a las tres pestañas. */
+  .tools {
+    gap: 18px;
+  }
+  .search input {
+    width: 150px;
+  }
+  .search kbd {
+    display: none;
+  }
   .grid {
     grid-template-columns: 12% 31% 1fr 11% 20px;
     column-gap: 18px;
@@ -551,7 +562,7 @@ input[type='checkbox'] {
     padding: 0 16px calc(16px + env(safe-area-inset-bottom));
     border: 0;
     border-radius: 22px 22px 0 0;
-    background: #f6f6f5;
+    background: var(--relieve);
     opacity: 1;
     /* Se desplaza el contenido, para que la cabecera quede fija. */
     overflow: visible;
@@ -577,7 +588,7 @@ input[type='checkbox'] {
     inset: 0;
     z-index: 29;
     display: block;
-    background: #19191b4d;
+    background: var(--velo);
     opacity: 0;
     visibility: hidden;
     transition:
@@ -599,7 +610,7 @@ input[type='checkbox'] {
     min-height: 60px;
     padding: 10px 0 0 4px;
     border-radius: 22px 22px 0 0;
-    background: #f6f6f5;
+    background: var(--relieve);
     touch-action: none;
     font-size: 16px;
     font-weight: 600;
@@ -614,7 +625,7 @@ input[type='checkbox'] {
     height: 5px;
     margin-left: -18px;
     border-radius: 3px;
-    background: #c9c8c5;
+    background: var(--borde-fuerte);
   }
   #cerrar-filtros {
     display: grid;
@@ -628,7 +639,7 @@ input[type='checkbox'] {
     transition: background 0.15s;
   }
   #cerrar-filtros:active {
-    background: #e9e9e7;
+    background: var(--pista);
   }
   #filtros .campos {
     flex: 1;
@@ -666,13 +677,14 @@ input[type='checkbox'] {
   /* Control segmentado, como en iOS: una pista gris y la opción elegida en blanco. Si no caben,
      las opciones se deslizan dentro de la pista. */
   .chips {
+    --pieza: light-dark(white, #4a4640);
     display: flex;
     gap: 2px;
     width: fit-content;
     max-width: 100%;
     padding: 3px;
     border-radius: 12px;
-    background: #e8e7e5;
+    background: var(--pista);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -702,7 +714,7 @@ input[type='checkbox'] {
     color: var(--ink);
   }
   .chip[aria-pressed='true'] {
-    background: white;
+    background: var(--pieza);
     color: var(--ink);
     box-shadow:
       0 1px 3px #19191b1f,
@@ -725,7 +737,7 @@ input[type='checkbox'] {
     z-index: -1;
     width: var(--w);
     border-radius: 9px;
-    background: color-mix(in srgb, var(--tinta, white) 13%, white);
+    background: color-mix(in srgb, var(--tinta, var(--pieza)) 13%, var(--pieza));
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--tinta, transparent) 70%, transparent),
       0 1px 3px #19191b1f,
@@ -750,7 +762,7 @@ input[type='checkbox'] {
     padding: 13px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: white;
+    background: var(--alza);
     font-size: 14px;
     font-weight: 500;
   }
@@ -768,7 +780,7 @@ input[type='checkbox'] {
     height: 22px;
     margin: 0;
     border-radius: 11px;
-    background: #d9d8d6;
+    background: light-dark(#d9d8d6, #45413c);
     cursor: pointer;
     transition: background 0.2s var(--ease-out);
   }
@@ -779,7 +791,7 @@ input[type='checkbox'] {
     height: 18px;
     margin: 2px;
     border-radius: 50%;
-    background: white;
+    background: light-dark(white, #f1efeb);
     box-shadow: 0 1px 3px #19191b33;
     transition: translate 0.2s var(--ease-out);
   }
@@ -787,6 +799,7 @@ input[type='checkbox'] {
     background: var(--ink);
   }
   #filtros .opcion input:checked::after {
+    background: var(--papel);
     translate: 14px 0;
   }
   #filtros .opcion input:focus-visible {
@@ -813,7 +826,7 @@ input[type='checkbox'] {
     text-decoration: none;
   }
   #filtros .reset:active {
-    background: #e9e9e7;
+    background: var(--pista);
   }
   .cajon-listo {
     display: block;
@@ -821,11 +834,11 @@ input[type='checkbox'] {
     height: 46px;
     border-radius: 11px;
     background: var(--ink);
-    color: white;
+    color: var(--papel);
     font: 600 15px var(--sans);
   }
   .cajon-listo:hover {
-    color: white;
+    color: var(--papel);
   }
   .toolbar {
     flex-direction: column-reverse;
@@ -843,8 +856,17 @@ input[type='checkbox'] {
     padding: 16px 0 13px;
     font-size: 15px;
   }
+  /* Las tres pestañas caben desde 360 px. En pantallas más estrechas se deslizan. */
   .toolbar nav {
-    gap: 24px;
+    gap: clamp(11px, 3.4vw, 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar nav a {
+    flex-shrink: 0;
+    gap: clamp(5px, 1.5vw, 8px);
+    margin-bottom: 0;
+    font-size: clamp(14px, 3.8vw, 15px);
   }
   .campos {
     gap: 12px;
@@ -1037,7 +1059,7 @@ input[type='checkbox'] {
   height: 44px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: white;
+  background: var(--alza);
   box-shadow:
     0 6px 20px #19191b14,
     0 1px 4px #19191b0d;

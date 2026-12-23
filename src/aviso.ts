@@ -41,6 +41,7 @@ async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
       id = turnstile.render(caja, {
         sitekey: claveTurnstile,
         language: 'es',
+        theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
         size: 'flexible',
         appearance: 'interaction-only',
         retry: 'never',

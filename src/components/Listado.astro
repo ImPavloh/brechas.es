@@ -10,7 +10,14 @@ import Leyenda from './Leyenda.astro'
 import Layout from './Layout.astro'
 import Logo from './Logo.astro'
 import * as datos from '../data/consultas'
-import { describir, ruta, type Filtros, type Vista } from '../data/filtros'
+import {
+  contar,
+  esInstitucion,
+  ruta,
+  textosListado,
+  type Filtros,
+  type Vista,
+} from '../data/filtros'
 import { fecha, slug } from '../data/registro'
 import { sinResultados } from '../data/sin-resultados'
 
@@ -19,38 +26,29 @@ interface Props {
   filtros: Filtros
 }
 const { vista, filtros } = Astro.props
-const porEmpresa = vista === 'empresas'
+const porEmpresa = vista !== 'brechas'
 const [brechas, anios, sectores] = await Promise.all([
   datos.filtrar(filtros),
   datos.anios(),
   datos.sectores(),
 ])
 const ids = new Set(brechas.map((b) => b.empresa))
-const empresas = porEmpresa ? await datos.empresas(ids) : []
+const empresas = porEmpresa
+  ? (await datos.empresas(ids)).filter((e) => esInstitucion(e) === (vista === 'instituciones'))
+  : []
+const recuento = contar(brechas)
 
-const vacio = brechas.length
+const vacio = recuento[vista]
   ? ''
   : sinResultados(
       vista,
       filtros,
       await datos.empresas(),
       (await datos.filtrar({ q: filtros.q })).length,
+      recuento,
     )
 
-const detalle = describir(filtros, vista, sectores)
-const titulo =
-  (porEmpresa
-    ? 'Empresas con brechas de seguridad'
-    : detalle
-      ? 'Brechas de seguridad'
-      : 'Todas las brechas') +
-  (detalle ? ' ' + detalle : porEmpresa ? '' : ' de seguridad') +
-  (filtros.q ? ` con «${filtros.q}»` : '')
-const total =
-  brechas.length +
-  (brechas.length === 1 ? ' brecha en ' : ' brechas en ') +
-  ids.size +
-  (ids.size === 1 ? ' empresa' : ' empresas')
+const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
 ---
 
 <Layout
@@ -58,18 +56,20 @@ const total =
   imagePath={
     ruta(
       vista,
-      filtros.anio
-        ? { anio: filtros.anio }
-        : filtros.riesgo
-          ? { riesgo: filtros.riesgo }
-          : { sector: filtros.sector },
+      !recuento[vista]
+        ? {}
+        : filtros.anio
+          ? { anio: filtros.anio }
+          : filtros.riesgo
+            ? { riesgo: filtros.riesgo }
+            : { sector: filtros.sector },
     )
   }
-  description={`${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
+  description={descripcion}
   items={
     porEmpresa ? empresas.map((e) => `/empresa/${e.id}/`) : brechas.map((b) => `/brecha/${slug(b)}/`)
   }
-  noindex={!!filtros.q || !brechas.length}
+  noindex={!!filtros.q || !recuento[vista]}
   transiciones
   sprite
 >
@@ -80,15 +80,15 @@ const total =
     </a>
     <span id="ancla-arriba" aria-hidden="true"></span>
     <h1 id="titulo">{titulo}</h1>
-    <Buscador {vista} {anios} {sectores} {filtros} brechas={brechas.length} empresas={ids.size} />
+    <Buscador {vista} {anios} {sectores} {filtros} {recuento} />
     <div id="resultados">
-      {!brechas.length ? (
+      {!recuento[vista] ? (
         <Fragment set:html={vacio} />
       ) : porEmpresa ? (
         <div id="empresas">
           <Leyenda {empresas} sprite />
           <div class="head grid">
-            <span>Empresa</span>
+            <span>{vista === 'empresas' ? 'Empresa' : 'Institución'}</span>
             <span>Brechas</span>
             <span>Último aviso</span>
           </div>

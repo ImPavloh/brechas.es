@@ -1,4 +1,4 @@
-import { riesgos, type Riesgo } from './registro.ts'
+import { riesgos, type Distintivos, type Riesgo } from './registro.ts'
 
 const ordenes = ['antiguas', 'mayor-riesgo', 'menor-riesgo'] as const
 /** Orden de la lista de brechas. Sin valor, de la más reciente a la más antigua. */
@@ -15,7 +15,12 @@ export interface Filtros {
   q?: string
   orden?: Orden
 }
-export type Vista = 'brechas' | 'empresas'
+export const vistas = ['brechas', 'empresas', 'instituciones'] as const
+export type Vista = (typeof vistas)[number]
+export const esVista = (valor?: string): valor is Vista => vistas.includes(valor as Vista)
+
+/** Los organismos públicos tienen su propia lista. Las empresas públicas, como Renfe, van con las demás. */
+export const esInstitucion = ({ publica }: Pick<Distintivos, 'publica'>) => publica === 'organismo'
 
 export const clave = (riesgo: Riesgo) => riesgo.toLowerCase().replace(' ', '-')
 /** El sector tal como va en la URL: sin tildes, espacios ni mayúsculas. */
@@ -115,8 +120,48 @@ export function describir(
     riesgo && 'de riesgo ' + riesgo.toLowerCase(),
     anio && (riesgo ? 'en ' : 'de ') + anio,
     sector && 'del sector ' + (sectores.find((s) => claveSector(s) === sector) ?? sector),
-    reiteradas && (vista === 'empresas' ? 'en más de una ocasión' : 'en empresas con varios casos'),
+    reiteradas && (vista === 'brechas' ? 'en entidades con varios casos' : 'en más de una ocasión'),
   ]
     .filter(Boolean)
     .join(' ')
+}
+
+export interface Recuento {
+  brechas: number
+  empresas: number
+  instituciones: number
+}
+
+/** Cuántas brechas hay en la lista y cuántas empresas e instituciones distintas aparecen en ellas. */
+export function contar(brechas: (Pick<Distintivos, 'publica'> & { empresa: string })[]): Recuento {
+  const empresas = new Set<string>()
+  const instituciones = new Set<string>()
+  for (const b of brechas) (esInstitucion(b) ? instituciones : empresas).add(b.empresa)
+  return { brechas: brechas.length, empresas: empresas.size, instituciones: instituciones.size }
+}
+
+const cuantas = (n: number, vista: Vista) => n + ' ' + (n === 1 ? singular[vista] : vista)
+const singular = { brechas: 'brecha', empresas: 'empresa', instituciones: 'institución' }
+
+/** Título, recuento y descripción de una lista, iguales en las páginas y en el buscador del navegador. */
+export function textosListado(vista: Vista, filtros: Filtros, sectores: string[], recuento: Recuento) {
+  const detalle = describir(filtros, vista, sectores)
+  const titulo =
+    (vista === 'brechas'
+      ? detalle
+        ? 'Brechas de seguridad'
+        : 'Todas las brechas de seguridad'
+      : (vista === 'empresas' ? 'Empresas' : 'Instituciones') + ' con brechas de seguridad') +
+    (detalle && ' ' + detalle) +
+    (filtros.q ? ` con «${filtros.q}»` : '')
+  const entidades = (['empresas', 'instituciones'] as const)
+    .filter((tipo) => recuento[tipo])
+    .map((tipo) => cuantas(recuento[tipo], tipo))
+    .join(' y ')
+  const total =
+    vista === 'brechas'
+      ? cuantas(recuento.brechas, vista) + (entidades && ' en ' + entidades)
+      : cuantas(recuento[vista], vista)
+  const descripcion = `${titulo}: ${total} en España, con ${vista === 'brechas' ? 'los datos afectados, la fecha y las fuentes de cada caso' : 'el número de casos y la fecha del último aviso de cada una'}.`
+  return { titulo, total, descripcion }
 }

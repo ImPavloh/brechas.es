@@ -1,4 +1,5 @@
 import { env, waitUntil } from 'cloudflare:workers'
+import { contar, type Recuento } from './filtros'
 import { slug, type Brecha, type Distintivos, type Empresa, type Resumen, type Riesgo } from './registro'
 
 // El registro cabe en memoria y solo cambia con las migraciones. Se lee entero una vez por versión y
@@ -30,7 +31,7 @@ export interface Indice {
   entidades: Map<string, Entidad>
   porSlug: Map<string, Entrada>
   porEmpresa: Map<string, Entrada[]>
-  totales: { brechas: number; empresas: number; revision: string }
+  totales: Recuento & { revision: string }
   // Vistas derivadas perezosas: solo se construyen si el isolate sirve una ruta que las necesita.
   porSector: () => Map<string, Entrada[]>
   porAnio: () => Map<string, Entrada[]>
@@ -335,7 +336,7 @@ function construirIndice(copia: CopiaIndice): Indice {
     entidades,
     porSlug,
     porEmpresa,
-    totales: { brechas: brechas.length, empresas: porEmpresa.size, revision: ultimaRevision },
+    totales: { ...contar(brechas), revision: ultimaRevision },
     porSector: () => {
       if (!cacheSector) {
         cacheSector = new Map()

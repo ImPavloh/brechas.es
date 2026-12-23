@@ -21,15 +21,15 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #dfdfde;
+  border: 1px solid var(--borde);
   border-radius: 9px;
-  background: #fafaf9;
+  background: var(--tenue);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 }
 .descargas a:hover {
-  border-color: #aba9a6;
+  border-color: light-dark(#aba9a6, #6b6660);
 }
 /* Aquí la separación la pone el gap del enlace: el espacio duro del icono no debe ocupar sitio. */
 .descargas .externo {
@@ -74,7 +74,7 @@
   margin-right: 8px;
   border-radius: 2px;
   /* Por dentro: el texto recorta lo que sobresale. */
-  outline: 1px solid #0002;
+  outline: 1px solid light-dark(#0002, #fff3);
   outline-offset: -1px;
   vertical-align: -1px;
 }
@@ -103,7 +103,7 @@
   user-select: none;
 }
 .mapa path.region {
-  stroke: white;
+  stroke: var(--papel);
   stroke-width: 1.1;
   stroke-linejoin: round;
   cursor: pointer;
@@ -116,7 +116,7 @@
   cursor: pointer;
 }
 .mapa .ciudad circle {
-  stroke: #d5d2ce;
+  stroke: light-dark(#d5d2ce, #57534d);
   stroke-width: 1;
   transition:
     stroke 0.14s ease,
@@ -144,7 +144,7 @@
   padding: 7px 11px;
   border-radius: 7px;
   background: var(--ink);
-  color: white;
+  color: var(--papel);
   font-size: 13px;
   line-height: 1.4;
   white-space: nowrap;
@@ -156,7 +156,7 @@
   display: block;
 }
 .mapa-caja output span {
-  color: #cfcdcb;
+  color: light-dark(#cfcdcb, #5c5853);
 }
 .escala {
   display: flex;
@@ -172,8 +172,14 @@
   max-width: 180px;
   height: 8px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--suave) 0%, #f8e2de 12%, #df786c 55%, var(--dato) 100%);
-  box-shadow: inset 0 0 0 1px #0001;
+  background: linear-gradient(
+    90deg,
+    var(--suave) 0%,
+    light-dark(#f8e2de, #40251f) 12%,
+    light-dark(#e1817f, #97352b) 55%,
+    var(--dato) 100%
+  );
+  box-shadow: inset 0 0 0 1px light-dark(#0001, #fff1);
 }
 .territorio .barras li {
   border-radius: 6px;
@@ -261,7 +267,7 @@
 .tabla thead th {
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--papel);
   font-size: 13px;
   color: var(--muted);
 }

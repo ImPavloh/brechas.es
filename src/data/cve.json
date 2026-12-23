@@ -1,0 +1,506 @@
+{
+  "corte": "2026-12-23",
+  "mensual": [
+    {
+      "periodo": "2019-01",
+      "valor": 1212
+    },
+    {
+      "periodo": "2019-02",
+      "valor": 838
+    },
+    {
+      "periodo": "2019-03",
+      "valor": 1182
+    },
+    {
+      "periodo": "2019-04",
+      "valor": 1533
+    },
+    {
+      "periodo": "2019-05",
+      "valor": 1316
+    },
+    {
+      "periodo": "2019-06",
+      "valor": 1254
+    },
+    {
+      "periodo": "2019-07",
+      "valor": 1618
+    },
+    {
+      "periodo": "2019-08",
+      "valor": 2001
+    },
+    {
+      "periodo": "2019-09",
+      "valor": 1531
+    },
+    {
+      "periodo": "2019-10",
+      "valor": 1566
+    },
+    {
+      "periodo": "2019-11",
+      "valor": 1677
+    },
+    {
+      "periodo": "2019-12",
+      "valor": 1577
+    },
+    {
+      "periodo": "2020-01",
+      "valor": 1656
+    },
+    {
+      "periodo": "2020-02",
+      "valor": 1394
+    },
+    {
+      "periodo": "2020-03",
+      "valor": 1754
+    },
+    {
+      "periodo": "2020-04",
+      "valor": 2187
+    },
+    {
+      "periodo": "2020-05",
+      "valor": 1017
+    },
+    {
+      "periodo": "2020-06",
+      "valor": 1786
+    },
+    {
+      "periodo": "2020-07",
+      "valor": 1417
+    },
+    {
+      "periodo": "2020-08",
+      "valor": 1155
+    },
+    {
+      "periodo": "2020-09",
+      "valor": 1593
+    },
+    {
+      "periodo": "2020-10",
+      "valor": 1563
+    },
+    {
+      "periodo": "2020-11",
+      "valor": 1271
+    },
+    {
+      "periodo": "2020-12",
+      "valor": 1529
+    },
+    {
+      "periodo": "2021-01",
+      "valor": 1524
+    },
+    {
+      "periodo": "2021-02",
+      "valor": 1456
+    },
+    {
+      "periodo": "2021-03",
+      "valor": 1446
+    },
+    {
+      "periodo": "2021-04",
+      "valor": 1818
+    },
+    {
+      "periodo": "2021-05",
+      "valor": 1473
+    },
+    {
+      "periodo": "2021-06",
+      "valor": 1712
+    },
+    {
+      "periodo": "2021-07",
+      "valor": 1582
+    },
+    {
+      "periodo": "2021-08",
+      "valor": 2085
+    },
+    {
+      "periodo": "2021-09",
+      "valor": 1902
+    },
+    {
+      "periodo": "2021-10",
+      "valor": 1701
+    },
+    {
+      "periodo": "2021-11",
+      "valor": 1508
+    },
+    {
+      "periodo": "2021-12",
+      "valor": 1942
+    },
+    {
+      "periodo": "2022-01",
+      "valor": 2016
+    },
+    {
+      "periodo": "2022-02",
+      "valor": 1942
+    },
+    {
+      "periodo": "2022-03",
+      "valor": 2058
+    },
+    {
+      "periodo": "2022-04",
+      "valor": 2046
+    },
+    {
+      "periodo": "2022-05",
+      "valor": 2021
+    },
+    {
+      "periodo": "2022-06",
+      "valor": 2279
+    },
+    {
+      "periodo": "2022-07",
+      "valor": 1969
+    },
+    {
+      "periodo": "2022-08",
+      "valor": 2317
+    },
+    {
+      "periodo": "2022-09",
+      "valor": 2197
+    },
+    {
+      "periodo": "2022-10",
+      "valor": 1849
+    },
+    {
+      "periodo": "2022-11",
+      "valor": 1958
+    },
+    {
+      "periodo": "2022-12",
+      "valor": 2421
+    },
+    {
+      "periodo": "2023-01",
+      "valor": 2337
+    },
+    {
+      "periodo": "2023-02",
+      "valor": 2122
+    },
+    {
+      "periodo": "2023-03",
+      "valor": 2516
+    },
+    {
+      "periodo": "2023-04",
+      "valor": 2330
+    },
+    {
+      "periodo": "2023-05",
+      "valor": 2418
+    },
+    {
+      "periodo": "2023-06",
+      "valor": 2384
+    },
+    {
+      "periodo": "2023-07",
+      "valor": 2305
+    },
+    {
+      "periodo": "2023-08",
+      "valor": 2477
+    },
+    {
+      "periodo": "2023-09",
+      "valor": 2148
+    },
+    {
+      "periodo": "2023-10",
+      "valor": 2680
+    },
+    {
+      "periodo": "2023-11",
+      "valor": 2449
+    },
+    {
+      "periodo": "2023-12",
+      "valor": 2650
+    },
+    {
+      "periodo": "2024-01",
+      "valor": 2594
+    },
+    {
+      "periodo": "2024-02",
+      "valor": 2778
+    },
+    {
+      "periodo": "2024-03",
+      "valor": 3309
+    },
+    {
+      "periodo": "2024-04",
+      "valor": 3621
+    },
+    {
+      "periodo": "2024-05",
+      "valor": 4999
+    },
+    {
+      "periodo": "2024-06",
+      "valor": 3078
+    },
+    {
+      "periodo": "2024-07",
+      "valor": 3113
+    },
+    {
+      "periodo": "2024-08",
+      "valor": 2896
+    },
+    {
+      "periodo": "2024-09",
+      "valor": 2514
+    },
+    {
+      "periodo": "2024-10",
+      "valor": 3564
+    },
+    {
+      "periodo": "2024-11",
+      "valor": 4056
+    },
+    {
+      "periodo": "2024-12",
+      "valor": 3431
+    },
+    {
+      "periodo": "2025-01",
+      "valor": 4275
+    },
+    {
+      "periodo": "2025-02",
+      "valor": 3673
+    },
+    {
+      "periodo": "2025-03",
+      "valor": 3998
+    },
+    {
+      "periodo": "2025-04",
+      "valor": 4034
+    },
+    {
+      "periodo": "2025-05",
+      "valor": 3980
+    },
+    {
+      "periodo": "2025-06",
+      "valor": 3681
+    },
+    {
+      "periodo": "2025-07",
+      "valor": 3776
+    },
+    {
+      "periodo": "2025-08",
+      "valor": 3628
+    },
+    {
+      "periodo": "2025-09",
+      "valor": 4321
+    },
+    {
+      "periodo": "2025-10",
+      "valor": 4273
+    },
+    {
+      "periodo": "2025-11",
+      "valor": 3020
+    },
+    {
+      "periodo": "2025-12",
+      "valor": 5490
+    },
+    {
+      "periodo": "2026-01",
+      "valor": 4302
+    },
+    {
+      "periodo": "2026-02",
+      "valor": 4616
+    },
+    {
+      "periodo": "2026-03",
+      "valor": 6233
+    },
+    {
+      "periodo": "2026-04",
+      "valor": 5809
+    },
+    {
+      "periodo": "2026-05",
+      "valor": 6936
+    },
+    {
+      "periodo": "2026-06",
+      "valor": 7941
+    },
+    {
+      "periodo": "2026-07",
+      "valor": 9769
+    },
+    {
+      "periodo": "2026-08",
+      "valor": 12254
+    },
+    {
+      "periodo": "2026-09",
+      "valor": 14923
+    },
+    {
+      "periodo": "2026-10",
+      "valor": 17042
+    },
+    {
+      "periodo": "2026-11",
+      "valor": 17228
+    },
+    {
+      "periodo": "2026-12",
+      "valor": 17437
+    }
+  ],
+  "explotados": 379,
+  "tecnologias": {
+    "microsoft": {
+      "fallos": 6963,
+      "explotados": 46
+    },
+    "chrome": {
+      "fallos": 4933,
+      "explotados": 7
+    },
+    "android": {
+      "fallos": 945,
+      "explotados": 2
+    },
+    "apple": {
+      "fallos": 1539,
+      "explotados": 13
+    },
+    "linux": {
+      "fallos": 11956,
+      "explotados": 10
+    },
+    "wordpress": {
+      "fallos": 14804,
+      "explotados": 4
+    },
+    "firefox": {
+      "fallos": 1167,
+      "explotados": 0
+    },
+    "adobe": {
+      "fallos": 1432,
+      "explotados": 8
+    },
+    "cisco": {
+      "fallos": 421,
+      "explotados": 24
+    },
+    "fortinet": {
+      "fallos": 242,
+      "explotados": 11
+    },
+    "oracle": {
+      "fallos": 4894,
+      "explotados": 4
+    },
+    "apache": {
+      "fallos": 2041,
+      "explotados": 7
+    },
+    "gitlab": {
+      "fallos": 334,
+      "explotados": 4
+    },
+    "vmware": {
+      "fallos": 266,
+      "explotados": 6
+    },
+    "sap": {
+      "fallos": 272,
+      "explotados": 2
+    },
+    "drupal": {
+      "fallos": 462,
+      "explotados": 4
+    }
+  },
+  "recientes": [
+    {
+      "id": "CVE-2026-145459",
+      "tecnologia": "apple",
+      "producto": "iOS and iPadOS",
+      "fecha": "2026-12-22"
+    },
+    {
+      "id": "CVE-2026-154269",
+      "tecnologia": "drupal",
+      "producto": "Core",
+      "fecha": "2026-12-17"
+    },
+    {
+      "id": "CVE-2022-32793",
+      "tecnologia": "apple",
+      "producto": "Multiple Products",
+      "fecha": "2026-12-16"
+    },
+    {
+      "id": "CVE-2022-26771",
+      "tecnologia": "apple",
+      "producto": "Multiple Products",
+      "fecha": "2026-12-16"
+    },
+    {
+      "id": "CVE-2024-3157",
+      "tecnologia": "chrome",
+      "producto": "Chromium",
+      "fecha": "2026-12-16"
+    },
+    {
+      "id": "CVE-2026-120017",
+      "tecnologia": "sap",
+      "producto": "NetWeaver AS ABAP and ABAP Platform",
+      "fecha": "2026-12-16"
+    },
+    {
+      "id": "CVE-2025-54249",
+      "tecnologia": "adobe",
+      "producto": "Experience Manager",
+      "fecha": "2026-12-16"
+    },
+    {
+      "id": "CVE-2024-38474",
+      "tecnologia": "apache",
+      "producto": "HTTP Server",
+      "fecha": "2026-12-16"
+    }
+  ]
+}

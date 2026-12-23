@@ -13,6 +13,7 @@
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
     "informes": "node scripts/informes.mjs",
+    "cve": "node scripts/cve.mjs",
     "muestra": "node scripts/muestra.mjs",
     "verificar": "node scripts/verificar.mjs",
     "e2e": "bun test --isolate",

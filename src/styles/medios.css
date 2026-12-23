@@ -32,6 +32,15 @@
 .medios a:is(:hover, :focus-visible) img {
   opacity: 1;
 }
+/* Son archivos de un solo color, casi negro: en el tema oscuro se invierten. */
+[data-tema='oscuro'] .medios img {
+  filter: invert(1);
+}
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  .medios img {
+    filter: invert(1);
+  }
+}
 @media (max-width: 760px) {
   .medios {
     margin-top: 64px;

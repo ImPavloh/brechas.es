@@ -1,5 +1,13 @@
 import * as datos from './consultas'
-import { cabecera, describir, ruta, type Filtros, type Vista } from './filtros'
+import {
+  cabecera,
+  contar,
+  esInstitucion,
+  ruta,
+  textosListado,
+  type Filtros,
+  type Vista,
+} from './filtros'
 import {
   fecha,
   miniatura,
@@ -101,34 +109,22 @@ const riesgoHtml = (nivel: Resumen['riesgo']) =>
 
 /** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {
-  const porEmpresa = vista === 'empresas'
+  const porEmpresa = vista !== 'brechas'
   const [brechas, sectores] = await Promise.all([datos.filtrar(filtros), datos.sectores()])
   const ids = new Set(brechas.map((b) => b.empresa))
-  const empresas: Empresa[] = porEmpresa ? await datos.empresas(ids) : []
-
-  const detalle = describir(filtros, vista, sectores)
-  const titulo =
-    (porEmpresa
-      ? 'Empresas con brechas de seguridad'
-      : detalle
-        ? 'Brechas de seguridad'
-        : 'Todas las brechas') +
-    (detalle ? ' ' + detalle : porEmpresa ? '' : ' de seguridad') +
-    (filtros.q ? ` con «${filtros.q}»` : '')
-  const total =
-    brechas.length +
-    (brechas.length === 1 ? ' brecha en ' : ' brechas en ') +
-    ids.size +
-    (ids.size === 1 ? ' empresa' : ' empresas')
-  const descripcion = `${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`
-  const noindex = !!filtros.q || !brechas.length
+  const empresas: Empresa[] = porEmpresa
+    ? (await datos.empresas(ids)).filter((e) => esInstitucion(e) === (vista === 'instituciones'))
+    : []
+  const recuento = contar(brechas)
+  const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
+  const noindex = !!filtros.q || !recuento[vista]
   const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/'
   const canonical = site.origin + path
 
   let resultados: string
-  if (!brechas.length) {
+  if (!recuento[vista]) {
     const [todas, sinFiltros] = await Promise.all([datos.empresas(), datos.filtrar({ q: filtros.q })])
-    resultados = sinResultados(vista, filtros, todas, sinFiltros.length)
+    resultados = sinResultados(vista, filtros, todas, sinFiltros.length, recuento)
   } else if (porEmpresa) {
     const filas = empresas
       .map(
@@ -136,7 +132,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
           `<a class="row grid" href="/empresa/${e.id}/"><strong>${logoHtml(e.id, i)}<span class="nombre">${esc(e.nombre)} ${etiquetasIconosHtml(e, false)}</span></strong><span>${e.brechas}</span><time datetime="${e.ultima}">${fecha(e.ultima, true)}</time></a>`,
       )
       .join('')
-    resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
+    resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>${vista === 'empresas' ? 'Empresa' : 'Institución'}</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
   } else {
     const filas = brechas
       .map(
@@ -154,7 +150,8 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
   const vistas =
     `<nav id="vistas" aria-label="Vista del registro">` +
     `<a href="${esc(ruta('brechas', filtros))}"${vista === 'brechas' ? ' aria-current="true"' : ''}>Brechas <span>${brechas.length}</span></a>` +
-    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>` +
+    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${recuento.empresas}</span></a>` +
+    `<a href="${esc(ruta('instituciones', { ...filtros, orden: undefined }))}"${vista === 'instituciones' ? ' aria-current="true"' : ''}>Instituciones <span>${recuento.instituciones}</span></a>` +
     `</nav>`
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">${head}</head><body><h1 id="titulo">${esc(titulo)}</h1>${vistas}<div id="resultados">${resultados}</div><p class="sr" aria-live="polite" id="total">${esc(total)}</p></body></html>`

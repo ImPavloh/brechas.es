@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
-import { claveSector, ruta } from '../data/filtros'
+import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
 import { datos, datosConGuia } from '../data/guias'
 import { revisionGuias } from '../data/guias-textos'
 
@@ -16,9 +16,11 @@ export const GET: APIRoute = ({ site }) => {
   const porAnio = Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))
   const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
   const porSector = Map.groupBy(brechas, (b) => claveSector(b.sector))
-  const fechasAnio = [...porAnio].map(([anio, filas]) => [anio, reciente(filas)] as const)
-  const fechasRiesgo = [...porRiesgo].map(([riesgo, filas]) => [riesgo, reciente(filas)] as const)
-  const fechasSector = [...porSector].map(([sector, filas]) => [sector, reciente(filas)] as const)
+  const combinaciones = [
+    ...[...porAnio].map(([anio, filas]) => [{ anio }, filas] as const),
+    ...[...porRiesgo].map(([riesgo, filas]) => [{ riesgo }, filas] as const),
+    ...[...porSector].map(([sector, filas]) => [{ sector }, filas] as const),
+  ]
   const ultima = reciente(brechas)
   const paths: [string, string?][] = [
     ['/', ultima],
@@ -26,6 +28,7 @@ export const GET: APIRoute = ({ site }) => {
       '/avisar/',
       '/aviso-legal/',
       '/criterios/',
+      '/cve/',
       '/estadisticas/',
       '/manifiesto/',
       '/mis-empresas/',
@@ -35,11 +38,15 @@ export const GET: APIRoute = ({ site }) => {
       path,
       revisionGuias,
     ]),
-    ...(['brechas', 'empresas'] as const).flatMap((vista): [string, string][] => [
+    ...vistas.flatMap((vista): [string, string][] => [
       [ruta(vista), ultima],
-      ...fechasAnio.map(([anio, fecha]): [string, string] => [ruta(vista, { anio }), fecha]),
-      ...fechasRiesgo.map(([riesgo, fecha]): [string, string] => [ruta(vista, { riesgo }), fecha]),
-      ...fechasSector.map(([sector, fecha]): [string, string] => [ruta(vista, { sector }), fecha]),
+      // Las listas vacías no se indexan: no hay instituciones en la banca, por ejemplo.
+      ...combinaciones
+        .filter(
+          ([, filas]) =>
+            vista === 'brechas' || filas.some((b) => esInstitucion(b) === (vista === 'instituciones')),
+        )
+        .map(([filtros, filas]): [string, string] => [ruta(vista, filtros), reciente(filas)]),
     ]),
     ...[...porEmpresa].map(([id, filas]): [string, string] => [`/empresa/${id}/`, reciente(filas)]),
     ...brechas.map((b): [string, string] => [`/brecha/${b.slug}/`, b.revision]),

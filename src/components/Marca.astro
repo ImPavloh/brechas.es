@@ -1,0 +1,15 @@
+---
+import { iconosMarcas } from '../data/iconos-marcas'
+
+interface Props {
+  /** Identificador de la tecnología en cve-tecnologias.ts. */
+  id: string
+  size?: number
+}
+const { id, size = 26 } = Astro.props
+const [color, trazado] = iconosMarcas[id]
+---
+
+<span class="marca-logo" aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color}><path d={trazado}></path></svg>
+</span>

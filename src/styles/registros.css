@@ -130,7 +130,7 @@
   margin-top: 28px;
   padding: 18px 20px;
   border-radius: 12px;
-  background: #f6f6f5;
+  background: var(--relieve);
 }
 .local {
   display: flex;
@@ -159,9 +159,9 @@
   min-height: 48px;
   margin-top: 8px;
   padding: 10px 14px;
-  border: 1px solid #c9c6c0;
+  border: 1px solid var(--borde-fuerte);
   border-radius: 8px;
-  background: white;
+  background: var(--papel);
   color: inherit;
   font: inherit;
   font-size: 16px;
@@ -188,9 +188,9 @@
   gap: 9px;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid #c9c6c0;
+  border: 1px solid var(--borde-fuerte);
   border-radius: 8px;
-  background: white;
+  background: var(--papel);
   color: var(--ink);
   font: 500 15px/1.3 var(--sans);
   letter-spacing: -0.015em;
@@ -295,7 +295,7 @@
   gap: 4px;
   padding: 16px;
   border-radius: 12px;
-  background: #f6f6f5;
+  background: var(--relieve);
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -325,7 +325,7 @@
   padding-top: 8px;
 }
 .datos-cruzados .delicado {
-  background: #fdecea;
+  background: light-dark(#fdecea, #38211d);
 }
 .datos-cruzados .delicado :is(svg, h3) {
   color: var(--red);

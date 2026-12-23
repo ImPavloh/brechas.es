@@ -1,21 +1,3 @@
-.manifest {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  margin: 22px auto 0;
-  width: fit-content;
-  font-size: 14px;
-  font-weight: 500;
-  gap: 7px;
-  border-bottom: 1px solid;
-  padding-bottom: 2px;
-}
-.manifest .ic {
-  transition: transform 0.15s;
-}
-.manifest:hover .ic {
-  transform: translateX(3px);
-}
 .intro {
   text-align: center;
   padding: 22px 0 52px;
@@ -64,7 +46,7 @@
   line-height: 1.1;
   letter-spacing: -0.056em;
   margin: 4px 0 0;
-  color: #101012;
+  color: light-dark(#101012, #f7f5f1);
 }
 .intro h1 span {
   display: block;
@@ -102,8 +84,5 @@
     font-size: 19px;
     max-width: 340px;
     margin: 12px auto 0;
-  }
-  .manifest {
-    margin-top: 18px;
   }
 }

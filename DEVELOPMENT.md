@@ -46,6 +46,8 @@ Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con 
 
 Para que pesen menos, la serif solo conserva los ejes de peso (400–700) y de tamaño óptico (20–60), y la sans, las cifras tabulares y las variantes de `- ( ) : ; + –` junto a mayúsculas y números. Si usas otra función tipográfica, como las fracciones, hay que volver a generar el archivo desde la fuente original.
 
+Los colores están en `:root` de `src/styles/global.css`, con `light-dark(claro, oscuro)`. Usa esas variables en lugar de colores sueltos y mira cada cambio en los dos temas. El tema lo elige el script de `src/data/tema.ts`, que va dentro del HTML: su hash se añade a la política de seguridad en la compilación.
+
 Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. `src/middleware.ts` solo lo permite en `/avisar/`. En el resto lo bloquea la política de seguridad, y la consola del navegador muestra ese aviso.
 
 ## Servidor MCP
@@ -96,6 +98,14 @@ La portada y `/estadisticas/` muestran los [informes mensuales de la AEPD](https
 - El comando falla si falta alguna tabla y avisa si las sumas no cuadran o si una cifra difiere más de un 10 % de la de otro informe. Revisa esos avisos contra el PDF antes de publicar.
 
 Cada informe repite los doce meses anteriores, así que la serie mensual está completa aunque falte el detalle de algún mes. Prevalece la cifra del informe más reciente.
+
+## Fallos de seguridad (CVE)
+
+`/cve/` muestra los fallos publicados cada mes y los de cada tecnología. Los datos están en `src/data/cve.json` y no se actualizan solos: ejecuta `bun run cve` y vuelve a desplegar.
+
+- Los fallos salen de los [archivos anuales del NVD](https://nvd.nist.gov/vuln/data-feeds), unos 260 MB. Se cuentan por fecha de publicación y sin los rechazados. Pasa una carpeta para reutilizar una descarga: `bun run cve <carpeta>`.
+- Los explotados salen del [catálogo de CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) y cuentan por el día en que se añadieron, aunque el fallo sea de otro año.
+- Las tecnologías se definen en `src/data/cve-tecnologias.ts` y sus logos, en `src/data/iconos-marcas.ts`. Un mismo fallo puede contar en varias.
 
 ## Avisos privados
 

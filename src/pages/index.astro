@@ -17,36 +17,34 @@ import { slug } from '../data/registro'
 
 export const prerender = false
 
-const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = await Promise.all([
+const [{ revision, ...recuento }, ultimas, graves, anios, sectores] = await Promise.all([
   datos.totales(),
   datos.ultimas(10),
   datos.masGraves(),
   datos.anios(),
   datos.sectores(),
 ])
+const { brechas, empresas, instituciones } = recuento
 ---
 
 <Layout
   title="Registro de brechas de seguridad en España"
-  description={`Consulta ${brechas} brechas de seguridad documentadas en ${empresas} empresas en España. Busca por empresa, año o riesgo y revisa los datos afectados y las fuentes.`}
+  description={`Consulta ${brechas} brechas de seguridad documentadas en ${empresas} empresas y ${instituciones} instituciones en España. Busca por entidad, año o riesgo y revisa los datos afectados.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
   sprite
 >
   <section class="intro">
-    <Huella id="huella-g" />
+    <Huella />
     <h1>
       brechas.es{' '}
       <span>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</span>
     </h1>
-    <a class="manifest" href="/manifiesto/">
-      Leer el manifiesto <Icon name="arrow" size={17} />
-    </a>
   </section>
   <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
-    <Buscador vista="brechas" {anios} {sectores} {brechas} {empresas} />
+    <Buscador vista="brechas" {anios} {sectores} {recuento} />
     <div id="resultados">
       <Filas brechas={ultimas} eager={0} />
     </div>

@@ -6,6 +6,7 @@ import { estilos } from './scripts/estilos.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
+import { codigoTema } from './src/data/tema.ts'
 import { codigoTransiciones } from './src/data/transiciones.ts'
 import { normalizar } from './src/data/busqueda.ts'
 import { detallar } from './src/data/detalle.ts'
@@ -13,7 +14,7 @@ import { leerDatos } from './src/data/guias.ts'
 import { rutaMosaico } from './src/data/mosaico.ts'
 import { riesgos } from './src/data/registro.ts'
 
-const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
+const hash = (codigo) => 'sha256-' + createHash('sha256').update(codigo).digest('base64')
 
 // Expone el registro en compilación solo para páginas prerenderizadas (fichas, empresas, sitemap, RSS y
 // el índice estático del buscador): 0 bytes añadidos al Worker en runtime.
@@ -239,7 +240,8 @@ export default defineConfig({
     build: { assetsInlineLimit: 0, modulePreload: false },
     define: {
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)),
-      'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hashTransiciones),
+      'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hash(codigoTransiciones)),
+      'import.meta.env.BRECHAS_TEMA_HASH': JSON.stringify(hash(codigoTema)),
     },
   },
 })

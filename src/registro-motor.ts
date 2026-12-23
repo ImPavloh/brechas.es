@@ -3,10 +3,13 @@ import {
   cabecera,
   clave,
   claveSector,
-  describir,
+  contar,
+  esInstitucion,
+  esVista,
   leer,
   ordenar,
   ruta,
+  textosListado,
   type Filtros,
   type Orden,
   type Vista,
@@ -219,7 +222,7 @@ function filtrosFormulario(): Filtros {
 }
 
 function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
-  const porEmpresa = vista === 'empresas'
+  const porEmpresa = vista !== 'brechas'
   const buscadas = palabras(filtros.q)
   let filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
@@ -232,32 +235,22 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   }
   filtradas = ordenar(filtradas, filtros.orden)
   const ids = new Set(filtradas.map((b) => b.empresa))
-  const empresas = porEmpresa ? datos.empresasOrdenadas.filter((e) => ids.has(e.id)) : []
-
-  const detalle = describir(filtros, vista, datos.sectores)
-  const titulo =
-    (porEmpresa
-      ? 'Empresas con brechas de seguridad'
-      : detalle
-        ? 'Brechas de seguridad'
-        : 'Todas las brechas') +
-    (detalle ? ' ' + detalle : porEmpresa ? '' : ' de seguridad') +
-    (filtros.q ? ` con «${filtros.q}»` : '')
-  const total =
-    filtradas.length +
-    (filtradas.length === 1 ? ' brecha en ' : ' brechas en ') +
-    ids.size +
-    (ids.size === 1 ? ' empresa' : ' empresas')
-  const descripcion = `${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`
-  const noindex = !!filtros.q || !filtradas.length
+  const empresas = porEmpresa
+    ? datos.empresasOrdenadas.filter(
+        (e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'),
+      )
+    : []
+  const recuento = contar(filtradas)
+  const { titulo, total, descripcion } = textosListado(vista, filtros, datos.sectores, recuento)
+  const noindex = !!filtros.q || !recuento[vista]
   const url = ruta(vista, filtros)
   const path = url.split('?')[0]
   const canonical = location.origin + path
 
   let resultadosHtml: string
-  if (!filtradas.length) {
+  if (!recuento[vista]) {
     const sinFiltros = datos.brechas.filter((b) => contiene(b.texto, buscadas)).length
-    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros)
+    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento)
   } else if (porEmpresa) {
     const filas = empresas
       .map(
@@ -265,7 +258,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
           `<a class="row grid" href="/empresa/${e.id}/"><strong>${logoHtml(e.id, i)}<span class="nombre">${esc(e.nombre)} ${etiquetasIconosHtml(e, false)}</span></strong><span>${e.brechas}</span><time datetime="${e.ultima}">${fecha(e.ultima, true)}</time></a>`,
       )
       .join('')
-    resultadosHtml = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>Empresa</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
+    resultadosHtml = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>${vista === 'empresas' ? 'Empresa' : 'Institución'}</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
   } else {
     const filas = filtradas
       .map(
@@ -278,7 +271,8 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
 
   const vistasHtml =
     `<a href="${esc(ruta('brechas', filtros))}"${vista === 'brechas' ? ' aria-current="true"' : ''}>Brechas <span>${filtradas.length}</span></a>` +
-    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${ids.size}</span></a>`
+    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${recuento.empresas}</span></a>` +
+    `<a href="${esc(ruta('instituciones', { ...filtros, orden: undefined }))}"${vista === 'instituciones' ? ' aria-current="true"' : ''}>Instituciones <span>${recuento.instituciones}</span></a>`
 
   return { titulo, total, descripcion, noindex, canonical, resultadosHtml, vistasHtml }
 }
@@ -345,6 +339,7 @@ export async function actualizar(
   if (!historial && url === actual) return
   if (url === portada?.url) {
     portada.reponer()
+    marcarMenu()
     history.replaceState(null, '', url)
     return
   }
@@ -393,6 +388,7 @@ export async function actualizar(
   document.title = conMarca(titulo)
   if (!escribiendo) aplicarSeo(descripcion, noindex, canonical)
   buscador.action = ruta(vistaFinal)
+  marcarMenu(vistaFinal)
   fijarOrden(vistaFinal === 'brechas' ? filtrosFinal.orden : undefined)
   filtrar.classList.toggle('active', filtrosSelect.some((f) => f.value) || reiteradas.checked)
   if (actual !== url) {
@@ -403,11 +399,19 @@ export async function actualizar(
   }
 }
 
+// El menú lateral marca la sección. Al filtrar se cambia de listado sin recargar la página.
+function marcarMenu(vista?: Vista) {
+  for (const enlace of document.querySelectorAll('#menu nav a')) {
+    if (vista && enlace.getAttribute('href') === ruta(vista)) enlace.setAttribute('aria-current', 'true')
+    else enlace.removeAttribute('aria-current')
+  }
+}
+
 export function navegarEnlace(href: string) {
   const destino = new URL(href)
   const partes = destino.pathname.split('/').filter(Boolean)
-  const vista = partes[0] as Vista
-  if (vista !== 'brechas' && vista !== 'empresas') return location.assign(href)
+  const [vista] = partes
+  if (!esVista(vista)) return location.assign(href)
   const estado = leer(partes.slice(1).join('/'), destino.searchParams)
   if (!estado) return location.assign(href)
   void actualizar(false, false, { vista, filtros: estado })
@@ -419,12 +423,13 @@ export function alVolver() {
     peticionId++
     buscar.value = ''
     portada.reponer()
+    marcarMenu()
     return
   }
   const partes = location.pathname.split('/').filter(Boolean)
-  const vista = partes[0] as Vista
+  const [vista] = partes
   const estado = leer(partes.slice(1).join('/'), new URLSearchParams(location.search))
-  if ((vista !== 'brechas' && vista !== 'empresas') || !estado) return location.reload()
+  if (!esVista(vista) || !estado) return location.reload()
   buscador.action = ruta(vista)
   buscar.value = estado.q ?? ''
   year.value = estado.anio ?? ''

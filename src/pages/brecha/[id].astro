@@ -10,7 +10,7 @@ import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Mia from '../../components/Mia.astro'
 import Pregunta from '../../components/Pregunta.astro'
-import { claveSector, ruta } from '../../data/filtros'
+import { claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { datosConGuia } from '../../data/guias'
 import { frasePlazo } from '../../data/plazos'
 import { fecha } from '../../data/registro'
@@ -42,6 +42,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
   title={tituloBrecha(b)}
   modified={b.revision}
   description={descripcionBrecha(b)}
+  institucion={esInstitucion(b)}
   article={{ headline: b.titulo, company: nombre, url, sources: b.fuentes.map(([, href]) => href).filter(Boolean) }}
 >
   <article>

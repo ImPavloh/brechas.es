@@ -14,7 +14,7 @@
   position: relative;
   display: flex;
   padding: 2px 3px;
-  color: #6b6b70;
+  color: var(--muted);
 }
 @media (hover: hover) {
   .icono:hover {
@@ -31,7 +31,7 @@
     padding: 6px 10px;
     border-radius: 7px;
     background: var(--ink);
-    color: white;
+    color: var(--papel);
     font-size: 12px;
     font-weight: 480;
     line-height: 1.4;

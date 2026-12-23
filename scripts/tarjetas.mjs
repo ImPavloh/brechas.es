@@ -6,7 +6,7 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
-import { claveSector, ruta } from '../src/data/filtros.ts'
+import { claveSector, contar as contarListas, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia } from '../src/data/guias.ts'
 import { guias } from '../src/data/guias-textos.ts'
 
@@ -180,10 +180,6 @@ export async function tarjetas({ dir }) {
 
   const contar = (casos) =>
     casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
-  const entidades = (casos) => {
-    const { size } = new Set(casos.map((b) => b.empresa))
-    return size === 1 ? '1 empresa' : size + ' empresas'
-  }
   const resumen = (path, titulo, total) => ({
     path,
     categoria: 'Registro público',
@@ -191,6 +187,26 @@ export async function tarjetas({ dir }) {
     pie: total,
     detalle: 'España',
   })
+
+  // Las listas de empresas e instituciones de un filtro. Las vacías no tienen tarjeta.
+  const publicas = new Map(empresas.map((e) => [e.id, e.publica]))
+  const listas = (filtros, detalle, casos) => {
+    const recuento = contarListas(
+      casos.map((b) => ({ empresa: b.empresa, publica: publicas.get(b.empresa) })),
+    )
+    return [
+      ['empresas', 'Empresas', '1 empresa'],
+      ['instituciones', 'Instituciones', '1 institución'],
+    ]
+      .filter(([vista]) => recuento[vista])
+      .map(([vista, nombre, una]) =>
+        resumen(
+          ruta(vista, filtros),
+          nombre + ' con brechas ' + detalle,
+          recuento[vista] === 1 ? una : recuento[vista] + ' ' + vista,
+        ),
+      )
+  }
 
   const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
 
@@ -214,32 +230,29 @@ export async function tarjetas({ dir }) {
         empresa: e.id,
       }
     }),
-    resumen('/empresas/', 'Empresas con brechas de seguridad', empresas.length + ' empresas'),
+    ...listas({}, 'de seguridad', brechas),
     resumen('/brechas/', 'Todas las brechas de seguridad', contar(brechas)),
     ...[...Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))].flatMap(([anio, casos]) => [
       resumen(ruta('brechas', { anio }), 'Brechas de seguridad de ' + anio, contar(casos)),
-      resumen(ruta('empresas', { anio }), 'Empresas con brechas de ' + anio, entidades(casos)),
+      ...listas({ anio }, 'de ' + anio, casos),
     ]),
     ...riesgos.flatMap((riesgo) => {
       const casos = brechas.filter((b) => b.riesgo === riesgo)
       const nivel = 'de riesgo ' + riesgo.toLowerCase()
       return [
         resumen(ruta('brechas', { riesgo }), 'Brechas ' + nivel, contar(casos)),
-        resumen(ruta('empresas', { riesgo }), 'Empresas con brechas ' + nivel, entidades(casos)),
+        ...listas({ riesgo }, nivel, casos),
       ]
     }),
     ...[...Map.groupBy(brechas, (b) => sectores.get(b.empresa))].flatMap(([nombre, casos]) => {
       const sector = claveSector(nombre)
       return [
         resumen(ruta('brechas', { sector }), 'Brechas del sector ' + nombre, contar(casos)),
-        resumen(
-          ruta('empresas', { sector }),
-          'Empresas con brechas del sector ' + nombre,
-          entidades(casos),
-        ),
+        ...listas({ sector }, 'del sector ' + nombre, casos),
       ]
     }),
     resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),
+    resumen('/cve/', 'Fallos de seguridad publicados cada mes', 'Por tecnología'),
     resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado'),
     resumen('/criterios/', 'Cómo verificamos las brechas de seguridad', 'Criterios y privacidad'),
     resumen('/aviso-legal/', 'Aviso legal', 'Titular y condiciones'),

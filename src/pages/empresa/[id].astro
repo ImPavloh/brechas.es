@@ -9,7 +9,7 @@ import Logo from '../../components/Logo.astro'
 import Mia from '../../components/Mia.astro'
 import Pregunta from '../../components/Pregunta.astro'
 import Riesgo from '../../components/Riesgo.astro'
-import { claveSector, ruta } from '../../data/filtros'
+import { claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
 import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
 
@@ -35,6 +35,8 @@ export function getStaticPaths() {
 
 const { empresa } = Astro.props
 const { id, nombre, sector, privacidad, casos, casosSector } = empresa
+const institucion = esInstitucion(empresa)
+const lista = institucion ? 'instituciones' : 'empresas'
 const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
 const entidades = new Set<string>()
@@ -53,13 +55,14 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
   title={tituloEmpresa(nombre)}
   items={casos.map((c) => '/brecha/' + slug(c) + '/')}
   company={nombre}
+  {institucion}
   modified={modificada}
   description={descripcionEmpresa(nombre, casos, resumen)}
 >
   <article>
-    <a class="back" href="/empresas/">
+    <a class="back" href={ruta(lista)}>
       <Icon name="back" />
-      Todas las empresas
+      Todas las {lista}
     </a>
     <div class="meta">
       <Logo {id} size={40} />
@@ -104,8 +107,8 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
           ))}
         </ul>
         <p>
-          Consulta también las <a href={ruta('empresas', { anio })}>empresas con brechas de {anio}</a> y las{' '}
-          <a href={ruta('empresas', { riesgo })}>empresas con brechas de riesgo {riesgo.toLowerCase()}</a>.
+          Consulta también las <a href={ruta(lista, { anio })}>{lista} con brechas de {anio}</a> y las{' '}
+          <a href={ruta(lista, { riesgo })}>{lista} con brechas de riesgo {riesgo.toLowerCase()}</a>.
         </p>
       </section>
     )}

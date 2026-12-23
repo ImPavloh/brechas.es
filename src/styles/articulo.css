@@ -96,7 +96,7 @@ form {
   margin-top: 10px;
 }
 .case p {
-  color: #424244;
+  color: light-dark(#424244, #c6c2bb);
 }
 .case .action {
   margin-top: 14px;
@@ -135,7 +135,7 @@ form {
 .etiqueta.ibex,
 .meta a.etiqueta.ibex {
   background: var(--ink);
-  color: white;
+  color: var(--papel);
 }
 .etiqueta.pendiente,
 .meta a.etiqueta.pendiente {
@@ -143,12 +143,12 @@ form {
 }
 .etiqueta.publica,
 .meta a.etiqueta.publica {
-  background: #ecebe8;
-  border-color: #ecebe8;
+  background: var(--pista);
+  border-color: var(--pista);
 }
 .etiqueta.participada,
 .meta a.etiqueta.participada {
-  border-color: #c9c6c0;
+  border-color: var(--borde-fuerte);
 }
 .meta a.etiqueta {
   font-size: 12px;
@@ -162,7 +162,7 @@ form {
 }
 .meta a.etiqueta.ibex:hover {
   background: var(--red);
-  color: white;
+  color: var(--papel);
 }
 .leyenda {
   list-style: none;

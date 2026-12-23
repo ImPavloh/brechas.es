@@ -5,8 +5,9 @@ import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import Transiciones from './Transiciones.astro'
 import { autor } from '../data/autor'
-import { iconosLista, icons } from '../data/iconos'
+import { iconosLista, icons, type SvgIconName } from '../data/iconos'
 import { fecha } from '../data/registro'
+import { codigoTema } from '../data/tema'
 import { conMarca } from '../data/textos'
 import serif from '../fonts/RegistroSerif.woff2?url'
 import sans from '../fonts/RegistroSans.woff2?url'
@@ -20,6 +21,8 @@ interface Props {
   revision?: string
   modified?: string
   company?: string
+  /** La entidad de la página es un organismo público: cuelga de «Instituciones». */
+  institucion?: boolean
   imagePath?: string
   dataset?: { periodo: string; fuentes: string[]; licencia: string; archivos: [string, string][] }
   /** Incluye el script de transición del logo en listas y portada. */
@@ -29,7 +32,7 @@ interface Props {
 }
 
 const { title, description, noindex, article, items, revision, dataset, transiciones, sprite } = Astro.props
-const { company, modified = revision, imagePath } = Astro.props
+const { company, institucion, modified = revision, imagePath } = Astro.props
 const origin = Astro.site!.origin
 const home = Astro.url.pathname === '/'
 const absolute = (path: string) => origin + path
@@ -58,15 +61,18 @@ const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
 const parent = guia
   ? { name: 'Guías', item: absolute('/guias/') }
-  : article || company || path.startsWith('/empresas/')
-      ? { name: 'Empresas', item: absolute('/empresas/') }
+  : article || company || path.startsWith('/empresas/') || path.startsWith('/instituciones/')
+      ? institucion || path.startsWith('/instituciones/')
+        ? { name: 'Instituciones', item: absolute('/instituciones/') }
+        : { name: 'Empresas', item: absolute('/empresas/') }
       : { name: 'Brechas', item: absolute('/brechas/') }
 const nested =
   guia ||
   article ||
   company ||
   (path.startsWith('/brechas/') && path !== '/brechas/') ||
-  (path.startsWith('/empresas/') && path !== '/empresas/')
+  (path.startsWith('/empresas/') && path !== '/empresas/') ||
+  (path.startsWith('/instituciones/') && path !== '/instituciones/')
 const site = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
@@ -165,42 +171,49 @@ const schema = noindex
           : []),
       ],
     }
-const pie: [string, [string, string][]][] = [
+// Todas las secciones salen en el pie. Las que llevan icono, también en el menú lateral.
+const secciones: [string, [string, string, SvgIconName?][]][] = [
   [
     'Registro',
     [
-      ['Brechas', '/brechas/'],
-      ['Empresas', '/empresas/'],
+      ['Brechas', '/brechas/', 'candado'],
+      ['Empresas', '/empresas/', 'edificio'],
+      ['Instituciones', '/instituciones/', 'institucion'],
       ['Proveedores', '/proveedores/'],
       ['Sanciones', '/sanciones/'],
       ['Plazos', '/plazos/'],
-      ['Estadísticas', '/estadisticas/'],
+      ['Estadísticas', '/estadisticas/', 'cifras'],
+      ['Fallos de seguridad', '/cve/', 'fallo'],
     ],
   ],
   [
     'Para ti',
     [
-      ['Guías', '/guias/'],
-      ['Mis empresas', '/mis-empresas/'],
+      ['Guías', '/guias/', 'salvavidas'],
+      ['Mis empresas', '/mis-empresas/', 'marcador'],
       ['Canal RSS', '/rss.xml'],
     ],
   ],
   [
     'Proyecto',
     [
-      ['Manifiesto', '/manifiesto/'],
-      ['Criterios y privacidad', '/criterios/'],
+      ['Manifiesto', '/manifiesto/', 'megafono'],
+      ['Criterios y privacidad', '/criterios/', 'escudo'],
       ['Aviso legal', '/aviso-legal/'],
     ],
   ],
   [
     'Colabora',
     [
-      ['Avisar de una brecha', '/avisar/'],
-      ['Código fuente', 'https://github.com/midudev/brechas.es'],
+      ['Avisar de una brecha', '/avisar/', 'sobre'],
+      ['Código fuente', 'https://github.com/midudev/brechas.es', 'codigo'],
     ],
   ],
 ]
+// Las fichas y los listados filtrados marcan su sección.
+const seccion = path.replace(/^\/(brecha|empresa)\//, '/$1s/')
+const actual = (href: string) =>
+  path === href ? 'page' : href.startsWith('/') && seccion.startsWith(href) ? 'true' : undefined
 ---
 
 <!doctype html>
@@ -208,6 +221,9 @@ const pie: [string, [string, string][]][] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)" />
+    <script is:inline set:html={codigoTema} />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
     {transiciones && <Transiciones />}
@@ -217,7 +233,6 @@ const pie: [string, [string, string][]][] = [
     <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#ffffff" />
     {noindex ? (
       <meta name="robots" content="noindex" />
     ) : (
@@ -269,51 +284,50 @@ const pie: [string, [string, string][]][] = [
     <a class="skip" href="#contenido">
       Saltar al contenido
     </a>
-    <header class="frame">
-      {revision ? (
-        <span class="update">
-          <i></i>
-          <span class="longdate">Actualizado el {fecha(revision)}</span>
-          <span class="shortdate">Actualizado {fecha(revision, true)}</span>
-        </span>
-      ) : (
-        <a href="/" class="brand">
-          <Huella id="huella-g" width={30} height={32} />
-          brechas.es
-        </a>
-      )}
-      <nav aria-label="Principal">
-        {path === '/mis-empresas/' ? (
-          <a href="/" class="action">
-            <Icon name="back" /> Portada
-          </a>
-        ) : (
-          <a href="/mis-empresas/" class="action">
-            <Icon name="marcador" /> Mis empresas
-          </a>
-        )}
-        {path === '/estadisticas/' ? (
-          <a href="/" class="action">
-            <Icon name="back" /> Portada
-          </a>
-        ) : (
-          <a href="/estadisticas/" class="action">
-            <Icon name="chart" /> Estadísticas
-          </a>
-        )}
-        {path === '/avisar/' ? (
-          <a href="/" class="action">
-            <Icon name="back" /> Portada
-          </a>
-        ) : (
-          <a href="/avisar/" class="action" aria-label="Avisar de una brecha">
-            <Icon name="mail" />
-            <span>
-              Avisar<span class="resto"> de una brecha</span>
-            </span>
-          </a>
-        )}
-      </nav>
+    <header class="frame lateral">
+      <a href="/" class="brand">
+        <Huella id="huella-g" width={30} height={32} />
+        brechas.es
+      </a>
+      <button class="abrir-menu" type="button" popovertarget="menu" aria-label="Abrir el menú">
+        <Icon name="menu" size={22} />
+      </button>
+      {/* En escritorio está siempre a la vista. En pantallas menores es un popover, sin JavaScript. */}
+      <div id="menu" popover>
+        <button
+          class="cerrar-menu"
+          type="button"
+          popovertarget="menu"
+          popovertargetaction="hide"
+          aria-label="Cerrar el menú"
+        >
+          <Icon name="cerrar" size={22} />
+        </button>
+        <nav aria-label="Principal">
+          {secciones.map(([titulo, enlaces], i) => (
+            <>
+              <p id={'menu-' + i}>{titulo}</p>
+              <ul aria-labelledby={'menu-' + i}>
+                {enlaces.map(
+                  ([texto, href, icono]) =>
+                    icono && (
+                      <li>
+                        <a href={href} aria-current={actual(href)}>
+                          <Icon name={icono} size={20} /> {texto}
+                        </a>
+                      </li>
+                    ),
+                )}
+              </ul>
+            </>
+          ))}
+        </nav>
+        <button id="tema" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
+          <Icon name="sol" size={16} />
+          <Icon name="luna" size={16} />
+        </button>
+        {revision && <p class="al-dia">Actualizado el {fecha(revision, true)}</p>}
+      </div>
     </header>
     <main class="frame" id="contenido">
       <slot />
@@ -353,7 +367,7 @@ const pie: [string, [string, string][]][] = [
           <p>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</p>
         </div>
         <nav aria-label="Pie de página">
-          {pie.map(([titulo, enlaces]) => (
+          {secciones.map(([titulo, enlaces]) => (
             <div>
               <h2>{titulo}</h2>
               <ul>

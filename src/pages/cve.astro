@@ -1,0 +1,119 @@
+---
+import Layout from '../components/Layout.astro'
+import '../styles/cifras.css'
+import '../styles/estadisticas.css'
+import '../styles/cve.css'
+import Columnas from '../components/Columnas.astro'
+import Externo from '../components/Externo.astro'
+import Icon from '../components/Icon.astro'
+import Marca from '../components/Marca.astro'
+import { decimal, numero, totalAnual } from '../data/aepd-formato'
+import { tecnologias } from '../data/cve-tecnologias'
+import datos from '../data/cve.json'
+import { fecha } from '../data/registro'
+
+const serie = { mensual: datos.mensual, anual: [] }
+const year = datos.corte.slice(0, 4)
+const anterior = String(Number(year) - 1)
+const total = totalAnual(serie, year)
+const veces = decimal(total / totalAnual(serie, anterior))
+const recuentos = datos.tecnologias as Record<string, { fallos: number; explotados: number }>
+const lista = tecnologias
+  .map(({ id, nombre }) => ({ id, nombre, ...recuentos[id] }))
+  .sort((a, b) => b.fallos - a.fallos)
+const maximo = lista[0].fallos
+const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
+---
+
+<Layout
+  title="Fallos de seguridad (CVE) por mes y tecnología"
+  description={`Evolución de los fallos de seguridad publicados cada mes: ${numero(total)} en ${year}. Los de Microsoft, Android, Apple o WordPress y los que ya usan los atacantes.`}
+>
+  <div class="cifras estadisticas cve">
+    <h1>Cada mes se descubren más fallos</h1>
+    <div class="claves-cve">
+      <p>
+        <strong>{numero(total)}</strong> fallos de seguridad publicados en {year}
+      </p>
+      <p>
+        <strong>×{veces}</strong> respecto a todo {anterior}
+      </p>
+      <p class="alerta">
+        <strong>{numero(datos.explotados)}</strong> añadidos este año a la lista de los que ya usan los atacantes
+      </p>
+    </div>
+
+    <section aria-label="Evolución mensual">
+      <figure class="grafica">
+        <Columnas
+          {serie}
+          etiqueta="Fallos de seguridad publicados al mes en todo el mundo"
+          unidad="fallos"
+          formato={numero}
+        />
+        <p class="aclaracion">
+          En todo el mundo, por mes. Bajo cada año, su total. Datos hasta el {fecha(datos.corte)}.
+        </p>
+      </figure>
+    </section>
+
+    <section aria-labelledby="tecnologias">
+      <h2 id="tecnologias">¿Usas alguna de estas?</h2>
+      <p class="aclaracion">
+        Fallos publicados en {year}. En rojo, los que CISA ha añadido este año a su lista de explotados,
+        aunque sean antiguos.
+      </p>
+      <ul class="tecnologias">
+        {lista.map(({ id, nombre, fallos, explotados }) => (
+          <li>
+            <Marca {id} />
+            <h3>{nombre}</h3>
+            <strong>{numero(fallos)}</strong>
+            <progress aria-hidden="true" max={maximo} value={Math.max(fallos, maximo * 0.012)}></progress>
+            <small class:list={{ explotados }}>
+              {explotados ? `${explotados} ya explotados` : 'Ninguno explotado'}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="recientes">
+      <h2 id="recientes">Los últimos explotados</h2>
+      <ul class="recientes">
+        {datos.recientes.map(({ id, tecnologia, producto, fecha: dia }) => (
+          <li>
+            <Marca id={tecnologia} size={20} />
+            <span>
+              <b>{nombres.get(tecnologia)}</b>{' '}
+              <span lang="en">{producto === 'Multiple Products' ? '' : producto}</span>
+            </span>
+            <Externo href={'https://nvd.nist.gov/vuln/detail/' + id}>{id}</Externo>
+            <time datetime={dia}>{fecha(dia, true)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="actualiza" aria-labelledby="actualiza">
+      <Icon name="escudo" size={34} />
+      <div>
+        <h2 id="actualiza">Actualiza</h2>
+        <p>
+          Activa las actualizaciones automáticas del móvil, el ordenador y el navegador. Si tienes una web,
+          también las de sus extensiones.
+        </p>
+      </div>
+    </section>
+
+    <p class="note">
+      Más fallos publicados no significa que una tecnología sea menos segura: también cuenta cuánto se
+      revisa. Un fallo puede afectar a varias. Fuentes:{' '}
+      <Externo href="https://nvd.nist.gov/vuln/data-feeds">NVD, del NIST</Externo> y{' '}
+      <Externo href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">
+        fallos explotados, de CISA
+      </Externo>. Los logos son de sus dueños.
+    </p>
+  </div>
+  <script src="../graficas.ts"></script>
+</Layout>

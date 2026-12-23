@@ -5,7 +5,7 @@ import { leerRegistro } from './registro.mjs'
 import { cruzables } from '../src/data/cruce.ts'
 import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
-import { claveSector, ruta } from '../src/data/filtros.ts'
+import { claveSector, contar as contarEntidades, esInstitucion, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
 import { medios } from '../src/data/medios.ts'
 import { parecidos } from '../src/data/parecidos.ts'
@@ -147,6 +147,9 @@ if (host) {
   const site = 'https://brechas.es'
   const pedir = (path) => fetch(new URL(path, host), { redirect: 'manual' })
   const contar = (html, patron) => html.match(patron)?.length ?? 0
+  const publicas = new Map(empresas.map((e) => [e.id, e.publica]))
+  const contarListas = (casos) =>
+    contarEntidades(casos.map((b) => ({ empresa: b.empresa, publica: publicas.get(b.empresa) })))
   const sectorDe = new Map(empresas.map((e) => [e.id, claveSector(e.sector)]))
   // Cada filtro tiene su lista de brechas y su lista de empresas.
   const filtradas = [
@@ -164,7 +167,9 @@ if (host) {
     ['/', 10],
     ...filtradas.flatMap(([filtros, casos]) => [
       [ruta('brechas', filtros), casos.length],
-      [ruta('empresas', filtros), new Set(casos.map((b) => b.empresa)).size],
+      ...['empresas', 'instituciones']
+        .map((vista) => [ruta(vista, filtros), contarListas(casos)[vista]])
+        .filter(([, total]) => total),
     ]),
     ...empresas.map(({ id }) => [`/empresa/${id}/`, historial.get(id).length]),
   ])
@@ -175,6 +180,7 @@ if (host) {
     '/criterios/',
     '/aviso-legal/',
     '/estadisticas/',
+    '/cve/',
     '/avisar/',
     '/guias/',
     ...datos.map((dato) => datosConGuia[dato].ruta),
@@ -341,7 +347,9 @@ if (host) {
       assert(html.includes(`<time datetime="${revision}"`), 'Fecha de revisión en ' + path)
     }
     if (listas.has(path)) {
-      const enlaces = path.startsWith('/empresas/') ? /href="\/empresa\//g : /href="\/brecha\//g
+      const enlaces = /^\/(empresas|instituciones)\//.test(path)
+        ? /href="\/empresa\//g
+        : /href="\/brecha\//g
       const [cabecera, lista] = path === '/' ? html.split('id="registro"') : ['', html]
       assert.equal(contar(lista, enlaces), listas.get(path), path)
       if (path === '/')
@@ -370,7 +378,14 @@ if (host) {
       // La empresa lleva las suyas en la cabecera y cada caso abierto, la de alcance por confirmar.
       const abiertos = historial.get(empresa).filter((b) => b.revisar).length
       assert.equal(etiquetas, Number(etiquetadas.has(empresa)) + abiertos, path)
-    } else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
+    } else if (path === '/empresas/' || path === '/instituciones/')
+      assert.equal(
+        etiquetas,
+        empresas.filter(
+          (e) => etiquetadas.has(e.id) && esInstitucion(e) === (path === '/instituciones/'),
+        ).length,
+        path,
+      )
     else if (path === '/brechas/') assert.equal(etiquetas, brechas.filter(conEtiquetas).length, path)
     if (path === '/estadisticas/') assert(page.mainEntity.license, path)
     // Cada fila enlaza su ficha una sola vez.
@@ -379,7 +394,7 @@ if (host) {
       '/proveedores/': brechas.filter((b) => b.origen || b.proveedor_anonimo).length,
     }[path]
     if (filas) assert.equal(contar(html, /href="\/brecha\//g), filas, path)
-    if (path === '/manifiesto/') assert.equal(contar(html.split('<footer')[0], /<li\b/g), 8)
+    if (path === '/manifiesto/') assert.equal(contar(html.split(/<main|<footer/)[1], /<li\b/g), 8)
   }
 
   for (let i = 0; i < paginas.length; i += 4)

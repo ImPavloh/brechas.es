@@ -8,7 +8,7 @@
   border: 1px solid var(--ink);
   border-radius: 8px;
   background: var(--ink);
-  color: white;
+  color: var(--papel);
   font: 500 15px/1.3 var(--sans);
   letter-spacing: -0.015em;
   text-decoration: none;
@@ -17,10 +17,10 @@
 .boton:hover {
   border-color: var(--red);
   background: var(--red);
-  color: white;
+  color: var(--papel);
 }
 .boton.secundario {
-  background: white;
+  background: var(--papel);
   color: var(--ink);
 }
 .boton.secundario:hover {
@@ -57,7 +57,7 @@
   margin-top: 48px;
   padding: 28px;
   border-radius: 12px;
-  background: #f6f6f5;
+  background: var(--relieve);
 }
 .pregunta h2 {
   margin-top: 0;
@@ -92,7 +92,7 @@
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--papel);
   font: inherit;
   font-size: 14px;
   white-space: pre-wrap;
@@ -168,7 +168,7 @@ article .guias-ficha li {
 .guias-ficha a {
   display: block;
   padding: 9px 13px;
-  border: 1px solid #c9c6c0;
+  border: 1px solid var(--borde-fuerte);
   border-radius: 8px;
   text-decoration: none;
 }

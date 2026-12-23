@@ -26,17 +26,51 @@
   descent-override: 22.6%;
   line-gap-override: 0%;
 }
+/* Cada color lleva su versión clara y la oscura. El tema es el del sistema, salvo que se elija otro
+   en el menú: lo aplica src/data/tema.ts con data-tema. */
 :root {
-  --ink: #19191b;
-  --muted: #656569;
-  --line: #e6e5e4;
-  --red: #c32a21;
+  color-scheme: light dark;
+  --ink: light-dark(#19191b, #f1efeb);
+  --muted: light-dark(#656569, #a5a19b);
+  --gris: light-dark(#55565b, #bcb8b1);
+  --line: light-dark(#e6e5e4, #2f2d2a);
+  --borde: light-dark(#dfdfde, #3a3733);
+  --borde-fuerte: light-dark(#c9c6c0, #4e4a44);
+  --red: light-dark(#c32a21, #ff7b6e);
+  --huella: light-dark(#c9201f, #ee4437);
+  /* Fondos: la página, lo que flota sobre ella y tres tonos de relleno, de menos a más. */
+  --papel: light-dark(white, #0e0d0c);
+  --alza: light-dark(white, #1c1a18);
+  --tenue: light-dark(#fafaf9, #151412);
+  --relieve: light-dark(#f6f6f5, #161413);
+  --pulsado: light-dark(#f4f4f3, #2a2825);
+  --pista: light-dark(#e8e7e5, #302d2a);
+  --velo: light-dark(#19191b4d, #000000a6);
   --serif: RegistroSerif, RegistroSerifFallback, Georgia, serif;
   --sans: RegistroSans, RegistroSansFallback, Arial, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
+[data-tema='claro'] {
+  color-scheme: light;
+}
+[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
 * {
   box-sizing: border-box;
+}
+/* Muchos logos son oscuros sobre transparente: en el tema oscuro llevan siempre un fondo blanco. */
+img[src^='/logos/'],
+.logo-mia {
+  background-color: light-dark(transparent, white);
+}
+svg[stroke='#c9201f'] {
+  stroke: var(--huella);
 }
 [hidden] {
   display: none !important;
@@ -119,6 +153,7 @@ body {
   margin: 0;
   min-height: 100svh;
   color: var(--ink);
+  background: var(--papel);
   font: 15px/1.5 var(--sans);
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
@@ -135,7 +170,7 @@ select {
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
-  background: white;
+  background: var(--papel);
 }
 button {
   border: none;
@@ -163,34 +198,233 @@ button:hover {
   width: calc(100% - 96px);
   margin: auto;
 }
-header,
+.lateral,
 .action,
 .brand,
-.update,
 .risk,
-.back,
-header nav {
+.back {
   display: flex;
   align-items: center;
 }
-header {
+.lateral {
   justify-content: space-between;
-  height: 88px;
+  height: 68px;
+}
+/* Menú principal: cajón a la derecha en el móvil y columna fija a la izquierda en escritorio. */
+.abrir-menu,
+.cerrar-menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+  background: none;
+}
+.cerrar-menu {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+}
+#menu {
+  inset: 0 0 0 auto;
+  width: min(300px, 86vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 22px 14px calc(24px + env(safe-area-inset-bottom));
+  border: 0;
+  color: var(--ink);
+  background: var(--alza);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu:popover-open {
+  display: flex;
+}
+#menu,
+#menu nav {
+  flex-direction: column;
+}
+#menu nav {
+  display: flex;
+}
+#menu nav p {
+  padding: 0 10px 6px;
+  color: var(--muted);
   font-size: 13px;
 }
-header nav {
-  gap: 26px;
+#menu ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
 }
-.update {
-  gap: 9px;
+#menu li a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  text-decoration: none;
+}
+#menu li svg {
+  flex: none;
+}
+/* El detalle de cada icono va en gris y se enciende en rojo en la sección actual o al pasar el ratón. */
+.acento {
+  stroke: light-dark(#a3a19d, #7d7973);
+  transition: stroke 0.18s var(--ease-out);
+}
+#menu a[aria-current] .acento {
+  stroke: var(--huella);
+}
+#menu li a[aria-current] {
+  background: var(--pulsado);
+  font-weight: 600;
+}
+#menu :focus-visible {
+  outline-offset: -2px;
+}
+/* Interruptor del modo oscuro: el botón se desliza bajo el sol o la luna. */
+#tema {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 60px;
+  height: 32px;
+  margin: auto 0 0 10px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--pista);
   color: var(--muted);
+}
+#tema::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: light-dark(white, #4a4640);
+  box-shadow: 0 1px 3px #19191b33;
+  transition: translate 0.28s var(--ease-out);
+}
+/* Amplía la zona que se puede pulsar. */
+#tema::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+#tema svg {
+  position: relative;
+}
+#tema svg:first-child {
+  color: light-dark(var(--ink), var(--muted));
+}
+#tema svg:last-child {
+  color: light-dark(var(--muted), var(--ink));
+}
+[data-tema='oscuro'] #tema::before {
+  translate: 28px;
+}
+#menu #tema:focus-visible {
+  outline-offset: 3px;
+}
+/* El tema lo pone el script: sin él, manda el del sistema y el interruptor sobra. */
+:root:not([data-tema]) #tema {
+  display: none;
+}
+.al-dia {
+  padding: 16px 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  #menu li a:hover {
+    color: var(--ink);
+    background: var(--pulsado);
+  }
+  #menu a:hover .acento {
+    stroke: var(--huella);
+  }
+}
+@media (max-width: 1179px) {
+  html:has(#menu:popover-open) {
+    overflow: hidden;
+  }
+  #menu {
+    translate: 100%;
+    transition:
+      translate 0.3s var(--ease-out),
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
+  }
+  #menu:popover-open {
+    translate: 0;
+  }
+  #menu::backdrop {
+    background: var(--velo);
+  }
+  @starting-style {
+    #menu:popover-open {
+      translate: 100%;
+    }
+  }
+}
+/* Con la columna de 240 px, el contenido conserva el ancho para el que está pensado. */
+@media (min-width: 1180px) {
+  body {
+    padding-left: 240px;
+  }
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    align-items: stretch;
+    width: 240px;
+    height: auto;
+    margin: 0;
+    padding: 26px 12px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--papel);
+    overflow-y: auto;
+  }
+  .lateral .brand {
+    margin: 0 10px 28px;
+  }
+  .abrir-menu,
+  .cerrar-menu {
+    display: none;
+  }
+  #menu {
+    position: static;
+    display: flex;
+    flex: 1 0 auto;
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    overflow: visible;
+  }
+  #menu li a {
+    min-height: 38px;
+    font-size: 15px;
+  }
+  main {
+    padding-top: 40px;
+  }
 }
 i {
   display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 100%;
-  background: #df342b;
+  background: var(--huella);
   flex-shrink: 0;
 }
 .action,
@@ -233,7 +467,7 @@ h3 {
   text-wrap: balance;
 }
 textarea {
-  border: 1px solid #dbdbdd;
+  border: 1px solid var(--borde);
   border-radius: 8px;
 }
 .risk {
@@ -261,7 +495,7 @@ textarea {
   margin-right: 7px;
 }
 .level0 {
-  --c: #df342b;
+  --c: var(--huella);
 }
 .level1 {
   --c: #f17f30;
@@ -289,7 +523,7 @@ footer {
   top: 100svh;
   margin-top: 96px;
   overflow: hidden;
-  background: #f6f6f5;
+  background: var(--relieve);
   color: var(--muted);
   font-size: 14px;
   content-visibility: auto;
@@ -322,7 +556,8 @@ footer .frame {
   overflow: visible;
 }
 .marca-agua {
-  --amarillo: #eeedeb;
+  --amarillo: light-dark(#eeedeb, #201d1b);
+  stroke: var(--amarillo);
 }
 .huella path {
   transform-box: view-box;
@@ -422,24 +657,6 @@ footer a:hover {
   .frame {
     width: calc(100% - 40px);
   }
-  header {
-    height: 68px;
-    font-size: 12px;
-  }
-  header nav {
-    gap: 16px;
-  }
-  .resto {
-    display: none;
-  }
-  .update {
-    gap: 6px;
-    line-height: 1.35;
-  }
-  .update i {
-    width: 6px;
-    height: 6px;
-  }
   .action {
     gap: 5px;
   }
@@ -492,43 +709,16 @@ footer a:hover {
     padding: 8px 0;
   }
 }
-/* En el móvil no caben los iconos y los tres nombres. */
-@media (max-width: 520px) {
-  header .action > :is(svg, .ic) {
-    display: none;
-  }
-  header nav {
-    flex: none;
-    gap: 14px;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 380px) {
   .frame {
     width: calc(100% - 28px);
-  }
-  header {
-    font-size: 11px;
-  }
-}
-@media (max-width: 350px) {
-  header nav {
-    gap: 10px;
-  }
-  header .brand {
-    font-size: 18px;
-  }
-}
-@media (max-width: 340px) {
-  header nav :is(svg, .ic) {
-    display: none;
   }
 }
 /* Al cambiar de página, la cabecera se queda quieta y el logo de la fila viaja a la ficha. */
 @view-transition {
   navigation: auto;
 }
-header.frame {
+.lateral {
   view-transition-name: cabecera;
 }
 article .meta img {
@@ -543,10 +733,10 @@ article .meta img {
   animation-duration: 0.16s;
 }
 /* Respuesta al pulsar: muy leve, porque se usan a menudo. */
-:is(#filtrar, #limpiar, #borrar, .manifest, .back, header nav a) {
+:is(#filtrar, #limpiar, #borrar, .back, #menu li a) {
   transition: scale 0.16s var(--ease-out);
 }
-:is(#filtrar, #limpiar, #borrar, .manifest, .back, header nav a):active {
+:is(#filtrar, #limpiar, #borrar, .back, #menu li a):active {
   scale: 0.97;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -561,17 +751,6 @@ article .meta img {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-}
-.shortdate {
-  display: none;
-}
-@media (max-width: 760px) {
-  .shortdate {
-    display: inline;
-  }
-  .longdate {
-    display: none;
   }
 }
 .source,

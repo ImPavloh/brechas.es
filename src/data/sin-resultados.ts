@@ -1,4 +1,4 @@
-import { ruta, type Filtros, type Vista } from './filtros.ts'
+import { ruta, type Filtros, type Recuento, type Vista } from './filtros.ts'
 import { parecidos } from './parecidos.ts'
 
 const entidades: Record<string, string> = {
@@ -10,6 +10,8 @@ const entidades: Record<string, string> = {
 }
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entidades[c])
 
+const filtradaPor = (...filtros: unknown[]) => filtros.some(Boolean)
+
 /**
  * Lo que se muestra cuando una búsqueda no encuentra nada. Lo usan la página, la respuesta parcial y
  * el buscador del navegador. `sinFiltros` es el número de brechas que hay al quitar los filtros.
@@ -19,8 +21,21 @@ export function sinResultados(
   { q, anio, riesgo, sector, reiteradas }: Filtros,
   empresas: { id: string; nombre: string }[],
   sinFiltros: number,
+  recuento: Recuento,
 ) {
-  const filtrada = !!(anio || riesgo || sector || reiteradas)
+  // Hay brechas, pero todas son de la otra lista: por ejemplo, un ayuntamiento buscado entre las empresas.
+  if (recuento.brechas) {
+    const otra = vista === 'empresas' ? 'instituciones' : 'empresas'
+    const una = vista === 'empresas' ? 'empresa' : 'institución'
+    const n = recuento[otra]
+    const enlace = n === 1 ? (otra === 'empresas' ? '1 empresa' : '1 institución') : n + ' ' + otra
+    return (
+      `<div id="empty"><p class="titular">No tenemos ninguna ${una} ${q ? `con «${esc(q)}»${filtradaPor(anio, riesgo, sector, reiteradas) ? ' y estos filtros' : ''}` : 'con estos filtros'}</p>` +
+      `<p class="sugerencia">Sí hay <a href="${esc(ruta(otra, { q, anio, riesgo, sector, reiteradas }))}">${enlace}</a></p>` +
+      `<p><a href="${ruta(vista)}">Ver todas las ${vista}</a></p></div>`
+    )
+  }
+  const filtrada = filtradaPor(anio, riesgo, sector, reiteradas)
   const sugeridas = q && !sinFiltros ? parecidos(q, empresas) : []
   const enlaces = sugeridas.map((e) => `<a href="/empresa/${e.id}/">${esc(e.nombre)}</a>`)
   const lista =

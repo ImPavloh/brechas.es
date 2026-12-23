@@ -25,22 +25,20 @@ const decodificadorCabecera = new TextDecoder()
 
 function registrarHintsCss(tipo: string, cuerpo: Uint8Array) {
   if (!tipo || hintsPorTipo.has(tipo)) return
-  const inicio = decodificadorCabecera.decode(cuerpo.subarray(0, 4096))
+  const inicio = decodificadorCabecera.decode(cuerpo.subarray(0, 8192))
   const estilos: string[] = []
   for (const [, href] of inicio.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))
     estilos.push(`<${href}>; rel=preload; as=style`)
   if (estilos.length) hintsPorTipo.set(tipo, `${enlaceFuentes}, ${estilos.join(', ')}`)
 }
 
-// Con CSS externo (/ _astro/*.css) el único script inline posible es Transiciones.astro, cuyo hash se fija en build.
+// Con CSS externo (/ _astro/*.css) los únicos scripts inline son el tema y Transiciones.astro, con su hash fijado en build.
 // Esto elimina `await original.text()` y el cálculo SHA-256 en runtime, habilitando streaming HTML real.
-const cspBase = `default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
-const cspConTransiciones = `default-src 'self'; script-src 'self' '${import.meta.env.BRECHAS_TRANSICIONES_HASH}'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
+const cspBase = `default-src 'self'; script-src 'self' '${import.meta.env.BRECHAS_TEMA_HASH}'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
+const cspConTransiciones = `default-src 'self'; script-src 'self' '${import.meta.env.BRECHAS_TEMA_HASH}' '${import.meta.env.BRECHAS_TRANSICIONES_HASH}'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`
 
-const usaTransiciones = (pathname: string) =>
-  pathname === '/' || pathname.startsWith('/brechas/') || pathname.startsWith('/empresas/')
-const esListado = (pathname: string) =>
-  pathname.startsWith('/brechas/') || pathname.startsWith('/empresas/')
+const usaTransiciones = (pathname: string) => pathname === '/' || esListado(pathname)
+const esListado = (pathname: string) => /^\/(?:brechas|empresas|instituciones)\//.test(pathname)
 
 // Caché LRU en memoria del isolate para las rutas más calientes (<0,2 ms sin I/O de Cache API).
 interface EntradaRam {

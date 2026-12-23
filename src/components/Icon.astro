@@ -1,5 +1,5 @@
 ---
-import { iconosCss, icons, type IconName, type SvgIconName } from '../data/iconos'
+import { acentos, iconosCss, icons, type IconName, type SvgIconName } from '../data/iconos'
 
 interface Props {
   name: IconName
@@ -9,6 +9,7 @@ interface Props {
 }
 const { name, size = 18, sprite } = Astro.props
 const esCss = iconosCss.has(name)
+const acento = acentos[name as SvgIconName]
 ---
 
 {esCss ? (
@@ -30,5 +31,6 @@ const esCss = iconosCss.has(name)
     stroke-linejoin="round"
   >
     <path d={icons[name as SvgIconName]} />
+    {acento && <path class="acento" d={acento} />}
   </svg>
 )}
