@@ -189,6 +189,7 @@ function encontrar(texto: string) {
 }
 
 function buscar() {
+  if (!empresas.size) return
   const texto = campo.value.trim()
   const encontradas = encontrar(texto)
   let aviso = ''
