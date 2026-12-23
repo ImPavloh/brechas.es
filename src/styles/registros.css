@@ -168,7 +168,7 @@
 }
 #estado {
   min-height: 20px;
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 14px;
 }
 .elegir {
@@ -213,12 +213,36 @@
 [data-quitar]::after {
   content: '×';
 }
+/* La línea del estado ya separa el buscador de la lista. */
+#lista > section:first-child,
+#sugeridas {
+  margin-top: 12px;
+}
+.tuyas {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tuyas + .elegir {
+  margin-top: 12px;
+}
+.logo-mia {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+.filas .logo-mia {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+}
 #tuyas:focus {
   outline: none;
 }
 .enlace {
   min-height: 44px;
-  margin-top: 8px;
   padding: 0;
   border: none;
   background: none;
@@ -239,5 +263,86 @@
 @media (max-width: 760px) {
   .filas > .dato .valor {
     grid-column: 1;
+  }
+}
+
+/* Un icono por cada dato que se puede juntar. */
+.cruce {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.cruce strong {
+  font: 500 72px/1 var(--serif);
+  letter-spacing: -0.045em;
+  color: var(--red);
+}
+.datos-cruzados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.datos-cruzados li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f6f5;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.datos-cruzados svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.datos-cruzados h3 {
+  font: 600 16px/1.3 var(--sans);
+  letter-spacing: -0.015em;
+}
+.datos-cruzados :is(p, details) {
+  color: var(--muted);
+}
+.datos-cruzados summary {
+  cursor: pointer;
+}
+.datos-cruzados a {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.datos-cruzados .delicado {
+  background: #fdecea;
+}
+.datos-cruzados .delicado :is(svg, h3) {
+  color: var(--red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .datos-cruzados .nuevo {
+    animation: dato-nuevo 0.45s var(--ease-out);
+  }
+}
+@keyframes dato-nuevo {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (max-width: 760px) {
+  .datos-cruzados {
+    grid-template-columns: 1fr 1fr;
   }
 }

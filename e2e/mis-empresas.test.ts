@@ -8,14 +8,45 @@ test('añade una empresa y la guarda solo en el navegador', async () => {
   const anadir = await hasta(() =>
     document.querySelector<HTMLElement>('#resultados [data-anadir="iberdrola"]'),
   )
-  // Pedir los logos revelaría al servidor qué empresas busca o ha marcado cada persona.
+  // Pedir los logos sueltos revelaría al servidor qué empresas busca o ha marcado cada persona.
   expect(document.querySelectorAll('#resultados img')).toHaveLength(0)
   anadir.click()
   expect(localStorage.getItem('mis-empresas')).toBe('["iberdrola"]')
-  expect($('#estado').textContent).toBe('Iberdrola está en tu lista.')
+  expect($('#estado').textContent).toMatch(/^Iberdrola está en tu lista\. \+\d+ datos\.$/)
   expect($('#lista').hidden).toBe(false)
   expect($('#casos a').getAttribute('href')).toStartWith('/brecha/iberdrola-')
   expect(document.querySelectorAll('#lista img')).toHaveLength(0)
+  const logo = $('#marcadas .logo-mia').style.backgroundImage
+  expect(logo).toContain('/logos/todos.avif')
+  expect(logo).not.toContain('iberdrola')
+})
+
+test('junta los datos expuestos en todas sus brechas', async () => {
+  const anadir = async (id: string) => {
+    escribir($<HTMLInputElement>('#empresa'), id)
+    const boton = await hasta(() =>
+      document.querySelector<HTMLElement>(`#resultados [data-anadir="${id}"]`),
+    )
+    boton.click()
+  }
+  const antes = Number($('#cuantos').textContent)
+  expect($('#de-donde').textContent).toBe('datos tuyos en 1 empresa')
+  await anadir('redsys')
+  expect($('#de-donde').textContent).toBe('datos tuyos al juntar 2 empresas')
+  expect(Number($('#cuantos').textContent)).toBe(antes + 1)
+  expect($('#circulando .nuevo').textContent).toContain('TarjetaRedsys')
+  $('[data-quitar="redsys"]').click()
+})
+
+test('sin datos conocidos no muestra un cero', async () => {
+  $('[data-quitar="iberdrola"]').click()
+  escribir($<HTMLInputElement>('#empresa'), 'nuek')
+  const nuek = await hasta(() => document.querySelector<HTMLElement>('#resultados [data-anadir="nuek"]'))
+  nuek.click()
+  expect($('#cuantos').textContent).toBe('?')
+  $('[data-quitar="nuek"]').click()
+  escribir($<HTMLInputElement>('#empresa'), 'iberdrola')
+  $('#resultados [data-anadir="iberdrola"]').click()
 })
 
 test('quitarla vacía la lista', () => {

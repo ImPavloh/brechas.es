@@ -2,6 +2,8 @@
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
+import { cruzables } from '../src/data/cruce.ts'
+import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
@@ -52,10 +54,19 @@ for (const fila of [...empresas, ...brechas, ...fuentes, ...origenes])
     assert(!letra, `Falta «${letra}» en las fuentes de src/fonts: ${String(texto).slice(0, 80)}`)
   }
 
+// Lo que la entidad excluye o asegura solo el atacante no se cuenta como expuesto.
+assert.equal(detallar('Nombre y correo. La tienda excluye teléfonos y pedidos.', ['contacto']), 'ne')
+assert.equal(detallar('Sin confirmar. El atacante dice tener nombres.', []), '')
+
 // Datos expuestos, plazos y origen de cada brecha.
 const porOrigen = new Set(origenes.map((o) => o.id))
 for (const b of brechas) {
-  leerDatos(b.expuestos)
+  const letras = detallar(b.datos, leerDatos(b.expuestos))
+  for (const letra of letras)
+    assert(
+      cruzables.some((c) => c.letra === letra),
+      'Falta «' + letra + '» en cruce.ts',
+    )
   const aviso = b.aviso ?? b.fecha
   for (const dia of [b.incidente, b.deteccion, aviso])
     assert(!dia || new Date(dia).toISOString().startsWith(dia), `Fecha ${dia} en ${slug(b)}`)

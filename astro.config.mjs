@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
@@ -7,7 +8,9 @@ import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
 import { codigoTransiciones } from './src/data/transiciones.ts'
 import { normalizar } from './src/data/busqueda.ts'
-import { codigoDatos, leerDatos } from './src/data/guias.ts'
+import { detallar } from './src/data/detalle.ts'
+import { leerDatos } from './src/data/guias.ts'
+import { rutaMosaico } from './src/data/mosaico.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hashTransiciones = 'sha256-' + createHash('sha256').update(codigoTransiciones).digest('base64')
@@ -94,7 +97,7 @@ function registroEstaticoPlugin() {
             b.resumen,
             normalizar(b.datos + ' ' + b.titulo),
             b.revisar ? 1 : 0,
-            codigoDatos(b.expuestos),
+            detallar(b.datos, b.expuestos),
           ]),
         }
         cache = `export const brechas = ${JSON.stringify(brechas)};\nexport const empresas = ${JSON.stringify(empresasRaw)};\nexport const origenes = ${JSON.stringify(origenes)};\nexport const registroCliente = ${JSON.stringify(registroCliente)};`
@@ -199,6 +202,27 @@ export default defineConfig({
   redirects: { '/brecha/renfe-2026-10-03/': '/brecha/renfe-2026-09-25/' },
   integrations: [
     { name: 'estilos', hooks: { 'astro:build:done': estilos } },
+    {
+      name: 'mosaico-logos',
+      hooks: {
+        'astro:server:setup': ({ server }) => {
+          server.middlewares.use(rutaMosaico, async (_, res, next) => {
+            try {
+              const { mosaico } = await import('./scripts/mosaico.mjs')
+              const imagen = await mosaico()
+              res.setHeader('Content-Type', 'image/avif')
+              res.end(imagen)
+            } catch (error) {
+              next(error)
+            }
+          })
+        },
+        'astro:build:done': async ({ dir }) => {
+          const { mosaico } = await import('./scripts/mosaico.mjs')
+          await writeFile(new URL(rutaMosaico.slice(1), dir), await mosaico())
+        },
+      },
+    },
     {
       name: 'tarjetas-sociales',
       hooks: {

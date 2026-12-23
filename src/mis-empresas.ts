@@ -1,8 +1,9 @@
 // «Mis empresas»: cruza las que has marcado con el registro. La lista no sale del navegador.
-// No pongas aquí los logos: pedirlos al servidor revelaría qué empresas ha marcado cada persona.
+// Los logos salen de una sola imagen con todos: pedirlos sueltos revelaría qué empresas ha marcado cada persona.
 import type { RegistroCliente } from 'virtual:registro-estatico'
-import { datos, datosConGuia } from './data/guias'
+import { cruzables } from './data/cruce'
 import { guardarMias, leerMias } from './data/mias'
+import { columnas, posicion, rutaMosaico } from './data/mosaico'
 import { parecidos } from './data/parecidos'
 import { fecha, riesgos } from './data/registro'
 
@@ -16,6 +17,8 @@ interface Empresa {
   id: string
   nombre: string
   texto: string
+  /** Posición de su logo en la imagen que los lleva todos. */
+  logo: string
   casos: Caso[]
 }
 
@@ -40,6 +43,14 @@ function crear<K extends keyof HTMLElementTagNameMap>(
   return elemento
 }
 const enlace = (href: string, ...hijos: Hijo[]) => crear('a', { href }, ...hijos)
+/** El logo es decorativo: el nombre va siempre al lado. */
+function pintarLogo({ logo }: Empresa) {
+  const hueco = crear('span', { className: 'logo-mia', ariaHidden: 'true' })
+  hueco.style.backgroundImage = `url(${rutaMosaico}?v=${import.meta.env.BRECHAS_BUILD})`
+  hueco.style.backgroundSize = columnas * 100 + '% auto'
+  hueco.style.backgroundPosition = logo
+  return hueco
+}
 const unir = new Intl.ListFormat('es', { type: 'conjunction' })
 
 /** Nombres enlazados a su historial, separados con comas y una «y» final. */
@@ -50,6 +61,71 @@ const nombrar = (lista: Empresa[]) =>
       type === 'element' ? enlace(`/empresa/${value}/`, empresas.get(value)!.nombre) : value,
     )
 
+const detallaContacto = (e: Empresa) => e.casos.some((c) => /[eoa]/.test(c.letras))
+
+/** Los datos que se pueden juntar de esas empresas, con las que los expusieron. */
+const cruzar = (lista: Empresa[]) =>
+  cruzables
+    .map((dato) => ({
+      ...dato,
+      con: lista.filter(
+        (e) =>
+          e.casos.some((c) => c.letras.includes(dato.letra)) &&
+          // «Contacto sin detallar» sobra si otra brecha de la empresa ya dice cuáles son.
+          (dato.letra !== 'm' || !detallaContacto(e)),
+      ),
+    }))
+    .filter(({ con }) => con.length)
+
+function dibujar(trazado: string) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  path.setAttribute('d', trazado)
+  svg.append(path)
+  return svg
+}
+
+/** Los nombres, si son pocos. Si no, cuántas son, y se despliegan al pulsar. */
+const listarEmpresas = (con: Empresa[]) => {
+  const nombres = unir.format(con.map((e) => e.nombre))
+  return con.length > 3
+    ? crear('details', {}, crear('summary', {}, `${con.length} empresas`), nombres)
+    : crear('p', {}, nombres)
+}
+
+/** Datos ya pintados, para animar solo los que añade cada empresa. */
+let pintados: Set<string> | undefined
+
+function pintarCruce(lista: Empresa[]) {
+  const cruce = cruzar(lista)
+  // Sin datos conocidos, un cero parecería una buena noticia.
+  $('cuantos').textContent = cruce.length ? String(cruce.length) : '?'
+  $('de-donde').textContent = !cruce.length
+    ? 'No se sabe qué datos se expusieron'
+    : (cruce.length === 1 ? 'dato tuyo ' : 'datos tuyos ') +
+      (lista.length === 1 ? 'en 1 empresa' : `al juntar ${lista.length} empresas`)
+  $('circulando').replaceChildren(
+    ...cruce.map(({ letra, nombre, icono, delicado, ruta, con }) => {
+      const nuevo = pintados && !pintados.has(letra)
+      return crear(
+        'li',
+        { className: [delicado && 'delicado', nuevo && 'nuevo'].filter(Boolean).join(' ') },
+        dibujar(icono),
+        crear('h3', {}, nombre),
+        listarEmpresas(con),
+        ...(ruta ? [enlace(ruta, 'Qué hacer')] : []),
+      )
+    }),
+  )
+  $('matiz').hidden = !cruce.length
+  pintados = new Set(cruce.map(({ letra }) => letra))
+  const sinDetalle = lista.filter((e) => e.casos.some((c) => !c.letras))
+  $('sin-detalle').replaceChildren('Faltan detalles de alguna brecha de ', ...nombrar(sinDetalle), '.')
+  $('sin-detalle').hidden = !sinDetalle.length || !cruce.length
+}
+
 const mias = () => leerMias().flatMap((id) => empresas.get(id) ?? [])
 
 function pintar() {
@@ -57,50 +133,24 @@ function pintar() {
   $('sugeridas').hidden = lista.length > 0
   $('lista').hidden = !lista.length
   $('marcadas').replaceChildren(
-    ...lista.map(({ id, nombre }) => {
-      const quitar = crear('button', { type: 'button' }, nombre)
+    ...lista.map((empresa) => {
+      const { id, nombre } = empresa
+      const quitar = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       quitar.dataset.quitar = id
       quitar.ariaLabel = 'Quitar ' + nombre
       return crear('li', {}, quitar)
     }),
   )
-  const filas = datos.flatMap((dato) => {
-    const { letra, nombre, ruta } = datosConGuia[dato]
-    const con = lista.filter((e) => e.casos.some((c) => c.letras.includes(letra)))
-    if (!con.length) return []
-    return crear(
-      'li',
-      { className: 'dato' },
-      crear(
-        'div',
-        { className: 'caso' },
-        crear('h3', {}, nombre),
-        crear('p', { className: 'matiz' }, 'En ', ...nombrar(con)),
-      ),
-      crear('p', { className: 'valor' }, enlace(ruta, 'Qué hacer')),
-    )
-  })
-  if (!filas.length)
-    filas.push(
-      crear(
-        'li',
-        { className: 'dato' },
-        crear(
-          'p',
-          { className: 'caso' },
-          'No consta que sus brechas incluyeran documentos, contraseñas ni datos bancarios, de salud o de contacto.',
-        ),
-      ),
-    )
-  $('circulando').replaceChildren(...filas)
+  pintarCruce(lista)
   $('casos').replaceChildren(
     ...lista
       .flatMap((empresa) => empresa.casos.map((caso) => ({ empresa, caso })))
       .sort((a, b) => b.caso.fecha.localeCompare(a.caso.fecha))
-      .map(({ empresa: { id, nombre }, caso }) =>
+      .map(({ empresa, empresa: { id, nombre }, caso }) =>
         crear(
           'li',
-          { className: 'dato' },
+          {},
+          pintarLogo(empresa),
           crear(
             'div',
             { className: 'caso' },
@@ -121,7 +171,7 @@ function pintar() {
       ),
   )
   $('preguntas').replaceChildren(
-    ...lista.map(({ id, nombre }) => crear('li', {}, enlace(`/empresa/${id}/#preguntar`, nombre))),
+    ...lista.map((e) => crear('li', {}, enlace(`/empresa/${e.id}/#preguntar`, pintarLogo(e), e.nombre))),
   )
 }
 
@@ -155,8 +205,9 @@ function buscar() {
   } else if (encontradas.length > maximo)
     aviso = `Mostramos ${maximo} de ${encontradas.length}. Escribe más para acotar.`
   resultados.replaceChildren(
-    ...lista.map(({ id, nombre }) => {
-      const boton = crear('button', { type: 'button' }, nombre)
+    ...lista.map((empresa) => {
+      const { id, nombre } = empresa
+      const boton = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       boton.dataset.anadir = id
       boton.ariaLabel = 'Añadir ' + nombre
       return crear('li', {}, boton)
@@ -169,11 +220,14 @@ const sinGuardar = 'Tu navegador no permite guardar la lista. Revisa si estás e
 
 function anadir(id: string) {
   const ids = leerMias()
+  const antes = cruzar(mias()).length
   const guardado = ids.includes(id) || guardarMias([...ids, id])
   campo.value = ''
   resultados.replaceChildren()
   pintar()
-  estado.textContent = guardado ? `${empresas.get(id)!.nombre} está en tu lista.` : sinGuardar
+  const nuevos = cruzar(mias()).length - antes
+  const suma = nuevos > 0 ? ` +${nuevos} ${nuevos === 1 ? 'dato' : 'datos'}.` : ''
+  estado.textContent = guardado ? `${empresas.get(id)!.nombre} está en tu lista.${suma}` : sinGuardar
   campo.focus()
 }
 
@@ -209,7 +263,13 @@ async function cargar() {
   const res = await fetch(`/datos/registro.json?v=${import.meta.env.BRECHAS_BUILD}`)
   if (!res.ok) throw new Error('Registro no disponible')
   const { e, b }: RegistroCliente = await res.json()
-  const lista = e.map(([id, nombre]): Empresa => ({ id, nombre, texto: limpiar(nombre), casos: [] }))
+  const lista = e.map(([id, nombre], i): Empresa => ({
+    id,
+    nombre,
+    texto: limpiar(nombre),
+    logo: posicion(i, e.length),
+    casos: [],
+  }))
   for (const [i, dia, riesgo, resumen, , , letras] of b)
     lista[i].casos.push({ fecha: dia, riesgo, resumen, letras })
   empresas = new Map(lista.map((empresa) => [empresa.id, empresa]))

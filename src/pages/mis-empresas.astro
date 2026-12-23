@@ -21,7 +21,7 @@ const sugeridas = empresas
 ---
 
 <Layout
-  title="Mis empresas: qué datos tuyos pueden circular"
+  title="Mis empresas: qué datos tuyos se pueden cruzar"
   description="Marca las empresas de las que eres cliente y mira sus brechas, qué datos se expusieron y qué hacer. La lista se guarda solo en tu dispositivo."
 >
   <div class="cifras registros">
@@ -31,8 +31,7 @@ const sugeridas = empresas
     </a>
     <h1>Mis empresas</h1>
     <p class="entradilla">
-      Marca las empresas de las que eres o has sido cliente. Verás sus brechas, qué datos se expusieron y
-      qué puedes hacer.
+      Marca de cuáles eres o has sido cliente y mira qué datos tuyos se pueden juntar.
     </p>
     <p class="local">
       <Icon name="risk" />
@@ -79,17 +78,18 @@ const sugeridas = empresas
       </section>
       <div id="lista" hidden>
         <section aria-labelledby="tuyas">
-          <h2 id="tuyas" tabindex="-1">Tu lista</h2>
+          <div class="tuyas">
+            <h2 id="tuyas" tabindex="-1">Tu lista</h2>
+            <button id="vaciar" class="enlace" type="button">Borrar la lista</button>
+          </div>
           <ul id="marcadas" class="elegir"></ul>
-          <button id="vaciar" class="enlace" type="button">Borrar la lista</button>
         </section>
         <section aria-labelledby="circulan">
-          <h2 id="circulan">Qué datos tuyos pueden circular</h2>
-          <p class="aclaracion">
-            Una brecha no siempre alcanza a todos los clientes. Esto es lo que se expuso o pudo exponerse
-            en cada empresa, no una prueba de que tus datos estén ahí. Solo la empresa puede confirmártelo.
-          </p>
-          <ul id="circulando" class="filas"></ul>
+          <h2 id="circulan">Lo que se puede saber de ti</h2>
+          <p class="cruce"><strong id="cuantos"></strong> <span id="de-donde"></span></p>
+          <ul id="circulando" class="datos-cruzados"></ul>
+          <p id="matiz" class="aclaracion">Pudieron exponerse. Solo cada empresa puede confirmarte si te afecta.</p>
+          <p id="sin-detalle" class="aclaracion" hidden></p>
         </section>
         <section aria-labelledby="suyas">
           <h2 id="suyas">Sus brechas</h2>
@@ -98,8 +98,7 @@ const sugeridas = empresas
         <section aria-labelledby="preguntales">
           <h2 id="preguntales">Pregúntales qué tienen de ti</h2>
           <p class="aclaracion">
-            Tienes derecho a saber qué datos tuyos guardan y si una brecha te ha afectado. En cada enlace
-            encontrarás un correo ya escrito.
+            Es tu derecho. Te damos el correo ya escrito.
           </p>
           <ul id="preguntas" class="elegir"></ul>
         </section>

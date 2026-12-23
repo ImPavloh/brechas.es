@@ -1,4 +1,4 @@
-/** Datos expuestos con guía propia, del más delicado al menos. La letra los abrevia en /datos/registro.json. */
+/** Datos expuestos con guía propia, del más delicado al menos. La letra es la de cruce.ts. */
 export const datosConGuia = {
   salud: { letra: 's', ruta: '/guias/salud/', nombre: 'Datos de salud', tuyo: 'tus datos de salud' },
   dni: { letra: 'd', ruta: '/guias/dni/', nombre: 'DNI, NIE o pasaporte', tuyo: 'tu DNI' },

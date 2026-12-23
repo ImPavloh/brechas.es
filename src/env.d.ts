@@ -81,7 +81,7 @@ declare module 'virtual:registro-estatico' {
       resumen: string,
       extraNorm: string,
       revisar: 0 | 1,
-      /** Letras de los datos expuestos, como «dm». Ver codigoDatos en guias.ts. */
+      /** Letras de los datos expuestos, como «dneo». Ver cruzables en cruce.ts. */
       expuestos: string,
     ][]
   }
