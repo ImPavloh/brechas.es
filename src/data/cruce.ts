@@ -26,8 +26,8 @@ export const cruzables: Cruzable[] = [
   },
   {
     letra: 'g',
-    nombre: 'Foto o copia del DNI',
-    icono: 'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+    nombre: 'Copia del DNI',
+    icono: 'M3 9h13v11H3ZM7 9V5h14v11h-5M6 13h7M6 16.5h4',
     delicado: true,
     ruta: dni.ruta,
   },
@@ -56,6 +56,11 @@ export const cruzables: Cruzable[] = [
     delicado: true,
   },
   { letra: 'n', nombre: 'Nombre', icono: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21c0-9 16-9 16 0' },
+  {
+    letra: 'h',
+    nombre: 'Fotografía',
+    icono: 'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+  },
   {
     letra: 'o',
     nombre: 'Teléfono',
