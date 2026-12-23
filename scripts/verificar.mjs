@@ -278,13 +278,21 @@ if (host) {
   await image.body.cancel()
   const manifest = await pedir('/site.webmanifest')
   assert.equal(manifest.status, 200)
-  const { icons } = await manifest.json()
-  for (const path of ['/favicon.ico', ...icons.map((icon) => icon.src)]) {
+  const { icons, screenshots, shortcuts } = await manifest.json()
+  for (const path of ['/favicon.ico', ...[...icons, ...screenshots].map((imagen) => imagen.src)]) {
     const icono = await pedir(path)
     assert.equal(icono.status, 200, path)
     assert.match(icono.headers.get('content-type'), /^image\//, path)
     await icono.body.cancel()
   }
+  for (const { url } of shortcuts) assert(paginas.includes(url), 'Acceso directo a ' + url)
+  const sw = await pedir('/sw.js')
+  assert.equal(sw.status, 200)
+  assert.match(sw.headers.get('content-type'), /javascript/)
+  await sw.body.cancel()
+  const sinConexion = await pedir('/sin-conexion/')
+  assert.equal(sinConexion.status, 200)
+  assert((await sinConexion.text()).includes('name="robots" content="noindex"'))
 
   async function verificarPagina(path) {
     const res = await pedir(path)

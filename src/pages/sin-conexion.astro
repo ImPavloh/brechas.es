@@ -1,0 +1,18 @@
+---
+import Layout from '../components/Layout.astro'
+import '../styles/articulo.css'
+
+export const prerender = true
+// El service worker enseña esta página cuando falla la red, en la dirección que se quería abrir:
+// por eso el enlace vacío vuelve a intentarlo.
+---
+
+<Layout title="Sin conexión" description="No hay conexión a Internet para consultar el registro." noindex>
+  <article>
+    <h1>Sin conexión</h1>
+    <p>No hemos podido cargar esta página. Comprueba tu conexión a Internet e inténtalo otra vez.</p>
+    <p>
+      <a href="">Volver a intentarlo</a>
+    </p>
+  </article>
+</Layout>

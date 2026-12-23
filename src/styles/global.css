@@ -286,6 +286,30 @@ button:hover {
 #menu :focus-visible {
   outline-offset: -2px;
 }
+#instalar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  margin: auto 0 14px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--pulsado);
+  font-size: 15px;
+  font-weight: 500;
+}
+#instalar-ayuda {
+  margin: 0 0 16px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+/* Con el botón de instalar a la vista, es él quien baja hasta el final del menú. */
+#menu #instalar:not([hidden]) ~ #tema {
+  margin-top: 0;
+}
 /* Interruptor del modo oscuro: el botón se desliza bajo el sol o la luna. */
 #tema {
   position: relative;

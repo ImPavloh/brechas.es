@@ -50,6 +50,14 @@ Los colores están en `:root` de `src/styles/global.css`, con `light-dark(claro,
 
 Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. `src/middleware.ts` solo lo permite en `/avisar/`. En el resto lo bloquea la política de seguridad, y la consola del navegador muestra ese aviso.
 
+## Aplicación instalable
+
+`public/site.webmanifest` define la aplicación, sus accesos directos y las capturas de `public/capturas/` que Chrome enseña al instalarla. Si lo cambias, sube el `?v=` del enlace en `Layout.astro`.
+
+`src/pwa.ts` muestra «Instalar la app» en el menú cuando el navegador lo permite. En iOS explica cómo añadirla a la pantalla de inicio, porque allí la web no puede abrir el diálogo.
+
+El service worker (`src/data/sw.ts`) solo guarda `/sin-conexion/` con su CSS y sus fuentes. No guarda fichas: podrían quedar anticuadas y revelar qué se ha visitado. Se registra en la compilación, no con `bun run dev`. Si después de usar `bun run preview` ves esa página en otro proyecto del mismo puerto, bórralo en las herramientas del navegador.
+
 ## Servidor MCP
 
 `/mcp` permite consultar el registro desde un asistente con la herramienta `search_breaches`. La ruta `src/pages/mcp.ts` implementa el protocolo sin dependencias ni sesiones y `src/data/mcp.ts` define la herramienta y hace la búsqueda. Para probarlo en local, ejecuta `bun run dev` y conéctate a `http://localhost:4321/mcp`.
