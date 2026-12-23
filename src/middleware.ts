@@ -15,7 +15,7 @@ const cabeceras = {
 }
 
 // Lo que ven el navegador y las cachés ajenas, que no saben cuándo cambian los datos.
-const publica = 'public, max-age=60, stale-while-revalidate=300, s-maxage=300'
+const publica = 'public, max-age=60, stale-while-revalidate=60, s-maxage=60'
 const enlaceFuentes = `<${serif}>; rel=preload; as=font; type="font/woff2"; crossorigin, <${sans}>; rel=preload; as=font; type="font/woff2"; crossorigin`
 // Early Hints (103) completos por tipo de ruta SSR (fuentes + CSS bloqueantes aprendidos sin bufferizar).
 const hintsPorTipo = new Map<string, string>()
@@ -274,7 +274,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     } else if (respuesta.status === 404) {
       // Un único 404 compartido en RAM evita contaminar Cache API con miles de URLs de bots.
       if (!esHead) waitUntil(guardarRam('_404', respuesta.clone(), 3_600_000))
-      respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
+      respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=60')
     }
   }
   return entregar(respuesta, request, url, parcial, esHead)

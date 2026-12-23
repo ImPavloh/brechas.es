@@ -85,8 +85,8 @@ interface Comprobacion {
   hora: number
 }
 
-const intervaloSuave = 15 * 60_000
-const intervaloDuro = 60 * 60_000
+const intervaloSuave = 5 * 60_000
+const intervaloDuro = 15 * 60_000
 const formato = '1'
 const alfabetico = new Intl.Collator('es').compare
 const ultimaMigracion =
@@ -142,7 +142,7 @@ async function recuperarKV<T>(nombre: string): Promise<T | undefined> {
 async function versionDesdeKV(): Promise<string | undefined> {
   if (import.meta.env.DEV || Date.now() < kvSinDatosHasta) return undefined
   try {
-    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 900 })
+    const valor = await env.AVISOS.get('datos-version', { cacheTtl: 60 })
     if (!valor) kvSinDatosHasta = Date.now() + intervaloDuro
     return valor ?? undefined
   } catch {
