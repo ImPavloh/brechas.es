@@ -159,7 +159,7 @@ const nombresNorm = new WeakMap<Entrada, string>()
 const datosNorm = new WeakMap<Entrada, string>()
 const nombreDe = (b: Entrada) => {
   let valor = nombresNorm.get(b)
-  if (valor === undefined) nombresNorm.set(b, (valor = normalizar(b.nombre)))
+  if (valor === undefined) nombresNorm.set(b, (valor = normalizar(b.nombre + ' ' + b.empresa)))
   return valor
 }
 const datosDe = (b: Entrada) => {
