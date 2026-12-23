@@ -9,14 +9,19 @@ export function normalizar(s: string) {
   return s.toLowerCase().trim()
 }
 
-/** Las palabras de la búsqueda, normalizadas y sin puntuación a los lados. */
-export const palabras = (q?: string) =>
-  q
-    ? normalizar(q)
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((p) => p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || p)
-    : []
+/**
+ * Las palabras de la búsqueda, normalizadas y sin puntuación a los lados. Las comas y los puntos y coma
+ * también separan: «dni,teléfono». Los símbolos sueltos solo cuentan si no hay ninguna palabra.
+ */
+export function palabras(q?: string) {
+  if (!q) return []
+  const texto = normalizar(q)
+  const limpias = texto
+    .split(/[\s,;]+/)
+    .map((p) => p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter(Boolean)
+  return limpias.length ? limpias : texto.split(/\s+/).filter(Boolean)
+}
 
 /** El texto, ya normalizado, tiene todas las palabras, en cualquier orden: «dni iberdrola» e «iberdrola dni». */
 export const contiene = (texto: string, buscadas: string[]) => buscadas.every((p) => texto.includes(p))
