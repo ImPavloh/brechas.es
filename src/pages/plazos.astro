@@ -58,6 +58,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
 <Layout
   title="Cuánto tardan las empresas en avisar de una brecha"
   description={`La mitad de las entidades tardó ${decimal(medianas[0])} días o más en avisar desde el incidente. Comparamos las fechas de ${total} brechas documentadas en España.`}
+  items={incidente.map((c) => `/brecha/${c.slug}/`)}
 >
   <div class="cifras registros">
     <a class="back" href="/">

@@ -16,6 +16,7 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
 <Layout
   title="Qué hacer si se han filtrado tus datos"
   description="Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa."
+  items={datos.map((d) => datosConGuia[d].ruta)}
 >
   <article>
     <a class="back" href="/">

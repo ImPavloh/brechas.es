@@ -10,11 +10,12 @@ import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Mia from '../../components/Mia.astro'
 import Pregunta from '../../components/Pregunta.astro'
+import { cercanas } from '../../data/cercanas'
 import { claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { datosConGuia } from '../../data/guias'
 import { frasePlazo } from '../../data/plazos'
 import { fecha } from '../../data/registro'
-import { descripcionBrecha, tituloBrecha } from '../../data/textos'
+import { de, descripcionBrecha, tituloBrecha } from '../../data/textos'
 import { esProveedorAjeno } from '../../data/proveedor-ajeno'
 
 export const prerender = true
@@ -22,13 +23,23 @@ export const prerender = true
 export function getStaticPaths() {
   const totales = new Map<string, number>()
   for (const b of brechas) totales.set(b.empresa, (totales.get(b.empresa) ?? 0) + 1)
+  const porSector = Map.groupBy(brechas, (b) => b.sector)
   return brechas.map((brecha) => ({
     params: { id: brecha.slug },
-    props: { brecha, total: totales.get(brecha.empresa)! },
+    props: {
+      brecha,
+      total: totales.get(brecha.empresa)!,
+      // Las del mismo ataque ya se enlazan en «Qué pasó».
+      delSector: cercanas(
+        porSector.get(brecha.sector)!.filter((b) => !b.origen || b.origen !== brecha.origen),
+        brecha,
+        5,
+      ),
+    },
   }))
 }
 
-const { brecha: b, total: count } = Astro.props
+const { brecha: b, total: count, delSector } = Astro.props
 const { nombre } = b
 const url = '/empresa/' + b.empresa + '/'
 const plazo = frasePlazo(b)
@@ -129,8 +140,20 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
     </ul>
     <Mia id={b.empresa} />
     <a class="history" href={url}>
-      Historial de {nombre} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
+      Historial {de(nombre)} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
     </a>
+    {delSector.length > 0 && (
+      <>
+        <h2>Otras brechas del sector {b.sector}</h2>
+        <ul>
+          {delSector.map((c) => (
+            <li>
+              <a href={`/brecha/${c.slug}/`}>{c.nombre}</a> · {fecha(c.fecha)} · {c.resumen}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
     <p class="note">Última revisión de la ficha: <time datetime={b.revision}>{fecha(b.revision)}</time>.</p>
     <p class="note">
       Ver <a href={ruta('brechas', { anio: b.fecha.slice(0, 4) })}>brechas de {b.fecha.slice(0, 4)}</a>,{' '}

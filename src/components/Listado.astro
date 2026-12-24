@@ -4,6 +4,7 @@ import '../styles/etiquetas-iconos.css'
 import AyudaRiesgo from './AyudaRiesgo.astro'
 import Buscador from './Buscador.astro'
 import Etiquetas from './Etiquetas.astro'
+import Explorar from './Explorar.astro'
 import Filas from './Filas.astro'
 import Icon from './Icon.astro'
 import Leyenda from './Leyenda.astro'
@@ -13,6 +14,7 @@ import * as datos from '../data/consultas'
 import {
   contar,
   esInstitucion,
+  resumirLista,
   ruta,
   textosListado,
   type Filtros,
@@ -48,11 +50,11 @@ const vacio = recuento[vista]
       recuento,
     )
 
-const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
+const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
 ---
 
 <Layout
-  title={titulo}
+  title={pagina}
   imagePath={
     ruta(
       vista,
@@ -62,7 +64,9 @@ const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, r
           ? { anio: filtros.anio }
           : filtros.riesgo
             ? { riesgo: filtros.riesgo }
-            : { sector: filtros.sector },
+            : filtros.sector
+              ? { sector: filtros.sector }
+              : { reiteradas: filtros.reiteradas },
     )
   }
   description={descripcion}
@@ -124,5 +128,7 @@ const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, r
       <Icon name="up" size={18} />
     </button>
   </section>
+  {/* Fuera de la sección para que la barra de búsqueda fija no la tape. */}
+  <Explorar {vista} resumen={resumirLista(vista, brechas)} />
 </Layout>
 <script src="../registro.ts"></script>

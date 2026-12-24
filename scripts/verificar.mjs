@@ -162,6 +162,7 @@ if (host) {
       { sector },
       casos,
     ]),
+    [{ reiteradas: true }, brechas.filter((b) => historial.get(b.empresa).length > 1)],
   ]
   const listas = new Map([
     ['/', 10],
@@ -337,6 +338,19 @@ if (host) {
         item.url === site + path && ['WebPage', 'CollectionPage', 'Article'].includes(item['@type']),
     )
     assert(page, path)
+    if (/^\/guias\/./.test(path)) {
+      assert.equal(page['@type'], 'Article', path)
+      assert(page.citation.length && page.dateModified, 'Fuentes y fecha en ' + path)
+    }
+    // Los filtros son un formulario: sin estos enlaces, los buscadores no llegan a sus listas.
+    if (path === '/' || /^\/(brechas|empresas|instituciones)\//.test(path)) {
+      const vista = path.split('/')[1] || 'brechas'
+      for (const [filtros] of filtradas) {
+        const lista = ruta(vista, filtros)
+        if (lista !== ruta(vista) && listas.has(lista))
+          assert(html.includes(`<a href="${lista}">`), `Enlace a ${lista} en ${path}`)
+      }
+    }
     if (path !== '/') {
       const trail = graph.find((item) => item['@type'] === 'BreadcrumbList')
       assert.equal(trail.itemListElement.at(-1).item, site + path)
@@ -434,6 +448,18 @@ if (host) {
   for (const path of ['/brechas/?q=iberdola', '/empresas/?q=iberdola']) {
     const [, vacia] = (await (await pedir(path)).text()).split('id="empty"')
     assert(vacia.includes('href="/empresa/iberdrola/"') && vacia.includes('href="/avisar/"'), path)
+  }
+  // Sin la barra final, la redirección es permanente.
+  for (const path of [
+    '/cve/',
+    '/guias/dni/',
+    '/brechas/2026/',
+    `/brecha/${slug(brechas[0])}/`,
+    `/empresa/${empresas[0].id}/`,
+  ]) {
+    const res = await pedir(path.slice(0, -1))
+    assert.equal(res.status, 301, path)
+    assert.equal(new URL(res.headers.get('location'), host).pathname, path)
   }
   for (const path of [
     '/brechas/sector-nada/',

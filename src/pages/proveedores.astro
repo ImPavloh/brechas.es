@@ -23,6 +23,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
 <Layout
   title="Proveedores atacados: un fallo, muchas empresas"
   description={`Ataques a un proveedor que expusieron datos de los clientes de otras empresas. ${todos.length} orígenes identificados y ${anonimos.length} casos en los que no se ha dicho cuál fue.`}
+  items={[...todos.flatMap((o) => o.casos), ...anonimos].map((b) => `/brecha/${b.slug}/`)}
 >
   <div class="cifras registros">
     <a class="back" href="/">

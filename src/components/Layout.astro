@@ -19,6 +19,8 @@ interface Props {
   description: string
   noindex?: boolean
   article?: { headline: string; company: string; url: string; sources: string[] }
+  /** Enlaces en los que se basa una guía. */
+  sources?: string[]
   items?: string[]
   revision?: string
   modified?: string
@@ -34,7 +36,7 @@ interface Props {
 }
 
 const { title, description, noindex, article, items, revision, dataset, transiciones, sprite } = Astro.props
-const { company, institucion, modified = revision, imagePath } = Astro.props
+const { company, institucion, modified = revision, imagePath, sources = article?.sources } = Astro.props
 const origin = Astro.site!.origin
 const home = Astro.url.pathname === '/'
 const absolute = (path: string) => origin + path
@@ -51,7 +53,10 @@ const publisher = {
   '@id': absolute('/#organizacion'),
   name: 'brechas.es',
   url: absolute('/'),
-  logo: absolute('/icon.svg'),
+  logo: { '@type': 'ImageObject', url: absolute('/icon-512.png'), width: 512, height: 512 },
+  description: 'Registro público de brechas de seguridad y exposición de datos personales en España',
+  publishingPrinciples: absolute('/criterios/'),
+  sameAs: [autor.github + '/brechas.es'],
   founder: {
     '@type': 'Person',
     name: autor.nombre,
@@ -61,6 +66,7 @@ const publisher = {
 }
 const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
+const esArticulo = !!article || guia
 const parent = guia
   ? { name: 'Guías', item: absolute('/guias/') }
   : article || company || path.startsWith('/empresas/') || path.startsWith('/instituciones/')
@@ -79,12 +85,13 @@ const site = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
   name: 'brechas.es',
+  alternateName: 'Registro de brechas de seguridad en España',
   url: absolute('/'),
   inLanguage: 'es-ES',
   publisher: { '@id': publisher['@id'] },
 }
 const page = {
-  '@type': article ? 'Article' : items ? 'CollectionPage' : 'WebPage',
+  '@type': esArticulo ? 'Article' : items ? 'CollectionPage' : 'WebPage',
   name: title,
   description,
   url: canonical,
@@ -92,17 +99,24 @@ const page = {
   isPartOf: { '@id': site['@id'] },
   publisher: { '@id': publisher['@id'] },
   ...(modified && { dateModified: modified }),
-  ...(organization && { about: { '@type': 'Organization', name: organization } }),
-  ...(!home && !article && { breadcrumb: { '@id': canonical + '#breadcrumb' } }),
-  ...(!article && {
+  ...(organization && {
+    about: {
+      '@type': 'Organization',
+      name: organization,
+      url: article ? absolute(article.url) : canonical,
+    },
+  }),
+  ...(!home && !esArticulo && { breadcrumb: { '@id': canonical + '#breadcrumb' } }),
+  ...(!esArticulo && {
     primaryImageOfPage: { '@type': 'ImageObject', url: image, width: 1200, height: 630 },
   }),
-  ...(article && {
+  ...(esArticulo && {
     '@id': canonical + '#article',
-    headline: article.headline,
+    headline: article?.headline ?? title,
     author: { '@id': publisher['@id'] },
-    articleSection: 'Brechas de seguridad',
-    ...(article.sources.length && { citation: article.sources }),
+    articleSection: guia ? 'Guías' : 'Brechas de seguridad',
+    isAccessibleForFree: true,
+    ...(sources?.length && { citation: sources }),
     mainEntityOfPage: canonical,
     image,
   }),
@@ -127,7 +141,11 @@ const page = {
       inLanguage: 'es-ES',
       isAccessibleForFree: true,
       license: dataset.licencia,
-      creator: { '@type': 'Organization', name: 'Agencia Española de Protección de Datos' },
+      creator: {
+        '@type': 'Organization',
+        name: 'Agencia Española de Protección de Datos',
+        url: 'https://www.aepd.es/',
+      },
       spatialCoverage: 'España',
       temporalCoverage: dataset.periodo,
       isBasedOn: dataset.fuentes,
@@ -159,7 +177,7 @@ const schema = noindex
         page,
         publisher,
         ...(!home ? [breadcrumbs] : []),
-        ...(article
+        ...(esArticulo
           ? [
               {
                 '@type': 'WebPage',
@@ -245,11 +263,11 @@ const actual = (href: string) =>
         {dataset?.archivos.map(([type, url]) => (
           <link rel="alternate" type={type} href={absolute(url)} />
         ))}
-        {article && modified && <meta property="article:modified_time" content={modified} />}
+        {esArticulo && modified && <meta property="article:modified_time" content={modified} />}
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={site.name} />
         <meta property="og:locale" content="es_ES" />
-        <meta property="og:type" content={article ? 'article' : 'website'} />
+        <meta property="og:type" content={esArticulo ? 'article' : 'website'} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={image} />

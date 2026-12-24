@@ -7,6 +7,7 @@ import Ayuda from '../components/Ayuda.astro'
 import AyudaRiesgo from '../components/AyudaRiesgo.astro'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
+import Explorar from '../components/Explorar.astro'
 import Filas from '../components/Filas.astro'
 import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
@@ -29,7 +30,7 @@ const { brechas, empresas, instituciones } = recuento
 
 <Layout
   title="Registro de brechas de seguridad en España"
-  description={`Consulta ${brechas} brechas de seguridad documentadas en ${empresas} empresas y ${instituciones} instituciones en España. Busca por entidad, año o riesgo y revisa los datos afectados.`}
+  description={`Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
@@ -60,6 +61,7 @@ const { brechas, empresas, instituciones } = recuento
       <a href="/criterios/#etiquetas">Qué significan los iconos</a>
     </p>
   </section>
+  <Explorar vista="brechas" />
   <Ayuda />
   <Contexto />
   <Medios />

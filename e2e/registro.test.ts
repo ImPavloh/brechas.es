@@ -9,6 +9,8 @@ const fichas = (raiz: ParentNode = document) =>
 async function comoElServidor() {
   const servidor = await delServidor(location.pathname + location.search)
   expect($('#titulo').textContent).toBe($('#titulo', servidor).textContent)
+  expect($('#resumen-lista').textContent).toBe($('#resumen-lista', servidor).textContent)
+  expect(document.title).toBe(servidor.title)
   expect(fichas()).toEqual(fichas(servidor))
 }
 

@@ -9,9 +9,10 @@ import Logo from '../../components/Logo.astro'
 import Mia from '../../components/Mia.astro'
 import Pregunta from '../../components/Pregunta.astro'
 import Riesgo from '../../components/Riesgo.astro'
+import { cercanas } from '../../data/cercanas'
 import { claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
-import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
+import { de, descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
 
 export const prerender = true
 
@@ -20,17 +21,12 @@ export function getStaticPaths() {
   const porSector = Map.groupBy(brechas, (b) => b.sector)
   return empresas
     .filter((e) => porEmpresa.has(e.id))
-    .map((e) => {
-      const casos = porEmpresa.get(e.id)!
-      const ref = casos[0].fechaMs
-      const casosSector = (porSector.get(e.sector) ?? []).toSorted(
-        (a, b) => Math.abs(a.fechaMs - ref) - Math.abs(b.fechaMs - ref) || (a.empresa < b.empresa ? -1 : 1),
-      )
-      return {
-        params: { id: e.id },
-        props: { empresa: { ...e, casos, casosSector } },
-      }
-    })
+    .map((e) => ({
+      params: { id: e.id },
+      props: {
+        empresa: { ...e, casos: porEmpresa.get(e.id)!, casosSector: porSector.get(e.sector)! },
+      },
+    }))
 }
 
 const { empresa } = Astro.props
@@ -39,13 +35,8 @@ const institucion = esInstitucion(empresa)
 const lista = institucion ? 'instituciones' : 'empresas'
 const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
-const entidades = new Set<string>()
-const cercanos: typeof casosSector = []
-for (const c of casosSector) {
-  entidades.add(c.empresa)
-  if (c.empresa !== id && cercanos.length < 5 && !cercanos.some((o) => o.empresa === c.empresa))
-    cercanos.push(c)
-}
+const entidades = new Set(casosSector.map((c) => c.empresa))
+const cercanos = cercanas(casosSector, casos[0], 5)
 const resumen = resumirHistorial(nombre, casos)
 let modificada = ''
 for (const c of casos) if (c.revision > modificada) modificada = c.revision
@@ -71,7 +62,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
       </a>
       <Etiquetas {empresa} enlaces />
     </div>
-    <h1>Historial de {nombre}</h1>
+    <h1>Brechas de seguridad {de(nombre)}</h1>
     <p>{resumen}</p>
     <Mia {id} />
     {casos.map((c) => (

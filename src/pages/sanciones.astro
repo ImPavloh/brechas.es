@@ -49,6 +49,7 @@ const euros = (n: number) => numero(n) + ' €'
 <Layout
   title="Multas y sanciones por brechas de datos"
   description={`Las ${multas.length} multas del registro, de mayor a menor: importe, qué pasó y enlace a la resolución. Y las infracciones de administraciones, que no pagan multa.`}
+  items={[...multas, ...otras].map((b) => `/brecha/${b.slug}/`)}
 >
   <div class="cifras registros">
     <a class="back" href="/">

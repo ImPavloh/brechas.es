@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
+import cve from '../data/cve.json'
 import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
 import { datos, datosConGuia } from '../data/guias'
 import { revisionGuias } from '../data/guias-textos'
@@ -20,6 +21,7 @@ export const GET: APIRoute = ({ site }) => {
     ...[...porAnio].map(([anio, filas]) => [{ anio }, filas] as const),
     ...[...porRiesgo].map(([riesgo, filas]) => [{ riesgo }, filas] as const),
     ...[...porSector].map(([sector, filas]) => [{ sector }, filas] as const),
+    [{ reiteradas: true }, brechas.filter((b) => porEmpresa.get(b.empresa)!.length > 1)] as const,
   ]
   const ultima = reciente(brechas)
   const paths: [string, string?][] = [
@@ -28,11 +30,11 @@ export const GET: APIRoute = ({ site }) => {
       '/avisar/',
       '/aviso-legal/',
       '/criterios/',
-      '/cve/',
       '/estadisticas/',
       '/manifiesto/',
       '/mis-empresas/',
     ].map((path): [string] => [path]),
+    ['/cve/', cve.corte],
     ...['/plazos/', '/proveedores/', '/sanciones/'].map((path): [string, string] => [path, ultima]),
     ...['/guias/', ...datos.map((dato) => datosConGuia[dato].ruta)].map((path): [string, string] => [
       path,

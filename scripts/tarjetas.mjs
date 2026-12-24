@@ -251,6 +251,10 @@ export async function tarjetas({ dir }) {
         ...listas({ sector }, 'del sector ' + nombre, casos),
       ]
     }),
+    ...[brechas.filter((b) => historial.get(b.empresa).length > 1)].flatMap((casos) => [
+      resumen(ruta('brechas', { reiteradas: true }), 'Entidades con varias brechas', contar(casos)),
+      ...listas({ reiteradas: true }, 'en más de una ocasión', casos),
+    ]),
     resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),
     resumen('/cve/', 'Fallos de seguridad publicados cada mes', 'Por tecnología'),
     resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado'),

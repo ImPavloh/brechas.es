@@ -116,7 +116,7 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
     ? (await datos.empresas(ids)).filter((e) => esInstitucion(e) === (vista === 'instituciones'))
     : []
   const recuento = contar(brechas)
-  const { titulo, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
+  const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
   const noindex = !!filtros.q || !recuento[vista]
   const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/'
   const canonical = site.origin + path
@@ -144,8 +144,8 @@ export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, si
   }
 
   const head = noindex
-    ? `<title>${esc(conMarca(titulo))}</title><meta name="description" content="${esc(descripcion)}"><meta name="robots" content="noindex">`
-    : `<title>${esc(conMarca(titulo))}</title><meta name="description" content="${esc(descripcion)}"><link rel="canonical" href="${esc(canonical)}"><meta name="robots" content="max-image-preview:large">`
+    ? `<title>${esc(conMarca(pagina))}</title><meta name="description" content="${esc(descripcion)}"><meta name="robots" content="noindex">`
+    : `<title>${esc(conMarca(pagina))}</title><meta name="description" content="${esc(descripcion)}"><link rel="canonical" href="${esc(canonical)}"><meta name="robots" content="max-image-preview:large">`
 
   const vistas =
     `<nav id="vistas" aria-label="Vista del registro">` +

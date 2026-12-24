@@ -5,7 +5,7 @@ export const limites = { titulo: 65, descripcion: 165 }
 const marca = ' · brechas.es'
 
 /** La primera opción que cabe. Van de la más completa a la más corta. */
-const elegir = (maximo: number, ...opciones: string[]) =>
+export const elegir = (maximo: number, ...opciones: string[]) =>
   opciones.find((texto) => texto.length <= maximo) ?? opciones.at(-1)!
 
 /** Añade el nombre de la web solo si cabe: Google ya lo muestra encima del título. */
@@ -17,18 +17,33 @@ const mesAnio = /* @__PURE__ */ new Intl.DateTimeFormat('es-ES', {
   year: 'numeric',
 })
 
+// Los nombres que en una frase llevan artículo: «del Ayuntamiento de Murcia», «de la Universidad de Cádiz».
+const conArticulo: [RegExp, string][] = [
+  [
+    /^(?:Ayuntamiento|Banco|Catastro|Centro|Club|Colegio|Consejo|Consell|Consorcio?|Departament|Gobierno|Grupo|Hospital|IES|Instituto?|Levante|Ministerio|Principado|PSOE|RCD?|Real Madrid|Recetario|Registro|Senado|Servei|Servicio)(?= |$)/,
+    'del ',
+  ],
+  [
+    /^(?:AEMPS|Agencia|Agència|Ciudad|Clínica|CNMC|Comunidad|Conferencia|Diócesis|Diputación|Dirección|EOI|Ertzaintza|Federación?|Fundación|Generalitat|Guardia|Joyería|Junta|Organización|Policía|Prisión|Real Federación|Real Sociedad|Región|Universidad|Universitat|Xunta)(?= |$)/,
+    'de la ',
+  ],
+]
+/** «de Endesa», «del Ayuntamiento de Murcia» o «de la Universidad de Cádiz». */
+export const de = (nombre: string) =>
+  (conArticulo.find(([patron]) => patron.test(nombre))?.[1] ?? 'de ') + nombre
+
 export function tituloBrecha({ nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>) {
   const anio = fecha.slice(0, 4)
-  const conAnio = `Brecha de ${nombre} (${anio}) · ${resumen}`
-  if (conAnio.length <= limites.titulo) return conAnio
-  const sinAnio = `Brecha de ${nombre} · ${resumen}`
-  if (sinAnio.length <= limites.titulo) return sinAnio
   const mes = mesAnio.format(new Date(fecha))
+  // «Brecha de seguridad» es como se busca. Si no cabe con los datos afectados, importan más los datos.
   return elegir(
     limites.titulo,
-    `Brecha de datos de ${nombre} (${mes})`,
-    `Brecha de ${nombre} (${mes})`,
-    `Brecha de ${nombre} (${anio})`,
+    `Brecha de seguridad ${de(nombre)} (${anio}) · ${resumen}`,
+    `Brecha ${de(nombre)} (${anio}) · ${resumen}`,
+    `Brecha ${de(nombre)} · ${resumen}`,
+    `Brecha de seguridad ${de(nombre)} (${mes})`,
+    `Brecha ${de(nombre)} (${mes})`,
+    `Brecha ${de(nombre)} (${anio})`,
     `${nombre} (${anio})`,
   )
 }
@@ -59,8 +74,10 @@ export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 't
 export const tituloEmpresa = (nombre: string) =>
   elegir(
     limites.titulo,
-    `Historial de brechas de seguridad de ${nombre}`,
-    `Brechas de seguridad de ${nombre}`,
+    `Brechas de seguridad ${de(nombre)}: historial y datos afectados`,
+    `Brechas de seguridad ${de(nombre)}: historial`,
+    `Brechas de seguridad ${de(nombre)}`,
+    `Brechas ${de(nombre)}`,
     `${nombre}: brechas`,
   )
 

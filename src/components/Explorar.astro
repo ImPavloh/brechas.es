@@ -1,0 +1,37 @@
+---
+import '../styles/explorar.css'
+import { facetas } from '../data/consultas'
+import type { Vista } from '../data/filtros'
+
+/** Enlaces a las listas de cada año, riesgo y sector: los filtros son un formulario y Google no los sigue. */
+interface Props {
+  vista: Vista
+  /** Resumen de la lista. El buscador lo reescribe al filtrar. */
+  resumen?: string
+}
+const { vista, resumen } = Astro.props
+const grupos = await facetas(vista)
+---
+
+<section class="explorar" aria-labelledby="explorar">
+  <h2 id="explorar">Explora el registro</h2>
+  {resumen !== undefined && <p id="resumen-lista">{resumen}</p>}
+  <dl>
+    {grupos.map(([titulo, enlaces]) => (
+      <div>
+        <dt>{titulo}</dt>
+        <dd>
+          <ul>
+            {enlaces.map(({ texto, href, total }) => (
+              <li>
+                <a href={href}>
+                  {texto} <span>{total}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

@@ -40,7 +40,9 @@ Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alt
 
 Para comprobar el sitemap, las URL canónicas, las descripciones y los datos estructurados, usa `bun run verificar` con la URL del sitio como argumento.
 
-Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. `bun run verificar` falla si alguno se pasa o se repite.
+Los filtros son un formulario y los buscadores no lo envían. `src/components/Explorar.astro` enlaza desde la portada y las listas las de cada año, riesgo y sector, y resume la lista con `resumirLista` (`src/data/filtros.ts`), que también usa el buscador del navegador. Las fichas enlazan las brechas de su sector más cercanas en el tiempo.
+
+Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. Si una entidad nueva lleva artículo en una frase («del Ayuntamiento de…»), comprueba que `de()` reconoce la primera palabra de su nombre. `bun run verificar` falla si alguno se pasa o se repite.
 
 Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están incluidos en el repositorio y solo contienen los caracteres del español y las letras acentuadas de Europa occidental, como la ô o la ß. `bun run verificar` avisa si el registro usa alguno que falte. La cursiva solo incluye las letras de los textos de ayuda de los campos: si cambias esos textos, comprueba que se ven bien.
 

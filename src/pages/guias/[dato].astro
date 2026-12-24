@@ -25,7 +25,12 @@ const guia = guias[dato]
 const casos = brechas.filter((b) => b.expuestos.includes(dato))
 ---
 
-<Layout title={guia.titulo} description={guia.descripcion} modified={revisionGuias}>
+<Layout
+  title={guia.titulo}
+  description={guia.descripcion}
+  modified={revisionGuias}
+  sources={guia.fuentes.map(([, url]) => url)}
+>
   <article>
     <a class="back" href="/guias/">
       <Icon name="back" />

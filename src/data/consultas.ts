@@ -1,7 +1,7 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
-import { claveSector, ordenar, type Filtros } from './filtros'
-import { graves, type Brecha, type Empresa, type Resumen } from './registro'
+import { claveSector, contar, ordenar, ruta, type Filtros, type Vista } from './filtros'
+import { graves, riesgos, type Brecha, type Empresa, type Resumen } from './registro'
 
 export async function totales() {
   return (await leerIndice()).totales
@@ -42,6 +42,33 @@ export async function anios() {
 /** Nombres de los sectores del registro, por orden alfabético. */
 export async function sectores() {
   return (await leerIndice()).sectores()
+}
+
+/** Los enlaces a las listas de cada año, riesgo y sector, con lo que hay en ellas. Sin las vacías. */
+export async function facetas(vista: Vista) {
+  const idx = await leerIndice()
+  const porRiesgo = Map.groupBy(idx.brechas, (b) => b.riesgo)
+  const repetidas = idx.reiteradas()
+  const enlace = (texto: string, filtros: Filtros, brechas: Entrada[] = []) => ({
+    texto,
+    href: ruta(vista, filtros),
+    total: contar(brechas)[vista],
+  })
+  const grupos = {
+    Año: idx.anios().map((anio) => enlace(anio, { anio }, idx.porAnio().get(anio))),
+    Riesgo: riesgos.map((riesgo) => enlace(riesgo, { riesgo }, porRiesgo.get(riesgo))),
+    Sector: idx.sectores().map((s) => enlace(s, { sector: claveSector(s) }, idx.porSector().get(s))),
+    Historial: [
+      enlace(
+        'Con más de una brecha',
+        { reiteradas: true },
+        idx.brechas.filter((b) => repetidas.has(b.empresa)),
+      ),
+    ],
+  }
+  return Object.entries(grupos).map(
+    ([titulo, enlaces]) => [titulo, enlaces.filter(({ total }) => total)] as const,
+  )
 }
 
 /** Una URL con un sector que no existe debe dar 404. */

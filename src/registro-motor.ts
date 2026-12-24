@@ -8,6 +8,7 @@ import {
   esVista,
   leer,
   ordenar,
+  resumirLista,
   ruta,
   textosListado,
   type Filtros,
@@ -241,7 +242,8 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       )
     : []
   const recuento = contar(filtradas)
-  const { titulo, total, descripcion } = textosListado(vista, filtros, datos.sectores, recuento)
+  const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, datos.sectores, recuento)
+  const resumen = resumirLista(vista, filtradas)
   const noindex = !!filtros.q || !recuento[vista]
   const url = ruta(vista, filtros)
   const path = url.split('?')[0]
@@ -274,7 +276,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
     `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${recuento.empresas}</span></a>` +
     `<a href="${esc(ruta('instituciones', { ...filtros, orden: undefined }))}"${vista === 'instituciones' ? ' aria-current="true"' : ''}>Instituciones <span>${recuento.instituciones}</span></a>`
 
-  return { titulo, total, descripcion, noindex, canonical, resultadosHtml, vistasHtml }
+  return { titulo, pagina, total, descripcion, resumen, noindex, canonical, resultadosHtml, vistasHtml }
 }
 
 function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
@@ -358,16 +360,17 @@ export async function actualizar(
         new URLSearchParams(location.search),
       ) ?? filtros)
     : filtros
-  const { titulo, total, descripcion, noindex, canonical, resultadosHtml, vistasHtml } = renderLocal(
-    datos,
-    vistaFinal,
-    filtrosFinal,
-  )
+  const lista = renderLocal(datos, vistaFinal, filtrosFinal)
+  const { titulo, pagina, total, descripcion, resumen, noindex, canonical } = lista
+  const { resultadosHtml, vistasHtml } = lista
   const cambiar = () => {
     const h1 = document.getElementById('titulo')
     if (h1) h1.textContent = titulo
     document.getElementById('vistas')!.innerHTML = vistasHtml
     document.getElementById('resultados')!.innerHTML = resultadosHtml
+    // La portada no lo tiene.
+    const parrafo = document.getElementById('resumen-lista')
+    if (parrafo) parrafo.textContent = resumen
   }
   // Con el cajón de filtros abierto no hay fundido: la cabecera, con nombre propio en la transición,
   // se pintaría un instante por encima del cajón.
@@ -385,7 +388,7 @@ export async function actualizar(
     if (registro.getBoundingClientRect().top < 0) registro.scrollIntoView()
   }
   document.getElementById('total')!.textContent = total
-  document.title = conMarca(titulo)
+  document.title = conMarca(pagina)
   if (!escribiendo) aplicarSeo(descripcion, noindex, canonical)
   buscador.action = ruta(vistaFinal)
   marcarMenu(vistaFinal)

@@ -1,4 +1,5 @@
-import { riesgos, type Distintivos, type Riesgo } from './registro.ts'
+import { fecha, riesgos, type Distintivos, type Resumen, type Riesgo } from './registro.ts'
+import { de, elegir, limites, porRiesgo } from './textos.ts'
 
 const ordenes = ['antiguas', 'mayor-riesgo', 'menor-riesgo'] as const
 /** Orden de la lista de brechas. Sin valor, de la más reciente a la más antigua. */
@@ -93,21 +94,21 @@ export function ordenar<T extends { fecha: string; riesgo: Riesgo }>(brechas: T[
 /** Cabecera de la lista de brechas, la misma en las páginas y en el buscador del navegador. */
 export function cabecera(filtros: Filtros) {
   const { orden } = filtros
-  const porRiesgo = orden === 'mayor-riesgo' || orden === 'menor-riesgo'
+  const segunRiesgo = orden === 'mayor-riesgo' || orden === 'menor-riesgo'
   const enlace = (texto: string, clases: string, siguiente: Orden | undefined, etiqueta: string) =>
     `<a class="orden${clases}" href="${ruta('brechas', { ...filtros, orden: siguiente }).replaceAll('&', '&amp;')}" aria-label="${etiqueta}">${texto} <span class="ic ic-down ic-14" aria-hidden="true"></span></a>`
-  const fecha = porRiesgo
+  const columnaFecha = segunRiesgo
     ? enlace('Fecha', '', undefined, 'Ordenar por fecha, más recientes primero')
     : orden
       ? enlace('Fecha', ' activo asc', undefined, 'Fecha, más antiguas primero. Cambiar orden')
       : enlace('Fecha', ' activo', 'antiguas', 'Fecha, más recientes primero. Cambiar orden')
-  const riesgo = !porRiesgo
+  const riesgo = !segunRiesgo
     ? enlace('Riesgo', '', 'mayor-riesgo', 'Ordenar por riesgo, de mayor a menor')
     : orden === 'menor-riesgo'
       ? enlace('Riesgo', ' activo asc', 'mayor-riesgo', 'Riesgo, de menor a mayor. Cambiar orden')
       : enlace('Riesgo', ' activo', 'menor-riesgo', 'Riesgo, de mayor a menor. Cambiar orden')
   // El botón abre AyudaRiesgo.astro, que queda fuera de la lista porque el buscador la reescribe.
-  return `<div class="head grid">${fecha}<span>Empresa</span><span class="data">Datos afectados</span><span class="col-riesgo">${riesgo}<button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label="Qué significa el riesgo">?</button></span></div>`
+  return `<div class="head grid">${columnaFecha}<span>Empresa</span><span class="data">Datos afectados</span><span class="col-riesgo">${riesgo}<button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label="Qué significa el riesgo">?</button></span></div>`
 }
 
 /** Los nombres de los sectores permiten escribirlos con sus tildes y mayúsculas. */
@@ -140,10 +141,45 @@ export function contar(brechas: (Pick<Distintivos, 'publica'> & { empresa: strin
   return { brechas: brechas.length, empresas: empresas.size, instituciones: instituciones.size }
 }
 
+const enumerar = /* @__PURE__ */ new Intl.ListFormat('es')
+
 const cuantas = (n: number, vista: Vista) => n + ' ' + (n === 1 ? singular[vista] : vista)
 const singular = { brechas: 'brecha', empresas: 'empresa', instituciones: 'institución' }
 
-/** Título, recuento y descripción de una lista, iguales en las páginas y en el buscador del navegador. */
+/** Párrafo que resume una lista: riesgo, caso más reciente y entidades con más casos. */
+export function resumirLista(
+  vista: Vista,
+  lista: Pick<Resumen, 'empresa' | 'nombre' | 'fecha' | 'riesgo' | 'publica'>[],
+) {
+  const brechas =
+    vista === 'brechas' ? lista : lista.filter((b) => esInstitucion(b) === (vista === 'instituciones'))
+  if (!brechas.length) return ''
+  let [ultima] = brechas
+  const casos = new Map<string, { nombre: string; total: number }>()
+  for (const b of brechas) {
+    if (b.fecha > ultima.fecha) ultima = b
+    const entidad = casos.get(b.empresa)
+    if (entidad) entidad.total++
+    else casos.set(b.empresa, { nombre: b.nombre, total: 1 })
+  }
+  const reciente = `${de(ultima.nombre)}, del ${fecha(ultima.fecha)}`
+  if (brechas.length === 1)
+    return `Esta lista recoge 1 brecha de riesgo ${ultima.riesgo.toLowerCase()}: la ${reciente}.`
+  const mayores = [...casos.values()]
+    .filter(({ total }) => total > 1)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 3)
+    .map(({ nombre, total }) => `${nombre} (${total})`)
+  return (
+    `Esta lista recoge ${brechas.length} brechas: ${porRiesgo(brechas)}. La más reciente es la ${reciente}.` +
+    (mayores.length > 1 ? ` Las entidades con más casos son ${enumerar.format(mayores)}.` : '')
+  )
+}
+
+/**
+ * Título, recuento y descripción de una lista, iguales en las páginas y en el buscador del navegador.
+ * `pagina` es el título para los buscadores: añade el país, que en la página se da por sabido.
+ */
 export function textosListado(vista: Vista, filtros: Filtros, sectores: string[], recuento: Recuento) {
   const detalle = describir(filtros, vista, sectores)
   const titulo =
@@ -162,6 +198,14 @@ export function textosListado(vista: Vista, filtros: Filtros, sectores: string[]
     vista === 'brechas'
       ? cuantas(recuento.brechas, vista) + (entidades && ' en ' + entidades)
       : cuantas(recuento[vista], vista)
-  const descripcion = `${titulo}: ${total} en España, con ${vista === 'brechas' ? 'los datos afectados, la fecha y las fuentes de cada caso' : 'el número de casos y la fecha del último aviso de cada una'}.`
-  return { titulo, total, descripcion }
+  const inicio = `${titulo}: ${total} en España`
+  const descripcion = elegir(
+    limites.descripcion,
+    `${inicio}, con ${vista === 'brechas' ? 'los datos afectados, la fecha y las fuentes de cada caso' : 'el número de casos y la fecha del último aviso de cada una'}.`,
+    `${inicio}, con ${vista === 'brechas' ? 'los datos afectados y las fuentes' : 'el número de casos y el último aviso'}.`,
+  )
+  const enEspana = titulo + ' en España'
+  const pagina =
+    filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
+  return { titulo, pagina, total, descripcion }
 }
