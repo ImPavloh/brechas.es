@@ -199,8 +199,6 @@ export default defineConfig({
     endpoint: { entrypoint: './src/data/sin-imagen.ts' },
   },
   session: false,
-  // Fichas unidas a otra del mismo incidente.
-  redirects: { '/brecha/renfe-2026-10-03/': '/brecha/renfe-2026-09-25/' },
   integrations: [
     { name: 'estilos', hooks: { 'astro:build:done': estilos } },
     {

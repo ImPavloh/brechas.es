@@ -9,7 +9,9 @@
 /plazos /plazos/ 301
 /proveedores /proveedores/ 301
 /sanciones /sanciones/ 301
+# Fichas unidas a otra del mismo incidente. Van antes de la regla general para no dar dos saltos.
 /brecha/renfe-2026-10-03 /brecha/renfe-2026-09-25/ 301
+/brecha/renfe-2026-10-03/ /brecha/renfe-2026-09-25/ 301
 /brecha/:id /brecha/:id/ 301
 /empresa/:id /empresa/:id/ 301
 /apple-touch-icon.png /icon-192.png 301
