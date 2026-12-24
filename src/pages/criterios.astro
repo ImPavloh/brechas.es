@@ -1,17 +1,55 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
+import '../styles/criterios.css'
 import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
 import { autor } from '../data/autor'
+
+const indice = [
+  {
+    titulo: 'Criterios',
+    enlaces: [
+      ['responsable', 'Quién está detrás'],
+      ['registro', 'Qué recoge el registro'],
+      ['datos', 'Datos expuestos'],
+      ['plazos', 'Días hasta el aviso'],
+      ['origen', 'Brechas por proveedor'],
+      ['sanciones', 'Sanciones'],
+      ['riesgo', 'Riesgo estimado'],
+      ['etiquetas', 'Etiquetas'],
+    ],
+  },
+  {
+    titulo: 'Privacidad',
+    enlaces: [
+      ['mis-empresas', 'Mis empresas'],
+      ['privacidad', 'Avisos y búsquedas'],
+      ['cookies', 'Cookies'],
+      ['correo', 'Si nos escribes por correo'],
+    ],
+  },
+]
 ---
 
 <Layout
   title="Criterios de verificación y privacidad"
   description="Cómo contrastamos los avisos de brechas de seguridad, estimamos el riesgo para las personas y protegemos la privacidad de quienes nos escriben."
 >
-  <article>
+  <article class="criterios">
     <h1>Criterios y privacidad</h1>
+    <nav class="indice" aria-label="En esta página">
+      {indice.map(({ titulo, enlaces }) => (
+        <div>
+          <p>{titulo}</p>
+          <ul>
+            {enlaces.map(([id, texto]) => (
+              <li><a href={'#' + id}>{texto}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
     <h2 id="responsable">Quién está detrás</h2>
     <p>
       brechas.es es una iniciativa ciudadana independiente creada por {autor.nombre}, midudev,
@@ -19,60 +57,60 @@ import { autor } from '../data/autor'
       {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> y <Externo href={autor.github}>GitHub</Externo>.
     </p>
     <p>
-      Todos los gastos salen de su bolsillo. Ninguna entidad ha patrocinado la web ni ha colaborado en
+      <strong>Todos los gastos salen de su bolsillo.</strong> Ninguna entidad ha patrocinado la web ni ha colaborado en
       la elaboración de sus listas.
     </p>
-    <h2>Qué recoge el registro</h2>
+    <h2 id="registro">Qué recoge el registro</h2>
     <p>
-      Recogemos una selección de incidentes que afectan a personas en España. El registro es parcial y se
+      Recogemos una selección de incidentes que afectan a personas en España. <strong>El registro es parcial</strong> y se
       actualiza manualmente. Que una empresa no aparezca aquí no significa que nunca haya sufrido una
       brecha.
     </p>
     <p>
-      La fecha corresponde a una notificación o una publicación documentada. Si no sabemos qué día se
+      <strong>La fecha corresponde a una notificación o una publicación documentada.</strong> Si no sabemos qué día se
       envió un correo a los clientes, usamos el día en que nos lo contaron y lo decimos en la ficha. Si
       conocemos la fecha del incidente, también la indicamos. Agrupamos las novedades del mismo caso y
       contamos por separado incidentes distintos.
     </p>
     <p>
-      Contrastamos los avisos con comunicados, resoluciones y publicaciones periodísticas. La lista
+      <strong>Contrastamos los avisos</strong> con comunicados, resoluciones y publicaciones periodísticas. La lista
       resume datos afectados o potencialmente expuestos. Consulta cada ficha para conocer los matices.
       Solo mencionamos sanciones cuando hay una fuente que las documenta.
     </p>
     <p>
       Algunas entidades avisan por correo a sus clientes y no lo publican en su web. Si nos llega el texto
       de ese aviso, también lo recogemos. En las fuentes lo verás como «Correo enviado a clientes», sin
-      enlace, porque no publicamos el mensaje ni quién nos lo contó.
+      enlace, porque <strong>no publicamos el mensaje ni quién nos lo contó</strong>.
     </p>
     <h2 id="datos">Qué datos se expusieron</h2>
     <p>
       Cada ficha enlaza a las <a href="/guias/">guías</a> de los datos que pudieron quedar expuestos:
       salud, documento de identidad, tarjeta, IBAN, contraseña y contacto. Nos basamos en lo que dice el
-      aviso o la autoridad. Si la entidad no lo ha aclarado, no lo suponemos.
+      aviso o la autoridad. <strong>Si la entidad no lo ha aclarado, no lo suponemos.</strong>
     </p>
     <h2 id="plazos">Cómo contamos los días hasta el aviso</h2>
     <p>
       Restamos la fecha del aviso a los afectados, o la primera publicación si no la conocemos, de la del
-      incidente y de la del día en que la entidad lo detectó. Solo usamos días exactos que figuran en una
+      incidente y de la del día en que la entidad lo detectó. <strong>Solo usamos días exactos</strong> que figuran en una
       fuente. Si el ataque duró varios días, contamos desde el primero. Más días no significan que la
       entidad haya incumplido la ley. Los resultados están en <a href="/plazos/">Plazos</a>.
     </p>
     <h2 id="origen">Cuándo agrupamos brechas por proveedor</h2>
     <p>
-      Solo si una fuente relaciona los casos o nombra al proveedor. Si la entidad dice que fue un
+      <strong>Solo si una fuente relaciona los casos o nombra al proveedor.</strong> Si la entidad dice que fue un
       proveedor y no cuál, lo contamos aparte. Usar el mismo proveedor no basta. Están en
       {' '}<a href="/proveedores/">Proveedores</a>.
     </p>
     <h2 id="sanciones">Cómo contamos las sanciones</h2>
     <p>
-      Mostramos el importe que fijó la autoridad y, si lo conocemos, lo que se pagó tras las reducciones.
+      Mostramos <strong>el importe que fijó la autoridad</strong> y, si lo conocemos, lo que se pagó tras las reducciones.
       La suma usa el primero y solo incluye a las autoridades españolas. Los recursos pueden cambiar el
       resultado después. Si encuentras una sentencia que lo haga, <a href="/avisar/">avísanos</a>. Las
       resoluciones están enlazadas en <a href="/sanciones/">Sanciones</a>.
     </p>
     <h2 id="riesgo">Cómo estimamos el riesgo</h2>
     <p>
-      Es una orientación editorial según el posible daño para una persona. Puede cambiar al conocerse
+      Es una <strong>orientación editorial</strong> según el posible daño para una persona. Puede cambiar al conocerse
       nuevos datos. No implica una valoración oficial ni atribuye responsabilidad legal.
     </p>
     <ul class="niveles">
@@ -100,7 +138,7 @@ import { autor } from '../data/autor'
     <h2 id="etiquetas">Qué significan las etiquetas</h2>
     <p>
       Indican si el registro habla de una gran empresa o del sector público, o si el caso sigue sin
-      aclararse. No cambian el riesgo estimado ni el orden de las listas. En las listas
+      aclararse. <strong>No cambian el riesgo estimado ni el orden de las listas.</strong> En las listas
       mostramos solo el icono y en cada ficha, el texto.
     </p>
     <ul class="leyenda">
@@ -155,7 +193,7 @@ import { autor } from '../data/autor'
     <p>
       La lista de <a href="/mis-empresas/">Mis empresas</a> se guarda en el almacenamiento local de tu
       navegador, sin cookies. Para enseñarte los resultados, tu navegador descarga el registro entero y
-      lo filtra él mismo, así que no nos llega qué empresas has marcado. Los logos llegan
+      lo filtra él mismo, así que <strong>no nos llega qué empresas has marcado</strong>. Los logos llegan
       todos juntos en una sola imagen, porque pedirlos uno a uno las delataría. Si abres una ficha o un
       historial, el servidor recibe esa visita como cualquier otra. Puedes borrar la lista cuando
       quieras. Quien use este mismo navegador también podrá verla.
@@ -173,50 +211,50 @@ import { autor } from '../data/autor'
     <h2 id="privacidad">Privacidad de los avisos</h2>
     <p>
       En las listas, el buscador filtra el registro en tu navegador. Si buscas desde la portada o abres
-      un enlace con una búsqueda, la consulta llega al servidor. Evita introducir datos personales. Las
-      búsquedas no se guardan en la caché compartida. Esta web no usa analítica de terceros.
+      un enlace con una búsqueda, la consulta llega al servidor. Evita introducir datos personales. <strong>Las
+      búsquedas no se guardan en la caché compartida.</strong> Esta web no usa analítica de terceros.
     </p>
     <p>
-      Si <a href="/conectar/">conectas tu IA</a>, nos llegan las búsquedas que hace por ti y no las guardamos.
+      Si <a href="/conectar/">conectas tu IA</a>, nos llegan las búsquedas que hace por ti y <strong>no las guardamos</strong>.
       Para evitar que se copie el registro entero, contamos cuántas hace cada IP. La cuenta se borra un día
       después de la última búsqueda. La conversación la procesa la empresa de tu asistente, según sus
       condiciones.
     </p>
     <h3 id="cookies">Cookies</h3>
     <p>
-      No usamos cookies propias, de publicidad ni de analítica. Solo hay una excepción: al abrir el
-      <a href="/avisar/">formulario de avisos</a>, Cloudflare guarda la cookie <code>cf_clearance</code>,
+      <strong>No usamos cookies propias, de publicidad ni de analítica.</strong> Solo hay una excepción: al abrir el
+      {' '}<a href="/avisar/">formulario de avisos</a>, Cloudflare guarda la cookie <code>cf_clearance</code>,
       que distingue a las personas de los bots y evita mensajes automáticos. Si detecta un abuso,
       Cloudflare también puede usarla en otras páginas.
     </p>
     <p>
       Al enviar un aviso se carga además Turnstile, de Cloudflare, que comprueba que no eres un programa.
-      Para ello analiza tu conexión y tu navegador, pero no recibe el texto del aviso. Si lo bloqueas o tu
+      Para ello analiza tu conexión y tu navegador, pero <strong>no recibe el texto del aviso</strong>. Si lo bloqueas o tu
       navegador no lo admite, puedes escribirnos por correo.
     </p>
     <p>
-      El formulario cifra el texto en tu navegador. El buzón guarda el mensaje cifrado durante un máximo
+      <strong>El formulario cifra el texto en tu navegador.</strong> El buzón guarda el mensaje cifrado durante un máximo
       de 30 días. La clave para leerlo se conserva fuera del servidor. La aplicación no guarda tu IP
       junto al aviso. Cloudflare procesa la conexión para servir la web y limitar abusos.
     </p>
     <p>
-      El correo electrónico puede revelar tu identidad a los proveedores. El texto y los detalles del
+      <strong>El correo electrónico puede revelar tu identidad a los proveedores.</strong> El texto y los detalles del
       incidente también podrían identificarte. Evita compartir información personal, archivos o muestras
       de datos filtrados.
     </p>
     <p>
-      Usamos los avisos para investigar posibles brechas y corregir fichas. Ningún mensaje se publica
-      automáticamente. Puedes <a href="/avisar/">enviarnos una corrección</a> indicando la ficha y la
+      Usamos los avisos para investigar posibles brechas y corregir fichas. <strong>Ningún mensaje se publica
+      automáticamente.</strong> Puedes <a href="/avisar/">enviarnos una corrección</a> indicando la ficha y la
       fuente: un enlace o el texto del aviso que recibiste, sin tus datos.
     </p>
     <h2 id="correo">Si nos escribes por correo</h2>
     <p>
       Al escribir a <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> recibimos tu dirección y los
-      datos que incluyas en el mensaje. El responsable del tratamiento es {autor.nombre}. Los usamos solo
+      datos que incluyas en el mensaje. <strong>El responsable del tratamiento es {autor.nombre}.</strong> Los usamos solo
       para comprobar el aviso y contestarte, por nuestro interés legítimo en verificar lo que publicamos.
     </p>
     <p>
-      La primera revisión está automatizada: un sistema lee cada mensaje, mira si el caso ya está en el
+      <strong>La primera revisión está automatizada</strong>: un sistema lee cada mensaje, mira si el caso ya está en el
       registro y propone una respuesta. Solo contesta por su cuenta a los mensajes sencillos, y en ese
       caso lo indicamos. El resto los revisa una persona. El sistema no publica ni modifica fichas. Si
       prefieres que te conteste una persona, dilo en el mensaje.
@@ -224,14 +262,14 @@ import { autor } from '../data/autor'
     <p>
       Cloudflare recibe y envía los correos y guarda tu dirección durante 30 días como máximo desde el
       último mensaje. El texto se guarda en un repositorio privado de GitHub, sin los archivos adjuntos, y
-      Anthropic lo procesa para la revisión automatizada. Ni GitHub ni Anthropic reciben tu dirección,
-      salvo que la escribas en el mensaje. Borramos la conversación 7 días después de cerrar el caso.
+      Anthropic lo procesa para la revisión automatizada. <strong>Ni GitHub ni Anthropic reciben tu dirección</strong>,
+      salvo que la escribas en el mensaje. <strong>Borramos la conversación 7 días después de cerrar el caso.</strong>
     </p>
     <p>
       Cloudflare, GitHub y Anthropic tienen su sede en Estados Unidos y pueden tratar allí los datos.
     </p>
     <p>
-      Puedes pedir el acceso, la rectificación o la supresión de tus datos, limitar su uso u oponerte a
+      <strong>Puedes pedir el acceso, la rectificación o la supresión de tus datos</strong>, limitar su uso u oponerte a
       él escribiendo a la misma dirección. También puedes reclamar ante la
       {' '}<Externo href="https://www.aepd.es/">AEPD</Externo>.
     </p>

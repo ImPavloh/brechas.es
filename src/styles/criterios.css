@@ -1,0 +1,96 @@
+/* Página de criterios: el texto baja un tono para que destaquen títulos, enlaces e ideas clave. */
+.criterios {
+  color: light-dark(#424244, #bdb9b2);
+}
+.criterios :is(h1, h2, h3, strong, a, code) {
+  color: var(--ink);
+}
+.criterios strong {
+  font-weight: 600;
+}
+.criterios a {
+  text-decoration-color: var(--borde-fuerte);
+}
+.criterios a:hover {
+  color: var(--red);
+  text-decoration-color: currentColor;
+}
+.criterios p,
+.criterios li {
+  text-wrap: pretty;
+}
+.criterios h2 {
+  margin: 44px 0 14px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.criterios h3 {
+  margin: 36px 0 12px;
+  font-size: 23px;
+}
+.criterios ul {
+  margin: 24px 0;
+}
+.criterios li {
+  margin-bottom: 16px;
+}
+.criterios .niveles li {
+  position: relative;
+  padding-left: 32px;
+}
+.criterios .niveles li::before {
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  margin: 0;
+}
+.criterios .leyenda svg {
+  color: var(--ink);
+}
+.indice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 32px;
+  padding: 24px 28px;
+  border-radius: 12px;
+  background: var(--relieve);
+  font: 400 15px/1.4 var(--sans);
+  letter-spacing: -0.015em;
+}
+.indice p {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.indice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indice li {
+  margin: 0;
+}
+.indice a {
+  display: block;
+  padding: 6px 0;
+  text-decoration: none;
+}
+.indice a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .criterios h2 {
+    margin-top: 40px;
+    padding-top: 32px;
+  }
+}
+@media (max-width: 560px) {
+  .indice {
+    gap: 16px;
+    padding: 18px;
+  }
+  .indice a {
+    padding: 8px 0;
+  }
+}
