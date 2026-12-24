@@ -1,4 +1,5 @@
-// Botones de las fichas, los historiales y las guías: copiar la solicitud y marcar una empresa como propia.
+// Botones de las fichas, los historiales, las guías y «Conectar tu IA»: copiar un texto y marcar una empresa
+// como propia.
 import { guardarMias, leerMias } from './data/mias'
 
 for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
@@ -13,7 +14,9 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
       await navigator.clipboard.writeText(texto.textContent!)
       boton.textContent = 'Texto copiado'
     } catch {
-      texto.closest('details')!.open = true
+      // La dirección de «Conectar tu IA» siempre está a la vista.
+      const detalles = texto.closest('details')
+      if (detalles) detalles.open = true
       boton.textContent = 'Cópialo a mano'
     }
     espera = setTimeout(() => (boton.textContent = inicial), 2500)

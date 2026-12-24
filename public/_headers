@@ -10,6 +10,8 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /aviso-legal/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/conectar/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /criterios/
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /estadisticas/

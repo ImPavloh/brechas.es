@@ -15,6 +15,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({ id: config.baseDatos }),
       AVISOS: bindings.kv({ id: config.namespace }),
+      BUSQUEDAS: bindings.rateLimit({ namespace: '20261224', simple: { limit: 120, period: 60 } }),
       TURNSTILE: bindings.secret(),
     },
     exports: { Limite: exports.durableObject({ storage: 'sqlite' }) },

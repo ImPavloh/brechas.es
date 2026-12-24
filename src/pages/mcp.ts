@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { entretener, esGuion, permitir } from '../data/abuso'
+import { entretener, esGuion, limiteBusquedas } from '../data/abuso'
 import { ArgumentoInvalido, buscar, herramienta } from '../data/mcp'
 
 export const prerender = false
@@ -8,7 +8,7 @@ export const prerender = false
 // declara su versión en `_meta` y la repite en las cabeceras. En las anteriores se acuerda con `initialize`.
 const actual = '2026-07-28'
 const anteriores = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const servidor = { name: 'brechas-es', title: 'brechas.es', version: '1.0.0' }
+const servidor = { name: 'brechas-es', title: 'brechas.es', version: '1.1.0' }
 const capacidades = { tools: {} }
 const campo = (nombre: string) => 'io.modelcontextprotocol/' + nombre
 const completoActual = { resultType: 'complete', _meta: { [campo('serverInfo')]: servidor } }
@@ -17,6 +17,10 @@ const descubrirActual = { ...cacheableActual, supportedVersions: [actual], capab
 const listaActual = { ...cacheableActual, tools: [herramienta] }
 const listaAnterior = { tools: [herramienta] }
 const maxBytesCuerpo = 65_536
+const avisosLimite = {
+  minuto: 'Too many searches. Wait a minute and try again.',
+  dia: 'Daily search limit reached. This register is for lookups, not for copying it. Browse it at https://brechas.es.',
+}
 
 // El registro es público y no hay credenciales: también puede consultarse desde otras webs.
 const headers = {
@@ -51,10 +55,11 @@ async function llamar(params: any, request: Request, site: URL) {
   // Los errores se devuelven como resultado: el modelo lee el motivo y puede corregir la búsqueda.
   const error = (text: string) => ({ isError: true, content: [{ type: 'text', text }] })
   try {
-    if (!(await permitir(request, 'mcp'))) {
+    const limite = await limiteBusquedas(request)
+    if (limite) {
       // Consultar con curl es legítimo: solo se frena a quien ya ha pasado el límite.
       if (esGuion(request)) await entretener()
-      return error('Too many searches. Wait a minute and try again.')
+      return error(avisosLimite[limite])
     }
     const datos = await buscar(argumentos, site)
     return { structuredContent: datos, content: [{ type: 'text', text: JSON.stringify(datos) }] }
@@ -179,6 +184,9 @@ async function leerJsonLimitado(request: Request, limite: number) {
 
 export const ALL: APIRoute = async ({ request, site }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: preflight })
+  // Quien abre la dirección en el navegador llega a las instrucciones. Los asistentes no piden HTML.
+  if (request.method === 'GET' && request.headers.get('accept')?.includes('text/html'))
+    return new Response(null, { status: 303, headers: { ...headers, Location: '/conectar/' } })
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST, OPTIONS' } })
   const rechazar = (status: number, code: number, message: string) =>

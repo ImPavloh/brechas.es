@@ -181,6 +181,7 @@ if (host) {
     '/manifiesto/',
     '/criterios/',
     '/aviso-legal/',
+    '/conectar/',
     '/estadisticas/',
     '/cve/',
     '/avisar/',
@@ -475,10 +476,14 @@ if (host) {
     assert.equal((await pedir(path)).status, 404, path)
 
   // Servidor MCP: la búsqueda se compara con el registro.
+  // En local, una IP distinta cada vez: repetir la comprobación no gasta las búsquedas del día.
+  const ip = /\/\/(localhost|127\.)/.test(host) && {
+    'CF-Connecting-IP': '2001:db8:' + crypto.randomUUID().slice(9, 18).replace('-', ':') + '::1',
+  }
   const mcp = (cuerpo, headers) =>
     fetch(new URL('/mcp', host), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
+      headers: { 'Content-Type': 'application/json', ...ip, ...headers },
       body: JSON.stringify(cuerpo),
     })
   const llamar = async (method, params) =>
@@ -505,12 +510,14 @@ if (host) {
     fuentes.filter((fuente) => slug(fuente) === slug(ultima)).map((fuente) => fuente.url || null),
   )
   const altas = brechas.filter((b) => b.riesgo === 'Alto')
-  const { structuredContent: segunda } = await buscar({ risk: 'high', limit: 3, offset: 3 })
+  const { structuredContent: amplia } = await buscar({ risk: 'high', limit: 3 })
   assert.deepEqual(
-    segunda.notices.map((b) => b.url),
-    altas.slice(3, 6).map((b) => `${site}/brecha/${slug(b)}/`),
+    amplia.notices.map((b) => b.url),
+    altas.slice(0, 3).map((b) => `${site}/brecha/${slug(b)}/`),
   )
-  assert.equal(segunda.nextOffset, altas.length > 6 ? 6 : null)
+  assert.equal(amplia.total, altas.length)
+  // Las búsquedas amplias solo dan el resumen: el registro no se puede copiar desde aquí.
+  assert(!amplia.notices.some((b) => b.whatHappened || b.sources))
   // La búsqueda no distingue las tildes.
   const [conTilde, sinTilde] = await Promise.all(
     ['teléfono', 'telefono'].map((affectedData) => buscar({ affectedData })),
@@ -521,7 +528,8 @@ if (host) {
     { dateFrom: '2026-02-30' },
     { dateFrom: '2026-05-01', dateTo: '2026-04-01' },
     { company: '\u0301' },
-    { limit: 21 },
+    { limit: 11 },
+    { offset: 3 },
     { riesgo: 'Alto' },
   ])
     assert((await buscar(argumentos)).isError, JSON.stringify(argumentos))
@@ -568,5 +576,11 @@ if (host) {
   const web = await mcp(ping, { Origin: 'https://example.org' })
   assert.equal(web.headers.get('access-control-allow-origin'), '*')
   assert.equal((await pedir('/mcp')).status, 405)
+  // En el navegador, la dirección lleva a las instrucciones.
+  const visita = await fetch(new URL('/mcp', host), {
+    headers: { Accept: 'text/html' },
+    redirect: 'manual',
+  })
+  assert.equal(visita.headers.get('location'), '/conectar/')
   console.log(paginas.length + ' páginas verificadas en ' + host)
 }

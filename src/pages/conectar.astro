@@ -1,0 +1,159 @@
+---
+import Layout from '../components/Layout.astro'
+import '../styles/articulo.css'
+import '../styles/ayuda.css'
+import '../styles/conectar.css'
+import Externo from '../components/Externo.astro'
+
+const direccion = 'https://brechas.es/mcp'
+const json = (servidor: object) => JSON.stringify({ mcpServers: { 'brechas-es': servidor } }, null, 2)
+const programas = [
+  {
+    id: 'claude-code',
+    nombre: 'Claude Code',
+    donde: 'En la terminal:',
+    codigo: `claude mcp add --transport http brechas-es ${direccion}`,
+  },
+  {
+    id: 'codex',
+    nombre: 'Codex',
+    donde: 'En la terminal:',
+    codigo: `codex mcp add brechas-es --url ${direccion}`,
+  },
+  {
+    id: 'cursor',
+    nombre: 'Cursor',
+    donde: 'En el archivo ~/.cursor/mcp.json:',
+    codigo: json({ url: direccion }),
+  },
+  {
+    id: 'vscode',
+    nombre: 'VS Code',
+    donde: 'En el archivo .mcp.json de la carpeta de tu proyecto:',
+    codigo: json({ type: 'http', url: direccion, tools: ['*'] }),
+  },
+]
+---
+
+<Layout
+  title="Conecta tu IA al registro de brechas"
+  description="Conecta Claude, ChatGPT u otro asistente a brechas.es y pregúntale por las brechas de seguridad en España. Es gratis y no necesitas una cuenta nuestra."
+>
+  <article>
+    <h1>Pregunta al registro desde tu IA</h1>
+    <p>
+      Conecta Claude, ChatGPT u otro asistente y pregúntale con tus palabras. Es gratis, no necesitas una
+      cuenta en brechas.es y solo sirve para consultar.
+    </p>
+    <section class="direccion" aria-labelledby="direccion-titulo">
+      <h2 id="direccion-titulo">La dirección</h2>
+      <p>Es lo único que necesitas. Cópiala entera, con <code>/mcp</code> al final.</p>
+      <div class="botones">
+        <code id="direccion">{direccion}</code>
+        <button class="boton" type="button" data-copiar="direccion" hidden>Copiar</button>
+      </div>
+    </section>
+
+    <h2 id="claude">En Claude</h2>
+    <ol class="pasos">
+      <li>
+        <h3>Abre tus conectores</h3>
+        Entra en <Externo href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</Externo>.
+        Pulsa <strong>+ Add</strong> y después <strong>Add custom connector</strong>.
+      </li>
+      <li>
+        <h3>Pega la dirección</h3>
+        Pulsa <strong>Continue</strong>, elige <strong>No sign-in</strong> como forma de acceso y termina
+        con <strong>Add</strong>.
+      </li>
+      <li>
+        <h3>Actívalo en la conversación</h3>
+        Pulsa el botón <strong>+</strong> del chat, abre <strong>Connectors</strong> y enciéndelo.
+      </li>
+    </ol>
+    <p class="nota">
+      La cuenta gratuita admite un solo conector propio. En las de empresa lo añade quien las administra.
+      Puede que veas los nombres en español. Son los{' '}
+      <Externo href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">pasos de Anthropic</Externo>.
+    </p>
+
+    <h2 id="chatgpt">En ChatGPT</h2>
+    <ol class="pasos">
+      <li>
+        <h3>Abre los plugins en la web</h3>
+        Entra en <Externo href="https://chatgpt.com/plugins">chatgpt.com/plugins</Externo>, pulsa{' '}
+        <strong>+</strong> y elige <strong>Add custom MCP server</strong>.
+      </li>
+      <li>
+        <h3>Pega la dirección</h3>
+        Ponle un nombre, pégala en <strong>Server URL</strong> y elige <strong>No authentication</strong>.
+        Acepta el aviso y pulsa <strong>Create as a plugin</strong>.
+      </li>
+      <li>
+        <h3>Instálalo y úsalo</h3>
+        Instálalo desde tus plugins. En una conversación nueva, escribe <strong>@</strong> y elígelo.
+      </li>
+    </ol>
+    <p class="nota">
+      Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los{' '}
+      <Externo href="https://developers.openai.com/plugins/quickstart">pasos de OpenAI</Externo>.
+    </p>
+
+    <h2 id="programar">Si programas</h2>
+    {programas.map(({ id, nombre, donde, codigo }) => (
+      <details class="programa">
+        <summary>{nombre}</summary>
+        <p>{donde}</p>
+        <pre id={id} tabindex="0">{codigo}</pre>
+        <button class="boton secundario" type="button" data-copiar={id} aria-label={`Copiar para ${nombre}`} hidden>
+          Copiar
+        </button>
+      </details>
+    ))}
+    <details class="programa">
+      <summary>Otro programa</summary>
+      <p>
+        Busca dónde se añade un servidor MCP remoto. Es de tipo HTTP, a veces llamado{' '}
+        <strong>Streamable HTTP</strong>, y no lleva contraseña.
+      </p>
+    </details>
+
+    <h2 id="preguntas">Qué puedes preguntarle</h2>
+    <ul>
+      <li>«¿Qué brechas ha tenido Iberdrola y qué datos se expusieron en cada una?»</li>
+      <li>«¿En qué brechas de este mes se filtraron cuentas bancarias?»</li>
+      <li>«¿Cuántas brechas de riesgo muy alto se publicaron en 2026?»</li>
+    </ul>
+
+    <p>
+      Si preguntas por una empresa concreta, tu asistente recibe el texto completo y sus fuentes. En las
+      búsquedas más amplias recibe hasta diez resúmenes, con el enlace a cada ficha.
+    </p>
+
+    <h2 id="cuidado">Antes de fiarte de la respuesta</h2>
+    <ul>
+      <li>
+        <strong>Abre la ficha.</strong> Tu asistente puede equivocarse o dejarse algo. Compruébalo en el
+        enlace antes de citarlo.
+      </li>
+      <li>
+        <strong>El registro es parcial.</strong> Que una empresa no aparezca no significa que nunca haya
+        sufrido una brecha. El riesgo es una <a href="/criterios/#riesgo">estimación nuestra</a>.
+      </li>
+      <li>
+        <strong>Cuida lo que escribes.</strong> La conversación la procesa la empresa de tu asistente, con
+        sus propias normas. No pongas ahí tus datos personales. A nosotros solo nos llega la búsqueda y no
+        la guardamos.
+      </li>
+      <li>
+        <strong>Es para consultar, no para copiar el registro.</strong> Si te conectas desde tu ordenador,
+        por ejemplo con Claude Code, puedes hacer 100 búsquedas al día.
+      </li>
+      <li>
+        <strong>Si prefieres no contar de quién eres cliente,</strong> usa{' '}
+        <a href="/mis-empresas/">Mis empresas</a>: la lista no sale de tu navegador.
+      </li>
+    </ul>
+  </article>
+</Layout>
+<script src="../ficha.ts"></script>

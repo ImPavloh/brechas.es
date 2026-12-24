@@ -1,0 +1,73 @@
+/* Página para conectar un asistente de IA. */
+.direccion {
+  margin-top: 32px;
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--relieve);
+}
+.direccion h2 {
+  margin-top: 0;
+  font-size: 26px;
+}
+article code,
+.programa pre {
+  font:
+    400 0.84em/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+}
+#direccion {
+  flex: 1 1 240px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 8px;
+  background: var(--papel);
+  font-size: 15px;
+  user-select: all;
+}
+article .nota {
+  margin-top: 16px;
+  font: 400 14px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+  color: var(--muted);
+}
+.programa {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font: 400 15px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+}
+.programa summary {
+  padding: 10px 0;
+  font-weight: 550;
+  font-size: 16px;
+  cursor: pointer;
+}
+.programa summary:hover {
+  color: var(--red);
+}
+.programa pre {
+  margin: 10px 0 12px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--relieve);
+  font-size: 13.5px;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+.programa .boton,
+.programa > p:last-child {
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .direccion {
+    padding: 22px 18px;
+  }
+  .direccion h2 {
+    font-size: 23px;
+  }
+}

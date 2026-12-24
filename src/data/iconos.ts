@@ -1,5 +1,7 @@
 export const icons = {
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  asistente:
+    'M5.5 4.5h13a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H11.5L7.5 20.5V17h-2a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z',
   marcador: 'M6.5 20.5v-15a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15l-5.5-4Z',
   calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4',
   risk: 'M12 3 3.5 6v5c0 5 4 9 8.5 10 4.5-1 8.5-5 8.5-10V6L12 3ZM12 8.5v4m0 3h.01',
@@ -43,6 +45,8 @@ export const acentos: Partial<Record<SvgIconName, string>> = {
   cifras: 'M13.5 3.5a7.5 7.5 0 0 1 7 7h-7Z',
   fallo: 'M12 12v4.5',
   salvavidas: 'M6 6l3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18',
+  asistente:
+    'M12 7.3c.4 2.2 1.2 3 3.4 3.4-2.2.4-3 1.2-3.4 3.4-.4-2.2-1.2-3-3.4-3.4 2.2-.4 3-1.2 3.4-3.4Z',
   marcador: 'M9.8 8.5h4.4',
   megafono: 'M19 9.3a4 4 0 0 1 0 5.4',
   escudo: 'M8.4 11.8l2.6 2.6 4.6-5',

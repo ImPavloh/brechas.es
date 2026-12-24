@@ -33,7 +33,7 @@ describe('límite por IP', () => {
     expect(await espera(avisar('curl/7.88.1'))).toBe(true)
   })
 
-  test('/mcp admite 30 búsquedas aunque se hayan agotado los avisos', async () => {
+  test('/mcp admite 100 búsquedas al día aunque se hayan agotado los avisos', async () => {
     const buscar = (agente: string) =>
       Bun.fetch(url('/mcp'), {
         method: 'POST',
@@ -50,7 +50,7 @@ describe('límite por IP', () => {
         }),
       }).then(async (r) => ((await r.json()) as any).result.isError === true)
     const primera = await buscar('curl/7.88.1')
-    const resto = await Promise.all(Array.from({ length: 34 }, () => buscar(navegador)))
+    const resto = await Promise.all(Array.from({ length: 104 }, () => buscar(navegador)))
     expect(primera).toBe(false)
     expect(resto.filter((rechazada) => rechazada)).toHaveLength(5)
     expect(await espera(buscar('curl/7.88.1'))).toBe(true)

@@ -68,11 +68,17 @@ El service worker (`src/data/sw.ts`) solo guarda `/sin-conexion/` con su CSS y s
 
 Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petición declara su versión, y las anteriores, que empiezan con `initialize`. No admite el antiguo transporte HTTP+SSE, sustituido en 2025. Cualquier web puede consultarlo, porque los datos son públicos y no hay credenciales.
 
-Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos.
+`/conectar/` explica cómo añadirlo a cada asistente. Es una página estática, así que visitarla no ejecuta el Worker. Quien abre `/mcp` en el navegador llega a ella. Los nombres de los botones de Claude y ChatGPT cambian a menudo: revísalos con las páginas de ayuda que enlaza.
+
+Sirve para consultar, no para copiar el registro. Las búsquedas amplias devuelven como mucho diez resúmenes con su enlace y el total de resultados, sin pasar página. El texto completo y las fuentes solo salen si `company` encaja con tres entidades o menos, o si es el nombre exacto de una.
 
 ## Límites y abusos
 
-`src/limite.ts` es un Durable Object que cuenta de forma exacta las peticiones de cada IP: 5 avisos, 30 búsquedas en `/mcp` y 30 consultas a `/api/correo` por minuto. Las IPv6 se agrupan por /64. La cuenta se guarda aparte del aviso y se borra sola al minuto.
+`src/limite.ts` es un Durable Object que cuenta de forma exacta las peticiones de cada IP: 5 avisos y 30 consultas a `/api/correo` por minuto, y 100 búsquedas en `/mcp` al día. La cuenta se guarda aparte del aviso y se borra sola cuando pasa ese tiempo sin actividad. Las IPv6 se agrupan por /64.
+
+Antes de esa cuenta, `/mcp` pasa por el límite aproximado de Cloudflare (`BUSQUEDAS` en `cloudflare.config.ts`), de 120 búsquedas por minuto. No escribe nada, así que las ráfagas se frenan sin llamar al Durable Object.
+
+El cupo diario no se aplica a los servidores de Claude y ChatGPT, porque mucha gente comparte sus IP. `src/data/asistentes.ts` los reconoce por los rangos que publican Anthropic, que son fijos, y OpenAI, que se descargan cuando hacen falta y se guardan un día.
 
 `src/data/abuso.ts` también reconoce por su `User-Agent` a herramientas como curl. `/api/aviso` les responde 201 al cabo de un minuto y no guarda nada, porque el formulario solo funciona en un navegador. En `/mcp` y `/api/correo` solo se las hace esperar cuando pasan del límite. Quien cambie su `User-Agent` se salta la espera, pero no el límite.
 

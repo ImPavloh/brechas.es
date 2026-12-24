@@ -25,11 +25,16 @@ const objeto = <T extends Record<string, object>>(
   additionalProperties: false,
 })
 
+// Sirve para consultar, no para copiar el registro: las búsquedas amplias dan un resumen y no pasan página. El
+// texto completo solo sale al preguntar por una entidad concreta.
+const maxResultados = 10
+const maxDetalladas = 3
+
 export const herramienta = {
   name: 'search_breaches',
   title: 'Search public breach notices',
   description:
-    'Search the public brechas.es register of documented data breaches affecting people in Spain. Combine optional filters and get the full notices with their public sources, newest notice first. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
+    'Search the public brechas.es register of documented data breaches affecting people in Spain, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
   inputSchema: objeto(
     {
       company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
@@ -48,15 +53,9 @@ export const herramienta = {
       limit: {
         type: 'integer',
         minimum: 1,
-        maximum: 20,
+        maximum: maxResultados,
         default: 5,
-        description: 'Maximum number of full notices to return.',
-      },
-      offset: {
-        type: 'integer',
-        minimum: 0,
-        default: 0,
-        description: 'Number of matching notices to skip. Use nextOffset from the previous result.',
+        description: 'Maximum number of notices to return.',
       },
     },
     [],
@@ -64,35 +63,44 @@ export const herramienta = {
   outputSchema: objeto({
     notices: {
       type: 'array',
-      items: objeto({
-        url: texto,
-        company: texto,
-        notifiedOn: { ...dia, description: 'Date of the documented notice or publication.' },
-        risk: { type: 'string', enum: nombres },
-        dataSummary: texto,
-        title: texto,
-        scopePending: {
-          type: 'boolean',
-          description: 'The register marks the scope of the data exposure as pending confirmation.',
+      items: objeto(
+        {
+          url: texto,
+          company: texto,
+          notifiedOn: { ...dia, description: 'Date of the documented notice or publication.' },
+          risk: { type: 'string', enum: nombres },
+          dataSummary: texto,
+          title: texto,
+          scopePending: {
+            type: 'boolean',
+            description: 'The register marks the scope of the data exposure as pending confirmation.',
+          },
+          whatHappened: {
+            ...texto,
+            description: 'Only when the search names one organisation, like the fields below.',
+          },
+          affectedData: texto,
+          response: texto,
+          advice: texto,
+          sources: {
+            type: 'array',
+            items: objeto({
+              title: texto,
+              url: {
+                type: ['string', 'null'],
+                description:
+                  'Null when the source is an email sent to customers and not published online.',
+              },
+            }),
+          },
         },
-        whatHappened: texto,
-        affectedData: texto,
-        response: texto,
-        advice: texto,
-        sources: {
-          type: 'array',
-          items: objeto({
-            title: texto,
-            url: {
-              type: ['string', 'null'],
-              description:
-                'Null when the source is an email sent to customers and not published online.',
-            },
-          }),
-        },
-      }),
+        ['url', 'company', 'notifiedOn', 'risk', 'dataSummary', 'title', 'scopePending'],
+      ),
     },
-    nextOffset: { type: ['integer', 'null'] },
+    total: {
+      type: 'integer',
+      description: 'Notices that match the search, including those not returned.',
+    },
   }),
   annotations: { readOnlyHint: true, openWorldHint: true },
 }
@@ -146,8 +154,7 @@ function leer(argumentos: Record<string, unknown>) {
     desde: fecha('dateFrom'),
     hasta: fecha('dateTo'),
     riesgo: risk === undefined ? undefined : niveles[risk as Nivel],
-    limite: entero('limit', 5, 1, 20),
-    salto: entero('offset', 0, 0, 100_000),
+    limite: entero('limit', 5, 1, maxResultados),
   }
   const { desde, hasta } = filtros
   exigir(!desde || !hasta || desde <= hasta, 'dateFrom must be on or before dateTo.')
@@ -168,49 +175,62 @@ const datosDe = (b: Entrada) => {
   return valor
 }
 
-export async function buscar(argumentos: Record<string, unknown>, site: URL) {
-  const { empresa, datos, desde, hasta, riesgo, limite, salto } = leer(argumentos)
-  const { brechas } = await leerIndice()
-  const fin = salto + limite
-  const pagina: Entrada[] = []
-  let coincidencias = 0
-  let hayMas = false
+/**
+ * Entidades de las que se da el texto completo. Si el nombre buscado encaja con muchas, como «ayuntamiento»,
+ * solo la que se llama exactamente así: «ATA» también está dentro de otros nombres.
+ */
+function concretas(brechas: Entrada[], buscadas: string[]) {
+  const encajan = new Map<string, string>()
+  if (buscadas.length)
+    for (const b of brechas) if (contiene(nombreDe(b), buscadas)) encajan.set(b.empresa, b.nombre)
+  if (encajan.size <= maxDetalladas) return new Set(encajan.keys())
+  const exacto = buscadas.join(' ')
+  return new Set(
+    [...encajan].flatMap(([id, nombre]) => (palabras(nombre).join(' ') === exacto ? id : [])),
+  )
+}
 
-  // brechas está ordenado por fecha DESC: corta en cuanto baja de «desde» o ya sabe si hay página siguiente.
+export async function buscar(argumentos: Record<string, unknown>, site: URL) {
+  const { empresa, datos, desde, hasta, riesgo, limite } = leer(argumentos)
+  const { brechas } = await leerIndice()
+  const pagina: Entrada[] = []
+  let total = 0
+
+  // brechas está ordenado por fecha DESC: corta en cuanto baja de «desde».
   for (const b of brechas) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
     if (!contiene(nombreDe(b), empresa)) continue
     if (!contiene(datosDe(b), datos)) continue
-    if (coincidencias >= salto && coincidencias < fin) pagina.push(b)
-    else if (coincidencias === fin) {
-      hayMas = true
-      break
-    }
-    coincidencias++
+    if (total++ < limite) pagina.push(b)
   }
 
-  const detalles = pagina.length ? (await leerDetalles()).porSlug : undefined
-  const origin = site.origin
+  const completas = concretas(brechas, empresa)
+  const detalles = pagina.some((b) => completas.has(b.empresa))
+    ? (await leerDetalles()).porSlug
+    : undefined
+  const completar = (b: Entrada) => {
+    const { hechos, respuesta, consejo, fuentes } = detalles!.get(b.slug)!
+    return {
+      whatHappened: hechos,
+      affectedData: b.datos,
+      response: respuesta,
+      advice: consejo,
+      sources: fuentes.map(([title, url]) => ({ title, url: url || null })),
+    }
+  }
   return {
-    notices: pagina.map((b) => {
-      const detalle = detalles!.get(b.slug)!
-      return {
-        url: `${origin}/brecha/${b.slug}/`,
-        company: b.nombre,
-        notifiedOn: b.fecha,
-        risk: nivelInverso[b.riesgo],
-        dataSummary: b.resumen,
-        title: b.titulo,
-        scopePending: b.revisar !== null,
-        whatHappened: detalle.hechos,
-        affectedData: b.datos,
-        response: detalle.respuesta,
-        advice: detalle.consejo,
-        sources: detalle.fuentes.map(([title, url]) => ({ title, url: url || null })),
-      }
-    }),
-    nextOffset: hayMas ? fin : null,
+    notices: pagina.map((b) => ({
+      url: `${site.origin}/brecha/${b.slug}/`,
+      company: b.nombre,
+      notifiedOn: b.fecha,
+      risk: nivelInverso[b.riesgo],
+      dataSummary: b.resumen,
+      title: b.titulo,
+      scopePending: b.revisar !== null,
+      ...(completas.has(b.empresa) && completar(b)),
+    })),
+    total,
   }
 }

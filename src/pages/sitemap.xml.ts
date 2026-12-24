@@ -29,6 +29,7 @@ export const GET: APIRoute = ({ site }) => {
     ...[
       '/avisar/',
       '/aviso-legal/',
+      '/conectar/',
       '/criterios/',
       '/estadisticas/',
       '/manifiesto/',
