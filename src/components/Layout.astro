@@ -232,7 +232,9 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
   ],
 ]
 // Las fichas y los listados filtrados marcan su sección.
-const seccion = path.replace(/^\/(brecha|empresa)\//, '/$1s/')
+const seccion = path
+  .replace('/brecha/', '/brechas/')
+  .replace('/empresa/', institucion ? '/instituciones/' : '/empresas/')
 const actual = (href: string) =>
   path === href ? 'page' : href.startsWith('/') && seccion.startsWith(href) ? 'true' : undefined
 ---
@@ -444,6 +446,11 @@ const actual = (href: string) =>
     )}
     <script>
       import '../pwa'
+
+      // Si no se cierra, tapa la página al girar una tableta o al volver atrás
+      const cerrar = () => document.getElementById('menu')!.hidePopover()
+      matchMedia('(min-width: 1180px)').addEventListener('change', cerrar)
+      addEventListener('pagehide', cerrar)
     </script>
   </body>
 </html>

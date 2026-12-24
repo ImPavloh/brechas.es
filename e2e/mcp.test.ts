@@ -60,7 +60,7 @@ describe('/mcp sirve para consultar, no para copiar el registro', () => {
   })
 
   test('un nombre que está dentro de otros se resuelve al escribirlo entero', async () => {
-    const { notices, total } = (await buscar({ company: 'ayuntamiento', limit: 1 })).structuredContent
+    const { notices, total } = (await buscar({ company: 'de', limit: 1 })).structuredContent
     expect(notices[0].whatHappened).toBeUndefined()
     expect(total).toBeGreaterThan(3)
     expect(await conTexto({ company: notices[0].company, limit: 1 })).toEqual([true])

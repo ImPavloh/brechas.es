@@ -29,3 +29,9 @@ test('una institución buscada entre las empresas enlaza a su lista', async () =
   expect(filas()).toEqual(['/empresa/elejido/'])
   expect(pestania('instituciones').getAttribute('aria-current')).toBe('true')
 })
+
+test('al quitar los filtros salen las brechas que se anuncian, aunque sean de la otra lista', async () => {
+  const enlace = $('#empty .sugerencia a', await delServidor('/empresas/2025/?q=ejido'))
+  expect(enlace.parentElement!.textContent).toBe('Quitar los filtros y ver 1 brecha')
+  expect(filas(await delServidor(enlace.getAttribute('href')!))).toHaveLength(1)
+})
