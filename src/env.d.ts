@@ -39,6 +39,8 @@ declare module 'virtual:registro-estatico' {
     sector: string
     slug: string
     fechaMs: number
+    /** Orden en que se añadió al registro. */
+    alta: number
     /** Datos que la ficha da por expuestos o posiblemente expuestos. */
     expuestos: import('./data/guias').Dato[]
     /** Días exactos documentados, o null si las fuentes no los dan. */

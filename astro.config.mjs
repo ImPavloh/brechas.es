@@ -59,6 +59,7 @@ function registroEstaticoPlugin() {
             participacion_publica: e.participacion_publica,
             fecha: b.fecha,
             fechaMs: Date.parse(b.fecha),
+            alta: b.alta,
             riesgo: b.riesgo,
             resumen: b.resumen,
             titulo: b.titulo,

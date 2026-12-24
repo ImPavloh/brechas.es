@@ -2,6 +2,7 @@
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
+import { ultimasAltas } from '../src/data/altas.ts'
 import { cruzables } from '../src/data/cruce.ts'
 import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
@@ -264,14 +265,18 @@ if (host) {
   const rssText = await rss.text()
   assert(rssText.includes('<rss'), '/rss.xml should contain <rss')
   assert(rssText.includes('application/rss+xml'), '/rss.xml should declare atom:link type')
-  const rssItems = [...rssText.matchAll(/<item>/g)].length
-  assert.equal(rssItems, Math.min(20, brechas.length), 'RSS item count')
-  const revisadas = brechas.toSorted((a, b) => b.revision.localeCompare(a.revision)).slice(0, 20)
+  const nuevas = ultimasAltas(brechas)
+  assert.deepEqual(
+    [...rssText.matchAll(/<guid isPermaLink="true">(.*?)<\/guid>/g)].map(([, url]) => url),
+    nuevas.map((b) => `${site}/brecha/${slug(b)}/`),
+    'RSS items',
+  )
+  const rssItems = nuevas.length
   assert.equal(contar(rssText, /<category>/g), rssItems * 2, 'RSS categories')
   assert.equal(contar(rssText, /Aviso del \d/g), rssItems, 'RSS breach dates')
   assert.equal(
     contar(rssText, /Alcance por confirmar/g),
-    revisadas.filter((b) => b.revisar).length,
+    nuevas.filter((b) => b.revisar).length,
     'RSS pending scope',
   )
   const image = await pedir('/registro.png')
