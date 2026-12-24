@@ -378,8 +378,13 @@ button:hover {
   }
 }
 @media (max-width: 1179px) {
+  /* El hueco de la barra de scroll se conserva, del color del menú, para que la página no se mueva. */
   html:has(#menu:popover-open) {
     overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  html:has(#menu:popover-open) body {
+    background: var(--alza);
   }
   #menu {
     translate: 100%;
