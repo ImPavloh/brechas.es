@@ -25,17 +25,6 @@
 .cve > section:first-of-type {
   margin-top: 56px;
 }
-/* El logo conserva el color de su marca, así que siempre va sobre blanco. */
-.marca-logo {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border: 1px solid light-dark(var(--line), transparent);
-  border-radius: 12px;
-  background: white;
-}
 .tecnologias {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

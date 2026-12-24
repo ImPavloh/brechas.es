@@ -14,7 +14,7 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
       await navigator.clipboard.writeText(texto.textContent!)
       boton.textContent = 'Texto copiado'
     } catch {
-      // La dirección de «Conectar tu IA» siempre está a la vista.
+      // El prompt y la dirección de «Conectar tu IA» siempre están a la vista.
       const detalles = texto.closest('details')
       if (detalles) detalles.open = true
       boton.textContent = 'Cópialo a mano'

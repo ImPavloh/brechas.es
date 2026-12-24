@@ -1,13 +1,24 @@
 /* Página para conectar un asistente de IA. */
-.direccion {
+.prompt {
   margin-top: 32px;
   padding: 28px;
   border-radius: 12px;
   background: var(--relieve);
 }
-.direccion h2 {
+.prompt h2 {
   margin-top: 0;
   font-size: 26px;
+}
+.prompt pre {
+  margin: 20px 0 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 8px;
+  background: var(--papel);
+  font: 400 15px/1.6 var(--sans);
+  letter-spacing: -0.015em;
+  white-space: pre-wrap;
+  user-select: all;
 }
 article code,
 .programa pre {
@@ -19,13 +30,65 @@ article code,
     monospace;
   letter-spacing: 0;
 }
-#direccion {
-  flex: 1 1 240px;
+/* El logo encabeza el recorrido: los números bajan en su misma columna, unidos por una línea. */
+.asistente {
+  --columna: 48px;
+  --hueco: 18px;
+  margin-top: 56px;
+}
+.asistente h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--hueco);
+  margin: 0;
+}
+.asistente .pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+article .asistente .pasos > li {
+  position: relative;
+  margin: 0;
+  padding: 22px 0 0 calc(var(--columna) + var(--hueco));
+  counter-increment: paso;
+}
+.asistente .pasos > li::before {
+  content: counter(paso);
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: var(--columna);
+  color: var(--red);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.13;
+  text-align: center;
+}
+.asistente .pasos > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 54px;
+  bottom: -14px;
+  left: calc(var(--columna) / 2);
+  border-left: 1px solid var(--borde-fuerte);
+}
+.asistente .nota {
+  padding-left: calc(var(--columna) + var(--hueco));
+}
+.direccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.direccion code {
+  flex: 1 1 220px;
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--borde-fuerte);
   border-radius: 8px;
-  background: var(--papel);
   font-size: 15px;
   user-select: all;
 }
@@ -35,23 +98,57 @@ article .nota {
   letter-spacing: -0.015em;
   color: var(--muted);
 }
+#programar {
+  margin-top: 56px;
+}
 .programa {
-  padding: 4px 0;
   border-bottom: 1px solid var(--line);
   font: 400 15px/1.55 var(--sans);
   letter-spacing: -0.015em;
 }
+#programar + .programa {
+  border-top: 1px solid var(--line);
+}
 .programa summary {
-  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
   font-weight: 550;
   font-size: 16px;
+  list-style: none;
   cursor: pointer;
+}
+.programa summary::-webkit-details-marker {
+  display: none;
+}
+.programa summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: -4px 6px 0 auto;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.programa[open] summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
 }
 .programa summary:hover {
   color: var(--red);
 }
+.programa .marca-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: #19191b;
+}
+.programa > :not(summary) {
+  margin-left: 50px;
+}
 .programa pre {
-  margin: 10px 0 12px;
+  margin-block: 10px 12px;
   padding: 16px 18px;
   border-radius: 8px;
   background: var(--relieve);
@@ -61,13 +158,49 @@ article .nota {
 }
 .programa .boton,
 .programa > p:last-child {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+}
+/* Cada ejemplo se lee como un mensaje enviado al asistente. */
+article .preguntas {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+article .preguntas li {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px 18px 4px;
+  background: var(--relieve);
+  font: 400 16px/1.5 var(--sans);
+  letter-spacing: -0.015em;
 }
 @media (max-width: 760px) {
-  .direccion {
+  .prompt {
     padding: 22px 18px;
   }
-  .direccion h2 {
+  .prompt h2 {
     font-size: 23px;
+  }
+  .prompt pre {
+    padding: 16px;
+  }
+  .asistente {
+    --columna: 40px;
+    --hueco: 14px;
+    margin-top: 44px;
+  }
+  .asistente .marca-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  #programar {
+    margin-top: 44px;
+  }
+  .programa > :not(summary) {
+    margin-left: 0;
   }
 }

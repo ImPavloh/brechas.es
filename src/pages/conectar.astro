@@ -4,30 +4,46 @@ import '../styles/articulo.css'
 import '../styles/ayuda.css'
 import '../styles/conectar.css'
 import Externo from '../components/Externo.astro'
+import Icon from '../components/Icon.astro'
+import Marca from '../components/Marca.astro'
 
 const direccion = 'https://brechas.es/mcp'
+const prompt = `Conéctate a brechas.es, el registro público de brechas de seguridad en España, para que pueda preguntarte por ellas.
+
+Es un servidor MCP remoto:
+- Nombre: brechas-es
+- Dirección: ${direccion}
+- Tipo: HTTP (Streamable HTTP), sin cuenta ni contraseña
+
+Si puedes añadirlo tú, hazlo para todos mis proyectos y dime si tengo que reiniciar algo. Si no puedes, explícame paso a paso cómo añadirlo en esta aplicación. Las instrucciones están en https://brechas.es/conectar/
+
+Cuando me respondas con datos del registro, enlaza la ficha de cada brecha.`
 const json = (servidor: object) => JSON.stringify({ mcpServers: { 'brechas-es': servidor } }, null, 2)
 const programas = [
   {
     id: 'claude-code',
+    logo: 'claudecode',
     nombre: 'Claude Code',
     donde: 'En la terminal:',
     codigo: `claude mcp add --transport http brechas-es ${direccion}`,
   },
   {
     id: 'codex',
+    logo: 'openai',
     nombre: 'Codex',
     donde: 'En la terminal:',
     codigo: `codex mcp add brechas-es --url ${direccion}`,
   },
   {
     id: 'cursor',
+    logo: 'cursor',
     nombre: 'Cursor',
     donde: 'En el archivo ~/.cursor/mcp.json:',
     codigo: json({ url: direccion }),
   },
   {
     id: 'vscode',
+    logo: 'vscode',
     nombre: 'VS Code',
     donde: 'En el archivo .mcp.json de la carpeta de tu proyecto:',
     codigo: json({ type: 'http', url: direccion, tools: ['*'] }),
@@ -45,64 +61,83 @@ const programas = [
       Conecta Claude, ChatGPT u otro asistente y pregúntale con tus palabras. Es gratis, no necesitas una
       cuenta en brechas.es y solo sirve para consultar.
     </p>
-    <section class="direccion" aria-labelledby="direccion-titulo">
-      <h2 id="direccion-titulo">La dirección</h2>
-      <p>Es lo único que necesitas. Cópiala entera, con <code>/mcp</code> al final.</p>
-      <div class="botones">
-        <code id="direccion">{direccion}</code>
-        <button class="boton" type="button" data-copiar="direccion" hidden>Copiar</button>
-      </div>
+    <section class="prompt" aria-labelledby="prompt-titulo">
+      <h2 id="prompt-titulo">Copia, pega y ya está</h2>
+      <p>
+        Pega este prompt en tu asistente. Claude Code, Codex y Cursor pueden conectarse solos. Claude y ChatGPT
+        te dirán qué tienes que pulsar. También lo tienes abajo, paso a paso.
+      </p>
+      <pre id="prompt">{prompt}</pre>
+      <button class="boton" type="button" data-copiar="prompt" hidden>Copiar el prompt</button>
     </section>
 
-    <h2 id="claude">En Claude</h2>
-    <ol class="pasos">
-      <li>
-        <h3>Abre tus conectores</h3>
-        Entra en <Externo href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</Externo>.
-        Pulsa <strong>+ Add</strong> y después <strong>Add custom connector</strong>.
-      </li>
-      <li>
-        <h3>Pega la dirección</h3>
-        Pulsa <strong>Continue</strong>, elige <strong>No sign-in</strong> como forma de acceso y termina
-        con <strong>Add</strong>.
-      </li>
-      <li>
-        <h3>Actívalo en la conversación</h3>
-        Pulsa el botón <strong>+</strong> del chat, abre <strong>Connectors</strong> y enciéndelo.
-      </li>
-    </ol>
-    <p class="nota">
-      La cuenta gratuita admite un solo conector propio. En las de empresa lo añade quien las administra.
-      Puede que veas los nombres en español. Son los{' '}
-      <Externo href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">pasos de Anthropic</Externo>.
-    </p>
+    <section class="asistente" aria-labelledby="claude">
+      <h2 id="claude"><Marca id="claude" /> En Claude</h2>
+      <ol class="pasos">
+        <li>
+          <h3>Abre tus conectores</h3>
+          Entra en <Externo href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</Externo>.
+          Pulsa <strong>+ Add</strong> y después <strong>Add custom connector</strong>.
+        </li>
+        <li>
+          <h3>Pega la dirección</h3>
+          <div class="direccion">
+            <code id="direccion-claude">{direccion}</code>
+            <button class="boton secundario" type="button" data-copiar="direccion-claude" aria-label="Copiar la dirección" hidden>
+              Copiar
+            </button>
+          </div>
+          Pulsa <strong>Continue</strong>, elige <strong>No sign-in</strong> como forma de acceso y termina
+          con <strong>Add</strong>.
+        </li>
+        <li>
+          <h3>Actívalo en la conversación</h3>
+          Pulsa el botón <strong>+</strong> del chat, abre <strong>Connectors</strong> y enciéndelo.
+        </li>
+      </ol>
+      <p class="nota">
+        La cuenta gratuita admite un solo conector propio. En las de empresa lo añade quien las administra.
+        Puede que veas los nombres en español. Son los{' '}
+        <Externo href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">pasos de Anthropic</Externo>.
+      </p>
+    </section>
 
-    <h2 id="chatgpt">En ChatGPT</h2>
-    <ol class="pasos">
-      <li>
-        <h3>Abre los plugins en la web</h3>
-        Entra en <Externo href="https://chatgpt.com/plugins">chatgpt.com/plugins</Externo>, pulsa{' '}
-        <strong>+</strong> y elige <strong>Add custom MCP server</strong>.
-      </li>
-      <li>
-        <h3>Pega la dirección</h3>
-        Ponle un nombre, pégala en <strong>Server URL</strong> y elige <strong>No authentication</strong>.
-        Acepta el aviso y pulsa <strong>Create as a plugin</strong>.
-      </li>
-      <li>
-        <h3>Instálalo y úsalo</h3>
-        Instálalo desde tus plugins. En una conversación nueva, escribe <strong>@</strong> y elígelo.
-      </li>
-    </ol>
-    <p class="nota">
-      Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los{' '}
-      <Externo href="https://developers.openai.com/plugins/quickstart">pasos de OpenAI</Externo>.
-    </p>
+    <section class="asistente" aria-labelledby="chatgpt">
+      <h2 id="chatgpt"><Marca id="openai" /> En ChatGPT</h2>
+      <ol class="pasos">
+        <li>
+          <h3>Abre los plugins en la web</h3>
+          Entra en <Externo href="https://chatgpt.com/plugins">chatgpt.com/plugins</Externo>, pulsa{' '}
+          <strong>+</strong> y elige <strong>Add custom MCP server</strong>.
+        </li>
+        <li>
+          <h3>Pega la dirección</h3>
+          <div class="direccion">
+            <code id="direccion-chatgpt">{direccion}</code>
+            <button class="boton secundario" type="button" data-copiar="direccion-chatgpt" aria-label="Copiar la dirección" hidden>
+              Copiar
+            </button>
+          </div>
+          Ponle un nombre, pégala en <strong>Server URL</strong> y elige <strong>No authentication</strong>.
+          Acepta el aviso y pulsa <strong>Create as a plugin</strong>.
+        </li>
+        <li>
+          <h3>Instálalo y úsalo</h3>
+          Instálalo desde tus plugins. En una conversación nueva, escribe <strong>@</strong> y elígelo.
+        </li>
+      </ol>
+      <p class="nota">
+        Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los{' '}
+        <Externo href="https://developers.openai.com/plugins/quickstart">pasos de OpenAI</Externo>.
+      </p>
+    </section>
 
     <h2 id="programar">Si programas</h2>
-    {programas.map(({ id, nombre, donde, codigo }) => (
+    {programas.map(({ id, logo, nombre, donde, codigo }) => (
       <details class="programa">
-        <summary>{nombre}</summary>
+        <summary>
+          <Marca id={logo} size={20} /> {nombre}
+        </summary>
         <p>{donde}</p>
         <pre id={id} tabindex="0">{codigo}</pre>
         <button class="boton secundario" type="button" data-copiar={id} aria-label={`Copiar para ${nombre}`} hidden>
@@ -111,15 +146,17 @@ const programas = [
       </details>
     ))}
     <details class="programa">
-      <summary>Otro programa</summary>
+      <summary>
+        <span class="marca-logo"><Icon name="codigo" size={20} /></span> Otro programa
+      </summary>
       <p>
         Busca dónde se añade un servidor MCP remoto. Es de tipo HTTP, a veces llamado{' '}
-        <strong>Streamable HTTP</strong>, y no lleva contraseña.
+        <strong>Streamable HTTP</strong>, y no lleva contraseña. La dirección es <code>{direccion}</code>.
       </p>
     </details>
 
     <h2 id="preguntas">Qué puedes preguntarle</h2>
-    <ul>
+    <ul class="preguntas">
       <li>«¿Qué brechas ha tenido Iberdrola y qué datos se expusieron en cada una?»</li>
       <li>«¿En qué brechas de este mes se filtraron cuentas bancarias?»</li>
       <li>«¿Cuántas brechas de riesgo muy alto se publicaron en 2026?»</li>
