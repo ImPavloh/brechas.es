@@ -47,7 +47,7 @@ export function sinResultados(
     `<div id="empty"><p class="titular">${titular}</p>` +
     (lista ? `<p class="sugerencia">¿Buscabas ${lista}?</p>` : '') +
     (q && filtrada && sinFiltros
-      ? `<p class="sugerencia"><a href="${esc(ruta(vista, { q }))}">Quitar los filtros</a> y ver ${sinFiltros === 1 ? '1 brecha' : sinFiltros + ' brechas'}</p>`
+      ? `<p class="sugerencia"><a href="${esc(ruta('brechas', { q }))}">Quitar los filtros</a> y ver ${sinFiltros === 1 ? '1 brecha' : sinFiltros + ' brechas'}</p>`
       : '') +
     '<p>Eso no significa que no la haya habido: solo recogemos los casos que hemos podido documentar. ' +
     'Si has recibido un aviso o conoces una fuente, <a href="/avisar/">cuéntanoslo</a>.</p>' +
