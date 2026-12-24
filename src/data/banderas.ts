@@ -20,6 +20,13 @@ const cruz = (color: string, brazos: string): Trazo[] => [
 
 export const banderas: Record<string, Trazo[]> = {
   Alemania: filas('#000', '#d00', '#fc0'),
+  Argentina: [
+    ...filas('#74acdf', '#fff', '#74acdf'),
+    [
+      '#f6b40e',
+      'M9 4.2L9.4 5L10.3 4.7L10 5.6L10.8 6L10 6.4L10.3 7.3L9.4 7L9 7.8L8.6 7L7.7 7.3L8 6.4L7.2 6L8 5.6L7.7 4.7L8.6 5z',
+    ],
+  ],
   Austria: filas('#c8102e', '#fff', '#c8102e'),
   Bélgica: columnas('#000', '#fd2', '#e34'),
   Bulgaria: filas('#fff', '#096', '#d21'),
