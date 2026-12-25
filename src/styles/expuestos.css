@@ -1,0 +1,129 @@
+/* Datos expuestos de la ficha: un icono por cada uno, un aviso si no se conocen y los que se descartan. */
+.expuestos,
+.descartados ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.expuestos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
+  margin-block: 20px;
+  font: 600 15px/1.3 var(--sans);
+  letter-spacing: -0.015em;
+}
+article .expuestos li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 112px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--relieve);
+  overflow-wrap: break-word;
+}
+.expuestos .delicado {
+  background: light-dark(#fdecea, #38211d);
+  color: var(--red);
+}
+:is(.expuestos, .descartados) svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.expuestos svg {
+  width: 32px;
+  height: 32px;
+}
+.leyenda-datos {
+  margin: -8px 0 20px;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+  letter-spacing: -0.015em;
+}
+/* El borde discontinuo es el de «Alcance por confirmar». */
+.sin-datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 26px 28px;
+  border: 1.5px dashed var(--borde-fuerte);
+  border-radius: 12px;
+}
+.sin-datos > span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--pista);
+  font: 500 34px/1 var(--serif);
+}
+.sin-datos h3 {
+  margin-bottom: 8px;
+  font-size: 25px;
+}
+.descartados {
+  margin-block: 20px;
+  color: var(--muted);
+  font: 400 15px/1.4 var(--sans);
+  letter-spacing: -0.015em;
+}
+.descartados p {
+  font-size: 13px;
+}
+.descartados ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 8px;
+}
+article .descartados li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.descartados svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 560px) {
+  .expuestos {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+    font-size: 14px;
+  }
+  article .expuestos li {
+    min-height: 100px;
+    padding: 13px;
+  }
+  /* El texto baja y ocupa todo el ancho. */
+  .sin-datos {
+    align-items: center;
+    gap: 14px;
+    padding: 20px 18px;
+  }
+  .sin-datos > div {
+    display: contents;
+  }
+  .sin-datos p {
+    grid-column: 1 / -1;
+  }
+  .sin-datos > span {
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+  }
+  .sin-datos h3 {
+    margin: 0;
+    font-size: 21px;
+  }
+}

@@ -5,6 +5,7 @@ import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
 import Certificado from '../../components/Certificado.astro'
 import Etiquetas from '../../components/Etiquetas.astro'
+import Expuestos from '../../components/Expuestos.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
@@ -103,7 +104,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
       )
     )}
     <h2>Qué datos pudieron quedar expuestos</h2>
-    <p>{b.datos}</p>
+    <Expuestos texto={b.datos} expuestos={b.expuestos} />
     <h2>Qué hizo {b.publica === 'organismo' ? 'la entidad' : 'la empresa'}</h2>
     <p>{b.respuesta}</p>
     {b.sancion && (

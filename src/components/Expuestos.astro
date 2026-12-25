@@ -1,0 +1,68 @@
+---
+import '../styles/expuestos.css'
+import { cruzables, type Cruzable } from '../data/cruce'
+import { descartar, detallar, estaSinConfirmar, estaSinDetallar } from '../data/detalle'
+import type { Dato } from '../data/guias'
+
+interface Props {
+  texto: string
+  expuestos: Dato[]
+}
+const { texto, expuestos } = Astro.props
+
+const sinConfirmar = estaSinConfirmar(texto)
+const letras = sinConfirmar ? '' : detallar(texto, expuestos)
+const elegir = (cuales: string): Cruzable[] => cruzables.filter(({ letra }) => cuales.includes(letra))
+const dentro = elegir(letras)
+const fuera = elegir(descartar(texto, letras))
+
+// Sin tipos de dato que dibujar, un aviso. Si está sin confirmar, su primera frase es el título.
+const corte = sinConfirmar ? texto.search(/[.:](\s|$)/) : -1
+const aviso = sinConfirmar
+  ? texto.slice(0, corte)
+  : !dentro.length && estaSinDetallar(texto) && 'Sin detallar'
+const resto = texto.slice(corte + 1).trim()
+const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
+---
+
+{dentro.length > 0 && (
+  <ul class="expuestos">
+    {dentro.map(({ nombre, icono, delicado }) => (
+      <li class:list={[delicado && 'delicado']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={icono} />
+        </svg>
+        {nombre}
+      </li>
+    ))}
+  </ul>
+)}
+{dentro.some((d) => d.delicado) && dentro.some((d) => !d.delicado) && (
+  <p class="leyenda-datos">En rojo, los más peligrosos en malas manos.</p>
+)}
+{aviso && (
+  <div class="sin-datos">
+    <span aria-hidden="true">?</span>
+    <div>
+      <h3>{aviso}</h3>
+      <p>{cuerpo}</p>
+    </div>
+  </div>
+)}
+{fuera.length > 0 && (
+  <div class="descartados">
+    <p id="descartados">Quedan fuera, según lo publicado</p>
+    <ul aria-labelledby="descartados">
+      {fuera.map(({ nombre, icono }) => (
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={icono} />
+            <path class="tachado" d="M3 21 21 3" />
+          </svg>
+          {nombre}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+{!aviso && <p>{cuerpo}</p>}

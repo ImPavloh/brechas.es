@@ -27,7 +27,7 @@ const patrones: [letra: string, patron: RegExp][] = [
   ['k', /\bpolizas?\b|\bcontratos?\b|\bcups\b|comercializadora|productos? contratados?/],
   [
     'p',
-    /\bpedidos?\b|(?<!tarjeta para )\bcompras?\b|comprados|precio del producto|(?<!se cobran las )\bfacturas?\b|historial de facturacion/,
+    /\bpedidos?\b|(?<!tarjeta para |usada en la )\bcompras?\b|comprados|precio del producto|(?<!se cobran las )\bfacturas?\b|historial de facturacion/,
   ],
   [
     'r',
@@ -39,8 +39,35 @@ const patrones: [letra: string, patron: RegExp][] = [
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 /** Desde aquí, la frase dice qué queda fuera, qué se ignora o qué asegura solo el atacante. */
 const descarte =
-  /\b(no|ni|sin|exclu\w+|descart\w+|niega|nego|atacantes? (dicen?|afirm\w+|asegur\w+)|qilin afirma|los atacantes aseguran)\b.*/
+  /\b(no|ni|sin|exclu\w+|descart\w+|qued\w+ fuera|niega|nego|atacantes? (dicen?|afirm\w+|asegur\w+)|qilin afirma|los atacantes aseguran)\b.*/
 const sinConfirmar = /^(no hay datos afectados confirmados|sin confirmar|no ha confirmado)/
+export const estaSinConfirmar = (texto: string) => sinConfirmar.test(sinTildes(texto))
+const sinDetalle =
+  /\b(no|sin)\b[^.]*\b(detall|aclar|precis|concret|trascend|dice\b|dijo\b|publicado)|\bocult|\bcensur/
+export const estaSinDetallar = (texto: string) => sinDetalle.test(sinTildes(texto))
+
+const fuera = /(?<!\bno (?:se |le )?)\b(?:exclu\w+|descart\w+|qued\w+ fuera)\b(.*)/
+/** Solo los delicados: son los que más tranquiliza saber que no están. */
+const patronesFuera: [letra: string, patron: RegExp][] = [
+  ['d', /\bdni\b|documentos? de identidad/],
+  ['c', /\bcontrasenas?\b|\bclaves\b|\bcredenciales\b/],
+  ['t', /\btarjetas?\b(?! de (fidelizacion|residencia))|\bde pago\b/],
+  ['i', /\bbancari[oa]s?\b(?<!tarjetas? bancarias?)|\biban\b|numeros? de cuenta/],
+  ['s', /\bsalud\b|\bmedicos?\b|\bclinic[oa]s?\b|\bsanitarios\b/],
+]
+/** Letras de los datos delicados que la entidad descarta, salvo los que la ficha da por expuestos. */
+export function descartar(texto: string, expuestas: string) {
+  const frases = sinTildes(texto).split(/[.;:]\s+/)
+  const dicho = frases
+    .map((frase) => frase.match(fuera)?.[1].replace(/\bno le consta\b.*/, '') ?? '')
+    .join('. ')
+  // Si otra frase habla del mismo dato, puede matizarlo o contradecirlo.
+  const resto = frases.filter((frase) => !fuera.test(frase)).join('. ')
+  return patronesFuera
+    .filter(([letra, patron]) => !expuestas.includes(letra) && patron.test(dicho) && !patron.test(resto))
+    .map(([letra]) => letra)
+    .join('')
+}
 
 /**
  * Letras de `cruzables` que cita el texto de una ficha. Los datos con guía salen de `expuestos`, que se
