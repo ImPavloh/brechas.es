@@ -78,9 +78,41 @@ export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' +
 export const original = (id: string) => '/logos/' + id + '.png'
 export const miniatura = (id: string) => '/logos/' + id + '.avif'
 // Crear un formateador cuesta más que usarlo, y cada lista escribe cientos de fechas.
-const formato = (month: 'short' | 'long') =>
-  new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month, year: 'numeric' })
+const formato = (month: 'short' | 'long', locale = 'es-ES') =>
+  new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month, year: 'numeric' })
 // PURE los deja fuera del JavaScript del buscador, que no escribe fechas.
 const largo = /* @__PURE__ */ formato('long')
 const corto = /* @__PURE__ */ formato('short')
-export const fecha = (iso: string, corta = false) => (corta ? corto : largo).format(new Date(iso))
+const llarg = /* @__PURE__ */ formato('long', 'ca-ES')
+// Algunos motores incluyen «de» y «del» incluso en el formato corto. Evitamos que
+// una misma fecha cambie al filtrar o se desborde de la columna.
+const mesos = [
+  'gen.',
+  'febr.',
+  'març',
+  'abr.',
+  'maig',
+  'juny',
+  'jul.',
+  'ag.',
+  'set.',
+  'oct.',
+  'nov.',
+  'des.',
+]
+export const fecha = (iso: string, corta = false, ca = false) => {
+  if (ca && corta) {
+    const [anyo, mes, dia] = iso.split('-')
+    return Number(dia) + ' ' + mesos[Number(mes) - 1] + ' ' + anyo
+  }
+  const formato = ca ? llarg : corta ? corto : largo
+  return formato.format(new Date(iso))
+}
+
+// La lectura de los días 1 y 11 empieza por una vocal: «l’1», «de l’11».
+export function articleData(iso: string, prep: 'de' | 'a' | '' = '') {
+  if (['01', '11'].includes(iso.slice(8, 10))) return (prep ? prep + ' ' : '') + 'l’'
+  return prep === 'de' ? 'del ' : prep === 'a' ? 'al ' : 'el '
+}
+export const avisoDel = (iso: string, ca: boolean) =>
+  ca ? 'Avís ' + articleData(iso, 'de') : 'Aviso del '

@@ -10,6 +10,7 @@ const consultas = [
   'SELECT id, nombre, descripcion FROM origenes ORDER BY id',
   'SELECT * FROM sanciones ORDER BY fecha DESC, empresa',
   'SELECT * FROM certificaciones ORDER BY empresa, fecha, norma',
+  'SELECT original, ca FROM traducciones',
 ]
 
 /** Aplica en memoria los archivos SQL de una carpeta, en orden. Quien la abre la cierra. */
@@ -50,7 +51,7 @@ let avisado = false
 // Sin ninguna de las dos, o con REGISTRO=muestra, se usa la selección de fichas de `muestra/`.
 export function leerRegistro() {
   const muestra = process.env.REGISTRO === 'muestra' || (!existsSync('migrations') && !conCuenta)
-  const [brechas, empresas, fuentes, origenes, sanciones, certificaciones] = muestra
+  const [brechas, empresas, fuentes, origenes, sanciones, certificaciones, traducciones] = muestra
     ? leerMigraciones('muestra')
     : existsSync('migrations')
       ? leerMigraciones('migrations')
@@ -73,6 +74,7 @@ export function leerRegistro() {
     origenes,
     sanciones,
     certificaciones,
+    traducciones: new Map(traducciones.map(({ original, ca }) => [original, ca])),
     historial: Map.groupBy(brechas, (b) => b.empresa),
   }
 }

@@ -1,10 +1,12 @@
 ---
 import { riesgos, type Riesgo } from '../data/registro'
+import { idioma, nivel as traducirNivel } from '../data/idioma'
 
+const { ca } = idioma(Astro.url)
 interface Props {
   nivel: Riesgo
 }
 const { nivel } = Astro.props
 ---
 
-<span class={'risk level' + riesgos.indexOf(nivel)}>{nivel}</span>
+<span class={'risk level' + riesgos.indexOf(nivel)}>{traducirNivel(nivel, ca)}</span>

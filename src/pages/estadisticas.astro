@@ -15,6 +15,7 @@ import {
   formulario,
   informes,
   millones,
+  deMes,
   nombreMes,
   notificaciones,
   numero,
@@ -22,8 +23,11 @@ import {
   personas,
   ultimo,
 } from '../data/aepd'
+import { idioma } from '../data/idioma'
 
-const mes = nombreMes(ultimo.mes)
+const { ca, t, enlace } = idioma(Astro.url)
+const mes = nombreMes(ultimo.mes, 'largo', ca)
+const mesSolo = nombreMes(ultimo.mes, 'mes', ca)
 const year = ultimo.mes.slice(0, 4)
 const paises = ordenar(ultimo.paises)
 const mitad = Math.ceil(paises.length / 2)
@@ -42,11 +46,14 @@ const vasca =
   'https://www.euskadi.eus/contenidos/informacion/publicaciones_avpd/es_def/adjuntos/memoria_avpd-2025_web-es.pdf#page=65'
 const andaluza =
   'https://www.democrata.es/andalucia/el-consejo-de-transparencia-eleva-un-54-los-asuntos-tramitados-en-2025-y-marca-record-historico/'
-const description = `Gráficas y datos descargables de las brechas notificadas a la AEPD: evolución mensual, causas, gravedad y territorios. Último informe, ${mes}.`
+const description = t(
+  `Gráficas y datos descargables de las brechas notificadas a la AEPD: evolución mensual, causas, gravedad y territorios. Último informe, ${mes}.`,
+  `Gràfiques i dades de les bretxes notificades a l’AEPD per descarregar. Evolució mensual, causes, gravetat i territoris. Darrer informe, ${mes}.`,
+)
 ---
 
 <Layout
-  title="Estadísticas de brechas de datos en España"
+  title={t('Estadísticas de brechas de datos en España', 'Estadístiques de bretxes de dades a Espanya')}
   description={description}
   dataset={{
     periodo: notificaciones.mensual[0].periodo + '/' + ultimo.mes,
@@ -59,10 +66,12 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
   }}
 >
   <div class="cifras estadisticas">
-    <h1>Las brechas en España, en cifras</h1>
+    <h1>{t('Las brechas en España, en cifras', 'Les bretxes a Espanya en xifres')}</h1>
     <p class="entradilla">
-      La Agencia Española de Protección de Datos (AEPD) publica cada mes un PDF con las brechas que le
-      notifican empresas y administraciones. Aquí puedes explorar y descargar esos datos.
+      {t(
+        'La Agencia Española de Protección de Datos (AEPD) publica cada mes un PDF con las brechas que le notifican empresas y administraciones. Aquí puedes explorar y descargar esos datos.',
+        'L’Agència Espanyola de Protecció de Dades (AEPD) publica cada mes un PDF amb les bretxes que li notifiquen les empreses i les administracions. Aquí pots explorar i descarregar aquestes dades.',
+      )}
     </p>
     <div class="descargas">
       <a href={descargas.csv} download>
@@ -71,58 +80,61 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
       <a href={descargas.json} download>
         <Icon name="down" size={16} /> JSON
       </a>
-      <Externo href={ultimo.url}>Informe de {mes} (PDF)</Externo>
+      <Externo href={ultimo.url}>{t(`Informe de ${mes}`, `Informe del mes ${deMes(mes)}`)} (PDF)</Externo>
     </div>
     <Claves />
 
     <section aria-labelledby="evolucion">
-      <h2 id="evolucion">Evolución mensual</h2>
+      <h2 id="evolucion">{t('Evolución mensual', 'Evolució mensual')}</h2>
       <figure class="grafica">
-        <h3>Notificaciones recibidas</h3>
+        <h3>{t('Notificaciones recibidas', 'Notificacions rebudes')}</h3>
         <p class="aclaracion">
-          Bajo cada año, su total. {year} llega hasta {nombreMes(ultimo.mes, 'mes')}.
+          {t('Bajo cada año, su total.', 'Sota cada any, el total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo)}`)}.
         </p>
         <Columnas
           serie={notificaciones}
-          etiqueta="Notificaciones recibidas al mes"
-          unidad="notificaciones"
+          etiqueta={t('Notificaciones recibidas al mes', 'Notificacions rebudes al mes')}
+          unidad={t('notificaciones', 'notificacions')}
           formato={numero}
         />
       </figure>
       <figure class="grafica">
-        <h3>Personas informadas de una brecha</h3>
+        <h3>{t('Personas informadas de una brecha', 'Persones informades d’una bretxa')}</h3>
         <p class="aclaracion">
-          Millones de personas avisadas o que iban a serlo, según la cifra aproximada de cada informe.
+          {t(
+            'Millones de personas avisadas o que iban a serlo, según la cifra aproximada de cada informe.',
+            'Milions de persones avisades o que havien de rebre un avís, segons la xifra aproximada de cada informe.',
+          )}
         </p>
         <Columnas
           serie={personas}
-          etiqueta="Personas informadas de una brecha al mes"
-          unidad="de personas"
+          etiqueta={t('Personas informadas de una brecha al mes', 'Persones informades d’una bretxa al mes')}
+          unidad={t('de personas', 'de persones')}
           formato={enMillones}
         />
       </figure>
       <details>
-        <summary>Ver los datos mensuales en una tabla</summary>
-        <div class="tabla" tabindex="0" role="region" aria-label="Datos mensuales">
+        <summary>{t('Ver los datos mensuales en una tabla', 'Consulta les dades mensuals en una taula')}</summary>
+        <div class="tabla" tabindex="0" role="region" aria-label={t('Datos mensuales', 'Dades mensuals')}>
           <table>
             <thead>
               <tr>
                 <th scope="col">Mes</th>
-                <th scope="col">Notificaciones</th>
-                <th scope="col">Personas informadas</th>
-                <th scope="col">Fuente</th>
+                <th scope="col">{t('Notificaciones', 'Notificacions')}</th>
+                <th scope="col">{t('Personas informadas', 'Persones informades')}</th>
+                <th scope="col">{t('Fuente', 'Font')}</th>
               </tr>
             </thead>
             <tbody>
               {notificaciones.mensual.toReversed().map(({ periodo, valor, informe }) => (
                 <tr>
-                  <th scope="row">{nombreMes(periodo)}</th>
+                  <th scope="row">{nombreMes(periodo, 'largo', ca)}</th>
                   <td>{numero(valor)}</td>
                   <td>{numero(personasMes.get(periodo)!)}</td>
                   <td>
                     <Externo href={informe.url}>
-                      {nombreMes(informe.mes, 'corto')}
-                      <span class="sr">, informe en PDF</span>
+                      {nombreMes(informe.mes, 'corto', ca)}
+                      <span class="sr">{t(', informe en PDF', ', informe en PDF')}</span>
                     </Externo>
                   </td>
                 </tr>
@@ -134,20 +146,25 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
     </section>
 
     <section aria-labelledby="detalle">
-      <h2 id="detalle">Las brechas de {mes}</h2>
+      <h2 id="detalle">{t(`Las brechas de ${mes}`, `Les bretxes del mes ${deMes(mes)}`)}</h2>
       <p class="entradilla">
-        Detalle de las {numero(formulario)} notificaciones enviadas con el formulario de la sede
-        electrónica. Los porcentajes se calculan sobre esa cifra.
+        {t('Detalle de las', 'Detall de les')} {numero(formulario)} {t(
+          'notificaciones enviadas con el formulario de la sede electrónica. Los porcentajes se calculan sobre esa cifra.',
+          'notificacions enviades amb el formulari de la seu electrònica. Els percentatges es calculen sobre aquesta xifra.',
+        )}
       </p>
       <figure class="grafica">
-        <h3>Cómo se producen</h3>
-        <p class="aclaracion">Una misma notificación puede indicar varias vías.</p>
+        <h3>{t('Cómo se producen', 'Com es produeixen')}</h3>
+        <p class="aclaracion">{t(
+          'Una misma notificación puede indicar varias vías.',
+          'Una mateixa notificació pot indicar diverses vies.',
+        )}</p>
         <p class="leyenda">
           <span>
-            <i></i> Ciberincidente
+            <i></i> {t('Ciberincidente', 'Ciberincident')}
           </span>
           <span>
-            <i class="neutro"></i> Otras causas
+            <i class="neutro"></i> {t('Otras causas', 'Altres causes')}
           </span>
         </p>
         <Barras
@@ -162,12 +179,12 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
           <Barras datos={ordenar(ultimo.origen)} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>Intención</h3>
+          <h3>{t('Intención', 'Intenció')}</h3>
           <Barras datos={Object.entries(ultimo.intencion)} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>Gravedad para las personas</h3>
-          <p class="aclaracion">Según la organización que notifica.</p>
+          <h3>{t('Gravedad para las personas', 'Gravetat per a les persones')}</h3>
+          <p class="aclaracion">{t('Según la organización que notifica.', 'Segons l’organització que ho notifica.')}</p>
           <Barras
             datos={Object.entries(ultimo.severidad)}
             total={formulario}
@@ -175,39 +192,49 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
           />
         </figure>
         <figure class="grafica">
-          <h3>Personas afectadas por notificación</h3>
-          <p class="aclaracion">Número de notificaciones en cada tramo.</p>
+          <h3>{t('Personas afectadas por notificación', 'Persones afectades per notificació')}</h3>
+          <p class="aclaracion">{t('Número de notificaciones en cada tramo.', 'Nombre de notificacions a cada tram.')}</p>
           <Barras datos={afectados} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>A quién afectan</h3>
-          <p class="aclaracion">Puede haber varios perfiles por notificación.</p>
+          <h3>{t('A quién afectan', 'A qui afecten')}</h3>
+          <p class="aclaracion">{t(
+            'Puede haber varios perfiles por notificación.',
+            'Hi pot haver diversos perfils per notificació.',
+          )}</p>
           <Barras datos={ordenar(ultimo.perfiles)} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>Datos especialmente protegidos</h3>
+          <h3>{t('Datos especialmente protegidos', 'Dades especialment protegides')}</h3>
           <p class="aclaracion">
-            {numero(ultimo.categorias['Categorías especiales'])} notificaciones incluyen alguna de estas
-            categorías.
+            {numero(ultimo.categorias['Categorías especiales'])} {t(
+              'notificaciones incluyen alguna de estas categorías.',
+              'notificacions inclouen alguna d’aquestes categories.',
+            )}
           </p>
           <Barras datos={ordenar(ultimo.especiales)} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>Qué se ve comprometido</h3>
-          <p class="aclaracion">Puede haber varias respuestas por notificación.</p>
+          <h3>{t('Qué se ve comprometido', 'Què es veu compromès')}</h3>
+          <p class="aclaracion">{t(
+            'Puede haber varias respuestas por notificación.',
+            'Hi pot haver diverses respostes per notificació.',
+          )}</p>
           <Barras datos={ordenar(ultimo.tipologia)} total={formulario} />
         </figure>
         <figure class="grafica">
-          <h3>Quién notifica</h3>
-          <p class="aclaracion">Tipo de organización.</p>
+          <h3>{t('Quién notifica', 'Qui ho notifica')}</h3>
+          <p class="aclaracion">{t('Tipo de organización.', 'Tipus d’organització.')}</p>
           <Barras datos={ordenar(ultimo.organizacion)} total={formulario} />
         </figure>
       </div>
       <figure class="grafica">
-        <h3>Dónde se notifican</h3>
+        <h3>{t('Dónde se notifican', 'On es notifiquen')}</h3>
         <p class="aclaracion">
-          Notificaciones por comunidad o ciudad autónoma, sin ajustar por población. Cuanto más
-          intenso es el color, mayor es el número de notificaciones.
+          {t(
+            'Notificaciones por comunidad o ciudad autónoma, sin ajustar por población. Cuanto más intenso es el color, mayor es el número de notificaciones.',
+            'Notificacions per comunitat o ciutat autònoma, sense ajustar per població. Com més intens és el color, més notificacions hi ha.',
+          )}
         </p>
         <div class="pareja territorio">
           <Mapa datos={ultimo.comunidades} total={formulario} />
@@ -215,10 +242,12 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
         </div>
       </figure>
       <figure class="grafica">
-        <h3>Personas afectadas en otros países de la UE</h3>
+        <h3>{t('Personas afectadas en otros países de la UE', 'Persones afectades en altres països de la UE')}</h3>
         <p class="aclaracion">
-          {numero(ultimo.transfronterizas)} notificaciones afectan a personas de otros Estados miembros.
-          Los porcentajes se calculan sobre esa cifra.
+          {numero(ultimo.transfronterizas)} {t(
+            'notificaciones afectan a personas de otros Estados miembros. Los porcentajes se calculan sobre esa cifra.',
+            'notificacions afecten persones d’altres estats membres. Els percentatges es calculen sobre aquesta xifra.',
+          )}
         </p>
         <div class="paises">
           <Barras
@@ -238,47 +267,74 @@ const description = `Gráficas y datos descargables de las brechas notificadas a
     </section>
 
     <section aria-labelledby="lectura">
-      <h2 id="lectura">Cómo leer estos datos</h2>
+      <h2 id="lectura">{t('Cómo leer estos datos', 'Com cal llegir aquestes dades')}</h2>
       <ul class="lectura">
         <li>
-          <strong>Más notificaciones no significa más brechas en la misma proporción.</strong> Cuando
-          falla un proveedor, cada organización afectada puede enviar la suya.{' '}
-          <Externo href={blog}>Lo explica la AEPD</Externo>.
+          <strong>{t(
+            'Más notificaciones no significa más brechas en la misma proporción.',
+            'Un augment de les notificacions no implica que les bretxes augmentin en la mateixa proporció.',
+          )}</strong> {t(
+            'Cuando falla un proveedor, cada organización afectada puede enviar la suya.',
+            'Quan falla un proveïdor, cada organització afectada pot enviar la seva.',
+          )}{' '}
+          <Externo href={blog}>{t('Lo explica la AEPD', 'Ho explica l’AEPD')}</Externo>.
         </li>
         <li>
-          <strong>Falta parte del sector público de Andalucía, Cataluña y el País Vasco.</strong>{' '}
-          Allí, la administración autonómica y los ayuntamientos{' '}
-          <Externo href={ambito}>notifican a su propia autoridad</Externo> y no a la AEPD. En 2025, la
-          catalana recibió <Externo href={catalana}>232 notificaciones</Externo> y la andaluza,{' '}
-          <Externo href={andaluza}>55</Externo>. La vasca cuenta{' '}
-          <Externo href={vasca}>37 brechas</Externo>, y cada una puede sumar varias notificaciones.
+          <strong>{t(
+            'Falta parte del sector público de Andalucía, Cataluña y el País Vasco.',
+            'Hi falta part del sector públic d’Andalusia, Catalunya i el País Basc.',
+          )}</strong>{' '}
+          {t(
+            'Allí, la administración autonómica y los ayuntamientos',
+            'En aquests territoris, l’administració autonòmica i els ajuntaments',
+          )}{' '}
+          <Externo href={ambito}>{t('notifican a su propia autoridad', 'ho notifiquen a la seva pròpia autoritat')}</Externo> {t(
+            'y no a la AEPD. En 2025, la catalana recibió',
+            'i no a l’AEPD. El 2025, la catalana va rebre',
+          )} <Externo href={catalana}>{t('232 notificaciones', '232 notificacions')}</Externo> {t('y la andaluza,', 'i l’andalusa,')}{' '}
+          <Externo href={andaluza}>55</Externo>{t('. La vasca cuenta', '. La basca compta')}{' '}
+          <Externo href={vasca}>{t('37 brechas', '37 bretxes')}</Externo>{t(
+            ', y cada una puede sumar varias notificaciones.',
+            ', i cadascuna pot sumar diverses notificacions.',
+          )}
         </li>
         <li>
-          Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma
-          avisos, no personas distintas.
+          {t(
+            'Una misma persona puede aparecer en varias brechas. La cifra de personas informadas suma avisos, no personas distintas.',
+            'Una mateixa persona pot aparèixer en diverses bretxes. La xifra de persones informades és la suma dels avisos i pot comptar una persona més d’una vegada.',
+          )}
         </li>
         <li>
-          La AEPD revisa algunas cifras en informes posteriores. Usamos siempre la más reciente, y el
-          total anual que publica puede no coincidir con la suma de los meses.
+          {t(
+            'La AEPD revisa algunas cifras en informes posteriores. Usamos siempre la más reciente, y el total anual que publica puede no coincidir con la suma de los meses.',
+            'L’AEPD revisa algunes xifres en informes posteriors. Sempre fem servir la més recent i el total anual que publica pot no coincidir amb la suma dels mesos.',
+          )}
         </li>
         <li>
-          Estas estadísticas son independientes de <a href="/">nuestro registro</a>, que solo recoge
-          casos documentados públicamente.
+          {t('Estas estadísticas son independientes de', 'Aquestes estadístiques són independents')} <a href={enlace('/')}>{t('nuestro registro', 'del nostre registre')}</a>{t(
+            ', que solo recoge casos documentados públicamente.',
+            ', que només recull casos documentats públicament.',
+          )}
         </li>
       </ul>
     </section>
 
     <section aria-labelledby="informes">
-      <h2 id="informes">Informes originales</h2>
+      <h2 id="informes">{t('Informes originales', 'Informes originals')}</h2>
       <p class="entradilla">
-        La descarga incluye la serie mensual completa y el detalle de estos {informes.length} informes de
-        la AEPD. Si la reutilizas, cita a la AEPD como origen de los datos y la fecha del informe, según las{' '}
-        <Externo href={condiciones}>condiciones del sector público estatal</Externo>.
+        {t(
+          'La descarga incluye la serie mensual completa y el detalle de estos',
+          'La descàrrega inclou la sèrie mensual completa i el detall d’aquests',
+        )} {informes.length} {t(
+          'informes de la AEPD. Si la reutilizas, cita a la AEPD como origen de los datos y la fecha del informe, según las',
+          'informes de l’AEPD. Si reutilitzes les dades, cita l’AEPD com a font i indica la data de l’informe, d’acord amb les',
+        )}{' '}
+        <Externo href={condiciones}>{t('condiciones del sector público estatal', 'condicions del sector públic estatal')}</Externo>.
       </p>
       <ul class="informes">
         {informes.map((informe) => (
           <li>
-            <Externo href={informe.url}>{nombreMes(informe.mes)}</Externo>
+            <Externo href={informe.url}>{nombreMes(informe.mes, 'largo', ca)}</Externo>
           </li>
         ))}
       </ul>

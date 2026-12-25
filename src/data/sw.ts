@@ -1,3 +1,5 @@
+import { enCa } from './idioma'
+
 /**
  * Service worker. Solo guarda la página sin conexión, con su CSS y sus fuentes: el registro se pide siempre
  * a la red, para no enseñar fichas antiguas ni dejar en el dispositivo un rastro de las visitadas.
@@ -5,17 +7,22 @@
  */
 export const codigoSw = (version: string) => `const cache = 'sin-conexion-${version}'
 const pagina = '/sin-conexion/'
+const catala = '${enCa('/sin-conexion/')}'
 
 addEventListener('install', (e) => {
   skipWaiting()
   e.waitUntil(
     (async () => {
-      const respuesta = await fetch(pagina, { cache: 'reload' })
-      if (!respuesta.ok) throw new Error('Sin página sin conexión')
-      const html = await respuesta.clone().text()
-      const archivos = new Set(html.match(/\\/_astro\\/[^"]+\\.(?:css|woff2)/g))
       const guardada = await caches.open(cache)
-      await Promise.all([guardada.put(pagina, respuesta), guardada.addAll([...archivos])])
+      const archivos = new Set()
+      await Promise.all([pagina, catala].map(async (ruta) => {
+        const respuesta = await fetch(ruta, { cache: 'reload' })
+        if (!respuesta.ok) throw new Error('Sin página sin conexión')
+        const html = await respuesta.clone().text()
+        for (const archivo of html.match(/\\/_astro\\/[^"]+\\.(?:css|woff2)/g) || []) archivos.add(archivo)
+        await guardada.put(ruta, respuesta)
+      }))
+      await guardada.addAll([...archivos])
     })(),
   )
 })
@@ -43,7 +50,7 @@ addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return
   if (request.mode === 'navigate')
     e.respondWith(
-      (async () => (await e.preloadResponse) || fetch(request))().catch((error) => guardado(pagina, error)),
+      (async () => (await e.preloadResponse) || fetch(request))().catch((error) => guardado(/^\\/ca(?:\\/|$)/.test(new URL(request.url).pathname) ? catala : pagina, error)),
     )
   else if (/^\\/_astro\\/.+\\.(css|woff2)$/.test(new URL(request.url).pathname))
     e.respondWith(fetch(request).catch((error) => guardado(request, error)))

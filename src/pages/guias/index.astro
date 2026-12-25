@@ -6,65 +6,82 @@ import '../../styles/ayuda.css'
 import Externo from '../../components/Externo.astro'
 import Icon from '../../components/Icon.astro'
 import Pregunta from '../../components/Pregunta.astro'
-import { datos, datosConGuia } from '../../data/guias'
+import { datos, datosConGuia, nombreDato } from '../../data/guias'
+import { idioma } from '../../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
 const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuestos.includes(dato)).length
 ---
 
 <Layout
-  title="Qué hacer si se han filtrado tus datos"
-  description="Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa."
+  title={t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades')}
+  description={t(
+    'Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa.',
+    'Guies breus segons la dada filtrada. DNI, IBAN, targeta, contrasenya, telèfon o salut. Què pots fer avui, què cal vigilar i com preguntar a l’empresa.',
+  )}
   items={datos.map((d) => datosConGuia[d].ruta)}
 >
   <article>
-    <a class="back" href="/">
+    <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      Portada
+      {t('Portada', 'Inici')}
     </a>
-    <h1>Qué hacer si se han filtrado tus datos</h1>
+    <h1>{t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades')}</h1>
     <p>
-      Depende de qué haya salido. Elige el dato y sigue los pasos por orden: los primeros son los más
-      urgentes.
+      {t(
+        'Depende de qué haya salido. Elige el dato y sigue los pasos por orden: los primeros son los más urgentes.',
+        'Depèn de què s’hagi filtrat. Tria la dada i segueix els passos per ordre. Els primers són els més urgents.',
+      )}
     </p>
     <ul class="lista-guias">
       {datos.map((d) => (
         <li>
-          <a href={datosConGuia[d].ruta}>
-            <strong>{datosConGuia[d].nombre}</strong>
+          <a href={enlace(datosConGuia[d].ruta)}>
+            <strong>{nombreDato(d, ca)}</strong>
             <span>
-              Aparece en {casos(d)} {casos(d) === 1 ? 'brecha' : 'brechas'} del registro
+              {t('Aparece en', 'Apareix en')} {casos(d)} {casos(d) === 1 ? t('brecha','bretxa') : t('brechas','bretxes')} {t('del registro','del registre')}
             </span>
             <Icon name="arrow" />
           </a>
         </li>
       ))}
     </ul>
-    <h2>En cualquier caso</h2>
+    <h2>{t('En cualquier caso', 'En qualsevol cas')}</h2>
     <ul>
       <li>
-        <strong>Comprueba el aviso.</strong> Los estafadores también envían correos falsos sobre brechas
-        reales. No pulses sus enlaces: entra tú en la web de la empresa o búscala en{' '}
-        <a href="/brechas/">el registro</a>.
+        <strong>{t('Comprueba el aviso.', 'Comprova l’avís.')}</strong> {t(
+          'Los estafadores también envían correos falsos sobre brechas reales. No pulses sus enlaces: entra tú en la web de la empresa o búscala en',
+          'Els estafadors també envien correus falsos sobre bretxes reals. No premis els enllaços. Entra directament al web de l’empresa o busca-la',
+        )}{' '}
+        <a href={enlace('/brechas/')}>{t('el registro','al registre')}</a>.
       </li>
       <li>
-        <strong>Guárdalo.</strong> Sirve como prueba si alguien usa tus datos más adelante.
+        <strong>{t('Guárdalo.', 'Desa’l.')}</strong> {t(
+          'Sirve como prueba si alguien usa tus datos más adelante.',
+          'Et servirà de prova si algú fa servir les teves dades més endavant.',
+        )}
       </li>
       <li>
-        <strong>No te fíes de las prisas.</strong> Los datos filtrados se siguen usando meses o años
-        después, así que las llamadas y los mensajes falsos pueden llegar más tarde.
+        <strong>{t('No te fíes de las prisas.', 'No et refiïs de les presses.')}</strong> {t(
+          'Los datos filtrados se siguen usando meses o años después, así que las llamadas y los mensajes falsos pueden llegar más tarde.',
+          'Les dades filtrades es continuen fent servir mesos o anys després. Les trucades i els missatges falsos poden arribar més endavant.',
+        )}
       </li>
       <li>
-        <strong>Pide ayuda.</strong> Llama al <a href="tel:017">017</a>, la{' '}
+        <strong>{t('Pide ayuda.', 'Demana ajuda.')}</strong> {t('Llama al', 'Truca al')} <a href="tel:017">017</a>, la{' '}
         <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">
-          línea gratuita de INCIBE
+          {t('línea gratuita de INCIBE', 'línia gratuïta de l’INCIBE')}
         </Externo>.
       </li>
     </ul>
     <Pregunta />
-    <a class="history" href="/mis-empresas/">
-      Mira las brechas de las empresas de las que eres cliente <Icon name="arrow" />
+    <a class="history" href={enlace('/mis-empresas/')}>
+      {t(
+        'Mira las brechas de las empresas de las que eres cliente',
+        'Mira les bretxes de les empreses de les quals ets client',
+      )} <Icon name="arrow" />
     </a>
   </article>
 </Layout>

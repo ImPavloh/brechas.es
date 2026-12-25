@@ -10,8 +10,10 @@ import Marca from '../components/Marca.astro'
 import { decimal, numero, totalAnual } from '../data/aepd-formato'
 import { tecnologias } from '../data/cve-tecnologias'
 import datos from '../data/cve.json'
-import { fecha } from '../data/registro'
+import { articleData, fecha } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t } = idioma(Astro.url)
 const serie = { mensual: datos.mensual, anual: [] }
 const year = datos.corte.slice(0, 4)
 const anterior = String(Number(year) - 1)
@@ -26,43 +28,60 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
 ---
 
 <Layout
-  title="Fallos de seguridad (CVE) por mes y tecnología"
-  description={`Evolución de los fallos de seguridad publicados cada mes: ${numero(total)} en ${year}. Los de Microsoft, Android, Apple o WordPress y los que ya usan los atacantes.`}
+  title={t('Fallos de seguridad (CVE) por mes y tecnología', 'Errors de seguretat (CVE) per mes i tecnologia')}
+  description={t(
+    `Evolución de los fallos de seguridad publicados cada mes: ${numero(total)} en ${year}. Los de Microsoft, Android, Apple o WordPress y los que ya usan los atacantes.`,
+    `Evolució mensual dels errors de seguretat publicats, ${numero(total)} el ${year}. Els de Microsoft, Android, Apple o WordPress i els que ja fan servir els atacants.`,
+  )}
   modified={datos.corte}
 >
   <div class="cifras estadisticas cve">
-    <h1>Cada mes se descubren más fallos de seguridad</h1>
+    <h1>{t(
+      'Cada mes se descubren más fallos de seguridad',
+      'Cada mes es descobreixen més errors de seguretat',
+    )}</h1>
     <div class="claves-cve">
       <p>
-        <strong>{numero(total)}</strong> fallos de seguridad publicados en {year}
+        <strong>{numero(total)}</strong> {t('fallos de seguridad publicados en', 'errors de seguretat publicats el')} {year}
       </p>
       <p>
-        <strong>×{veces}</strong> respecto a todo {anterior}
+        <strong>×{veces}</strong> {t('respecto a todo', 'respecte de tot el')} {anterior}
       </p>
       <p class="alerta">
-        <strong>{numero(datos.explotados)}</strong> añadidos este año a la lista de los que ya usan los atacantes
+        <strong>{numero(datos.explotados)}</strong> {t(
+          'añadidos este año a la lista de los que ya usan los atacantes',
+          'afegits enguany a la llista dels que ja utilitzen els atacants',
+        )}
       </p>
     </div>
 
-    <section aria-label="Evolución mensual">
+    <section aria-label={t('Evolución mensual', 'Evolució mensual')}>
       <figure class="grafica">
         <Columnas
           {serie}
-          etiqueta="Fallos de seguridad publicados al mes en todo el mundo"
-          unidad="fallos"
+          etiqueta={t(
+            'Fallos de seguridad publicados al mes en todo el mundo',
+            'Errors de seguretat publicats cada mes arreu del món',
+          )}
+          unidad={t('fallos', 'errors')}
           formato={numero}
         />
         <p class="aclaracion">
-          En todo el mundo, por mes. Bajo cada año, su total. Datos hasta el {fecha(datos.corte)}.
+          {t(
+            'En todo el mundo, por mes. Bajo cada año, su total. Datos hasta el',
+            'Arreu del món, per mes. Sota cada any, el total. Dades fins',
+          )} {ca && articleData(datos.corte,'a')}{fecha(datos.corte, false, ca)}.
         </p>
       </figure>
     </section>
 
     <section aria-labelledby="tecnologias">
-      <h2 id="tecnologias">¿Usas alguna de estas?</h2>
+      <h2 id="tecnologias">{t('¿Usas alguna de estas?', 'En fas servir cap?')}</h2>
       <p class="aclaracion">
-        Fallos publicados en {year}. En rojo, los que CISA ha añadido este año a su lista de explotados,
-        aunque sean antiguos.
+        {t('Fallos publicados en', 'Errors publicats el')} {year}{t(
+          '. En rojo, los que CISA ha añadido este año a su lista de explotados, aunque sean antiguos.',
+          '. En vermell, els que la CISA ha afegit enguany a la llista d’errors explotats, encara que siguin antics.',
+        )}
       </p>
       <ul class="tecnologias">
         {lista.map(({ id, nombre, fallos, explotados }) => (
@@ -72,7 +91,7 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
             <strong>{numero(fallos)}</strong>
             <progress aria-hidden="true" max={maximo} value={Math.max(fallos, maximo * 0.012)}></progress>
             <small class:list={{ explotados }}>
-              {explotados ? `${explotados} ya explotados` : 'Ninguno explotado'}
+              {explotados ? t(`${explotados} ya explotados`, explotados === 1 ? '1 ja explotat' : `${explotados} ja explotats`) : t('Ninguno explotado', 'Cap d’explotat')}
             </small>
           </li>
         ))}
@@ -80,7 +99,7 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
     </section>
 
     <section aria-labelledby="recientes">
-      <h2 id="recientes">Los últimos explotados</h2>
+      <h2 id="recientes">{t('Los últimos explotados', 'Els darrers errors explotats')}</h2>
       <ul class="recientes">
         {datos.recientes.map(({ id, tecnologia, producto, fecha: dia }) => (
           <li>
@@ -90,7 +109,7 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
               <span lang="en">{producto === 'Multiple Products' ? '' : producto}</span>
             </span>
             <Externo href={'https://nvd.nist.gov/vuln/detail/' + id}>{id}</Externo>
-            <time datetime={dia}>{fecha(dia, true)}</time>
+            <time datetime={dia}>{fecha(dia, true, ca)}</time>
           </li>
         ))}
       </ul>
@@ -99,21 +118,25 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
     <section class="actualiza" aria-labelledby="actualiza">
       <Icon name="escudo" size={34} />
       <div>
-        <h2 id="actualiza">Actualiza</h2>
+        <h2 id="actualiza">{t('Actualiza', 'Actualitza')}</h2>
         <p>
-          Activa las actualizaciones automáticas del móvil, el ordenador y el navegador. Si tienes una web,
-          también las de sus extensiones.
+          {t(
+            'Activa las actualizaciones automáticas del móvil, el ordenador y el navegador. Si tienes una web, también las de sus extensiones.',
+            'Activa les actualitzacions automàtiques del mòbil, l’ordinador i el navegador. Si tens un web, activa també les de les extensions.',
+          )}
         </p>
       </div>
     </section>
 
     <p class="note">
-      Más fallos publicados no significa que una tecnología sea menos segura: también cuenta cuánto se
-      revisa. Un fallo puede afectar a varias. Fuentes:{' '}
-      <Externo href="https://nvd.nist.gov/vuln/data-feeds">NVD, del NIST</Externo> y{' '}
+      {t(
+        'Más fallos publicados no significa que una tecnología sea menos segura: también cuenta cuánto se revisa. Un fallo puede afectar a varias. Fuentes:',
+        'Que es publiquin més errors no vol dir que una tecnologia sigui menys segura. També compta com de sovint es revisa. Un error pot afectar diverses tecnologies. Les dades provenen de la',
+      )}{' '}
+      <Externo href="https://nvd.nist.gov/vuln/data-feeds">NVD, del NIST</Externo> {t('y', 'i')}{' '}
       <Externo href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">
-        fallos explotados, de CISA
-      </Externo>. Los logos son de sus dueños.
+        {t('fallos explotados, de CISA', 'errors explotats, de la CISA')}
+      </Externo>{t('. Los logos son de sus dueños.', '. Els logotips pertanyen als seus propietaris.')}
     </p>
   </div>
   <script src="../graficas.ts"></script>

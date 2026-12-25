@@ -772,6 +772,9 @@ input[type='checkbox'] {
     bottom: calc(100% + 10px);
     left: 4px;
   }
+  :lang(ca) #filtros .opcion::before {
+    content: 'Opcions';
+  }
   #filtros .opcion input {
     order: 1;
     appearance: none;
@@ -880,6 +883,9 @@ input[type='checkbox'] {
   }
   #brechas .head::before {
     content: 'Ordenar por';
+  }
+  :lang(ca) #brechas .head::before {
+    content: 'Ordena per';
   }
   #brechas .head > span:not(.col-riesgo) {
     display: none;

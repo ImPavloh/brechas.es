@@ -14,17 +14,19 @@ const sector = campo<HTMLSelectElement>('sector')
 const reiteradas = campo<HTMLInputElement>('repite')
 
 const ir = () => {
-  const vista = new URL(buscador.action).pathname.split('/')[1] || 'brechas'
+  // La plantilla ya proporciona las claves locales, sin cargar el motor para enviar el formulario.
+  const ca = document.documentElement.lang === 'ca'
+  const clave = (lista: HTMLSelectElement) => lista.selectedOptions[0]?.dataset.clave ?? lista.value
   const partes = [
-    vista,
+    new URL(buscador.action).pathname.slice(0, -1),
     /^20\d\d$/.test(year.value) && year.value,
-    risk.value && 'riesgo-' + risk.value,
-    sector.value && 'sector-' + sector.value,
-    reiteradas.checked && 'reiteradas',
+    risk.value && (ca ? 'risc-' : 'riesgo-') + clave(risk),
+    sector.value && 'sector-' + clave(sector),
+    reiteradas.checked && (ca ? 'reiterades' : 'reiteradas'),
   ]
   const q = buscar.value.trim().slice(0, 100)
   const query = q ? '?q=' + encodeURIComponent(q) : ''
-  location.assign('/' + partes.filter(Boolean).join('/') + '/' + query)
+  location.assign(partes.filter(Boolean).join('/') + '/' + query)
 }
 
 // Al escribir, la lista se filtra aquí mismo con el motor de /brechas/, que se descarga al enfocar el campo.
@@ -117,7 +119,7 @@ const abrirCajon = (abrir: boolean) => {
   if (abrir) {
     panel.setAttribute('role', 'dialog')
     panel.setAttribute('aria-modal', 'true')
-    panel.setAttribute('aria-label', 'Filtros')
+    panel.setAttribute('aria-label', campo('filtros-titulo').textContent!.trim())
   } else for (const a of ['role', 'aria-modal', 'aria-label']) panel.removeAttribute(a)
   filtrar.setAttribute('aria-expanded', String(abrir))
   if (abrir) sincronizarFichas()

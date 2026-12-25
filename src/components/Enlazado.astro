@@ -1,6 +1,8 @@
 ---
 import Externo from './Externo.astro'
+import { idioma } from '../data/idioma'
 
+const { enlace } = idioma(Astro.url)
 /** Texto con enlaces escritos como [texto](url). */
 interface Props {
   texto: string
@@ -17,7 +19,7 @@ const interno = (url: string) => url === 'tel:017' || /^\/(?![\/\\])[^\s\\]*$/.t
     !interno(partes[i + 1]) ? (
       <Externo href={partes[i + 1]}>{parte}</Externo>
     ) : (
-      <a href={partes[i + 1]}>{parte}</a>
+      <a href={partes[i + 1].startsWith('/') ? enlace(partes[i + 1]) : partes[i + 1]}>{parte}</a>
     )
   ) : null,
 )}

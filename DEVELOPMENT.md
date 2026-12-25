@@ -26,9 +26,28 @@ Para generar y desplegar una misma compilación usa `bunx cf build`, `bunx cf de
 
 El dominio principal es `https://brechas.es`. Cloudflare fuerza HTTPS y una regla de redirección permanente (308) envía `www` al dominio principal conservando la ruta y los parámetros. El registro DNS de `www` debe estar bajo el proxy de Cloudflare. Las URL de versiones y de `workers.dev` quedan desactivadas por defecto. Solo durante la activación inicial del dominio se puede mantener el acceso provisional con `workersDevTemporal` en `config.local.json`.
 
+## Castellano y catalán
+
+La URL fija el idioma de la página. El castellano conserva sus rutas y el catalán empieza por `/ca/`. El selector de la cabecera permite cambiar de idioma en la misma ficha, guía o lista. Mantiene los filtros, el orden, la consulta y el fragmento de la URL. No usa cookies ni redirecciones por la configuración del navegador.
+
+- `src/data/idioma.ts` relaciona las rutas, los niveles de riesgo y los sectores de ambos idiomas. Mantén estables los identificadores de entidades y fichas. Para añadir un sector, traduce también su nombre y comprueba su filtro.
+- La integración de `astro.config.mjs` reutiliza cada plantilla de página. Usa `idioma(Astro.url)`, `t(castellano, catalán)` y `enlace('/guias/')` para los textos y enlaces internos. Las páginas estáticas con parámetros eligen el registro con `esCa(routePattern)` en `getStaticPaths`. El Worker usa `leerIndice(ca)`. La búsqueda carga solo el índice del idioma de la página.
+- `Layout.astro` añade la URL canónica y los enlaces recíprocos de idioma. El sitemap contiene las dos versiones. Comprueba los enlaces, las imágenes sociales y el RSS con `bun run verificar http://localhost:4321` sobre una vista previa.
+- Las fichas comparten fechas, importes, identificadores, enlaces y tipos de datos expuestos. El buscador, las listas y las guías presentan los textos de cada idioma. Los nombres de las entidades, las descargas originales de la AEPD y los contratos de las API y de MCP se conservan.
+
+### Traducir fichas nuevas o corregidas
+
+La tabla privada `traducciones` guarda cada texto una vez y usa el original completo como clave. Una corrección en castellano vuelve a pedir la traducción solo de ese texto. Se traducen resúmenes, titulares, hechos, datos, respuestas, consejos, títulos de las fuentes y explicaciones sobre proveedores, sanciones y certificados.
+
+1. Tras añadir las migraciones de contenido, ejecuta `bun run catala` en la copia que tiene `migrations/`. Trabaja en local y genera `migrations/pendientes-ca.json` solo si hay textos nuevos. Conserva los borradores que sigan pendientes.
+2. Rellena el campo `ca` de cada entrada. Respeta las cifras, los contactos, las atribuciones y el grado de certeza. Para corregir solo una traducción, prepara ese mismo archivo con una lista de objetos `{ "es": "original exacto", "ca": "traducción corregida" }`.
+3. Ejecuta `bun run catala --importar` y revisa la migración SQL que se crea. El comando comprueba los literales, los duplicados y la cobertura antes de escribir. `bun run verificar` y `bun run datos` también detectan textos sin traducir. Guarda con las demás migraciones la copia privada del SQL generado.
+
+La primera publicación con catalán requiere aplicar el esquema y los textos a D1 con `bun run datos --remoto` antes de que Workers Builds lea el registro. Esta orden también actualiza el índice bilingüe en KV. Para trabajar en local basta `bun run datos`. El repositorio público solo contiene las traducciones usadas en `muestra/`.
+
 ## Rendimiento e indexación
 
-La portada, las listas y el formulario se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. El CSS se carga desde el propio sitio. La compilación calcula los hashes de los scripts de tema y transiciones. Las páginas estáticas solo autorizan el tema en `_headers`. El Worker autoriza además las transiciones en la portada y los listados. Los fragmentos de `X-Parcial` bloquean todos los scripts.
+La portada, las listas, el formulario y los errores 404 se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. El CSS se carga desde el propio sitio. La compilación calcula los hashes de los scripts de tema y transiciones. Las páginas estáticas solo autorizan el tema en `_headers`. El Worker autoriza además las transiciones en la portada y los listados. Los fragmentos de `X-Parcial` bloquean todos los scripts.
 
 `src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare, en dos copias: el índice para las listas y los textos largos para las fichas y el MCP. Las páginas y las búsquedas filtran esas copias con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada cinco minutos se comprueba en segundo plano leyendo una fila (quince como máximo si no hay visitas). Las copias duran una semana y un despliegue no las renueva, así que un cambio hecho en D1 sin una migración puede tardar ese tiempo en verse. Si cambias la estructura de las copias, sube `formato`.
 
@@ -38,7 +57,7 @@ Al usar el buscador se descargan en paralelo el motor y el índice estático. El
 
 La compilación usa una única lectura del registro para las páginas, el índice, las tarjetas y el mosaico de logos. Si cambias el tamaño o la codificación del mosaico, actualiza su firma en `scripts/tarjetas.mjs`.
 
-El RSS lleva las últimas 50 fichas añadidas, de la más nueva a la más antigua (`src/data/altas.ts`). Revisar una ficha no la cambia de sitio ni de día. Como es estático, una brecha nueva llega a los lectores cuando se despliega.
+Los canales `/rss.xml` y `/ca/rss.xml` incluyen las últimas 50 fichas añadidas, de la más nueva a la más antigua (`src/data/altas.ts`). Revisar una ficha no la cambia de sitio ni de día. Como es estático, una brecha nueva llega a los lectores cuando se despliega.
 
 Si el RSS o el sitemap no han cambiado, Cloudflare responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. El Worker distingue ruta, filtros y orden al revalidar cada listado. Las búsquedas y el formulario llevan `private, no-store`. El texto buscado puede seguir en la URL y el historial del navegador.
 
@@ -52,21 +71,21 @@ Los filtros son un formulario y los buscadores no lo envían. `src/components/Ex
 
 Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. Si una entidad nueva lleva artículo en una frase («del Ayuntamiento de…»), comprueba que `de()` reconoce la primera palabra de su nombre. `bun run verificar` falla si alguno se pasa o se repite.
 
-Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están incluidos en el repositorio y solo contienen los caracteres del español y las letras acentuadas de Europa occidental, como la ô o la ß. `bun run verificar` avisa si el registro usa alguno que falte. La cursiva solo incluye las letras de los textos de ayuda de los campos: si cambias esos textos, comprueba que se ven bien.
+Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están incluidos en el repositorio y incluyen los caracteres del castellano y el catalán, como la ç y el punto medio de «l·l», y otras letras de Europa occidental, como la ô o la ß. `bun run verificar` avisa si el registro usa alguno que falte. La cursiva solo incluye las letras de los textos de ayuda de los campos: si cambias esos textos, comprueba que se ven bien.
 
 Para que pesen menos, la serif solo conserva los ejes de peso (400–700) y de tamaño óptico (20–60), y la sans, las cifras tabulares y las variantes de `- ( ) : ; + –` junto a mayúsculas y números. Si usas otra función tipográfica, como las fracciones, hay que volver a generar el archivo desde la fuente original.
 
 Los colores están en `:root` de `src/styles/global.css`, con `light-dark(claro, oscuro)`. Usa esas variables en lugar de colores sueltos y mira cada cambio en los dos temas. El tema lo elige el script de `src/data/tema.ts`, que va dentro del HTML: su hash se añade a la política de seguridad en la compilación.
 
-Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. `src/middleware.ts` solo lo permite en `/avisar/`. En el resto lo bloquea la política de seguridad, y la consola del navegador muestra ese aviso.
+Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. `src/middleware.ts` solo lo permite en `/avisar/` y `/ca/avisar/`. El formulario catalán utiliza el widget de Turnstile en castellano porque el proveedor no ofrece catalán. En el resto lo bloquea la política de seguridad, y la consola del navegador muestra ese aviso.
 
 ## Aplicación instalable
 
-`public/site.webmanifest` define la aplicación, sus accesos directos y las capturas de `public/capturas/` que Chrome enseña al instalarla. Si lo cambias, sube el `?v=` del enlace en `Layout.astro`.
+Los manifiestos `public/site.webmanifest` y `public/ca/site.webmanifest` comparten identificador. Cada uno define el idioma, la página de inicio, los accesos directos y las capturas de `public/capturas/` que Chrome enseña al instalar la aplicación. Si los cambias, sube el `?v=` del enlace en `Layout.astro`.
 
 `src/pwa.ts` muestra «Instalar la app» en el menú cuando el navegador lo permite. En iOS explica cómo añadirla a la pantalla de inicio, porque allí la web no puede abrir el diálogo.
 
-El service worker (`src/data/sw.ts`) solo guarda `/sin-conexion/` con su CSS y sus fuentes. No guarda fichas: podrían quedar anticuadas y revelar qué se ha visitado. Se registra en la compilación, no con `bun run dev`. Si después de usar `bun run preview` ves esa página en otro proyecto del mismo puerto, bórralo en las herramientas del navegador.
+El service worker (`src/data/sw.ts`) solo guarda `/sin-conexion/`, `/ca/sense-connexio/`, su CSS y sus fuentes. No guarda fichas: podrían quedar anticuadas y revelar qué se ha visitado. Se registra en la compilación, no con `bun run dev`. Si después de usar `bun run preview` ves esa página en otro proyecto del mismo puerto, bórralo en las herramientas del navegador.
 
 ## Servidor MCP
 
@@ -104,15 +123,16 @@ El cupo diario no se aplica a los servidores de Claude y ChatGPT, porque mucha g
    - En `empresas`, `privacidad`: el correo de protección de datos que publica la entidad.
 8. Si una autoridad ha resuelto el caso, añádelo en `sanciones` con su `tipo`: `multa`, `infraccion`, `apercibimiento` o `resolucion` si aún no has comprobado el resultado. `importe` es la multa antes de las reducciones y `pagado`, lo que se abonó.
 9. Si la entidad, una filial o el proveedor atacado tenía un certificado del ENS o de la ISO 27001 cuando ocurrió el incidente, añádelo en `certificaciones`. Hace falta una fuente con una fecha anterior al incidente: no vale una alegación sin fechas, ni «basado en la ISO 27001», ni una declaración de aplicabilidad. Compara con el día del incidente, no con el de la ficha, salvo que no se sepa cuándo ocurrió. Busca por razón social en el [registro del ENS](https://ens.ccn.cni.es/registro-de-certificados-ens/), que solo muestra los certificados en vigor: la concesión cambia al renovar y la certificación inicial está en el PDF. Pon en `desde` la más antigua que conste y en `momento`, el día o el mes del incidente (`hito` dice si es el del ataque, el de la detección o el de la publicación). Resume el alcance en `cubre` y di en `incluia` si se sabe que incluía lo atacado, con el motivo en `nota`: si no consta, el certificado se añade igual. La ficha lo dibuja con `src/components/Certificado.astro`. No copies el registro entero: su aviso legal lo prohíbe sin permiso del CCN. El criterio está en `/criterios/#certificados`.
-10. Comprueba el resultado con `bun run datos` y `bun run verificar`, y publica los datos con `bun run datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
+10. [Traduce los textos nuevos al catalán](#traducir-fichas-nuevas-o-corregidas) con `bun run catala` y `bun run catala --importar`.
+11. Comprueba el resultado con `bun run datos` y `bun run verificar`, y publica los datos con `bun run datos --remoto`. El despliegue automático no aplica migraciones. Los cambios se ven en unos minutos. Si añades una ficha o un icono, vuelve a desplegar justo después: la compilación lee los datos de producción para generar las tarjetas sociales y los iconos.
 
 ## Menciones en medios
 
-La portada enlaza las noticias sobre brechas.es que figuran en `src/data/medios.ts`. Para añadir una, guarda el logo en `public/medios/<id>.svg`, en un solo color (`#19191b`), sin fondo y recortado al dibujo, y ajusta `ancho` y `alto` para que pese lo mismo que los demás. Comprueba que es el logo actual: en Wikimedia Commons hay versiones antiguas y de medios con el mismo nombre en otros países.
+La portada enlaza las noticias sobre brechas.es que figuran en `src/data/medios.ts`. Para añadir una, guarda el logo en `public/medios/<id>.svg`, en un solo color (`#19191b`), sin fondo y recortado al dibujo, añade el titular en `titular` y `titularCa` y ajusta `ancho` y `alto` para que pese lo mismo que los demás. Comprueba que es el logo actual: en Wikimedia Commons hay versiones antiguas y de medios con el mismo nombre en otros países.
 
 ## Guías
 
-Los textos de `/guias/` están en `src/data/guias-textos.ts`. Si cambias un consejo, contrástalo con su fuente y actualiza `revisionGuias`, que es la fecha que se muestra en la página.
+Los textos de `/guias/` y `/ca/guies/` están en `src/data/guias-textos.ts` y `src/data/guias-ca.ts`. Si cambias un consejo, contrástalo con su fuente, corrígelo en ambos idiomas y actualiza `revisionGuias`, que es la fecha que se muestra en la página.
 
 ## Estadísticas de la AEPD
 
@@ -122,7 +142,7 @@ La portada y `/estadisticas/` muestran los [informes mensuales de la AEPD](https
 - `bun run informes 2026-08` importa un mes concreto. La AEPD responde con errores 503 a las descargas seguidas. Si ocurre, prueba más tarde o descarga el PDF y pasa su ruta: `bun run informes informe-brechas-agosto-2026.pdf`.
 - El comando falla si falta alguna tabla y avisa si las sumas no cuadran o si una cifra difiere más de un 10 % de la de otro informe. Revisa esos avisos contra el PDF antes de publicar.
 
-Cada informe repite los doce meses anteriores, así que la serie mensual está completa aunque falte el detalle de algún mes. Prevalece la cifra del informe más reciente.
+Traduce las categorías nuevas en `src/data/aepd-ca.ts`. Cada informe repite los doce meses anteriores, así que la serie mensual está completa aunque falte el detalle de algún mes. Prevalece la cifra del informe más reciente.
 
 ## Fallos de seguridad (CVE)
 

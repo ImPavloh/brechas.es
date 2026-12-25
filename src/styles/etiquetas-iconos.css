@@ -57,6 +57,21 @@
   .icono.factura:hover::after {
     content: 'Factura más de 1.000 millones de euros al año';
   }
+  :lang(ca).icono.pendiente:hover::after {
+    content: 'Abast per confirmar. Encara no s’ha aclarit si hi va haver dades personals afectades ni quines';
+  }
+  :lang(ca).icono.ibex-propia:hover::after {
+    content: 'Forma part de l’IBEX 35';
+  }
+  :lang(ca).icono.publica-empresa:hover::after {
+    content: 'Empresa pública. Més de la meitat del capital és públic';
+  }
+  :lang(ca).icono.publica-organismo:hover::after {
+    content: 'Organisme públic. Forma part d’una administració pública o en depèn';
+  }
+  :lang(ca).icono.factura:hover::after {
+    content: 'Factura més de 1.000 milions d’euros l’any';
+  }
   .icono[data-d]:hover::after {
     content: attr(data-d);
   }

@@ -1,15 +1,17 @@
 ---
 import { portadaAepd } from 'virtual:aepd-portada'
 import Externo from './Externo.astro'
-import { millones, numero, porcentaje } from '../data/aepd-formato'
+import { deMes, nombreMes, millones, numero, porcentaje } from '../data/aepd-formato'
+import { idioma } from '../data/idioma'
 
+const { ca, t } = idioma(Astro.url)
+const mes = nombreMes(portadaAepd.mes, 'largo', ca)
+const mesSolo = nombreMes(portadaAepd.mes, 'mes', ca)
+const anteriorMesSolo = nombreMes(portadaAepd.anterior, 'mes', ca)
 const {
-  mes,
-  mesSolo,
   year,
   previo,
   recibidas,
-  anteriorMesSolo,
   variacion,
   totalPrevio,
   totalActual,
@@ -24,39 +26,39 @@ const {
   <div>
     <dt>
       <Externo href={url}>
-        notificaciones en {mes}<span class="sr">, informe en PDF</span>
+        {t(`notificaciones en ${mes}`, `notificacions durant el mes ${deMes(mes)}`)}<span class="sr">, informe en PDF</span>
       </Externo>
       <small>
         <b>
-          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? 'menos' : 'más'}
+          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? t('menos', 'menys') : t('más', 'més')}
         </b>{' '}
-        que en {anteriorMesSolo}
+        {t(`que en ${anteriorMesSolo}`, `que el mes ${deMes(anteriorMesSolo)}`)}
       </small>
     </dt>
     <dd>{numero(recibidas)}</dd>
   </div>
   <div>
     <dt>
-      notificaciones de enero a {mesSolo} de {year}
+      {t('notificaciones de enero a', 'notificacions de gener a')} {mesSolo} {t('de', 'del')} {year}
       <small>
-        <b>{numero(totalPrevio)}</b> en todo {previo}
+        <b>{numero(totalPrevio)}</b> {t('en todo', 'durant tot el')} {previo}
       </small>
     </dt>
     <dd>{numero(totalActual)}</dd>
   </div>
   <div>
     <dt>
-      tienen un origen malintencionado
+      {t('tienen un origen malintencionado', 'tenen un origen malintencionat')}
       <small>
-        <b>{numero(malintencionado)}</b> de {numero(formulario)} notificaciones
+        <b>{numero(malintencionado)}</b> de {numero(formulario)} {t('notificaciones', 'notificacions')}
       </small>
     </dt>
     <dd>{porcentaje(malintencionado, formulario)}</dd>
   </div>
   <div>
     <dt>
-      millones de personas informadas de una brecha
-      <small>cifra aproximada de {mes}</small>
+      {t('millones de personas informadas de una brecha', 'milions de persones informades d’una bretxa')}
+      <small>{t(`cifra aproximada de ${mes}`, `xifra aproximada del mes ${deMes(mes)}`)}</small>
     </dt>
     <dd>{millones(personasUltimo)}</dd>
   </div>

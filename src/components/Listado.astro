@@ -5,11 +5,14 @@ import AyudaRiesgo from './AyudaRiesgo.astro'
 import Buscador from './Buscador.astro'
 import Explorar from './Explorar.astro'
 import Icon from './Icon.astro'
+import NotaRegistro from './NotaRegistro.astro'
 import Layout from './Layout.astro'
 import * as datos from '../data/consultas'
 import { resumirLista, ruta, type Filtros, type Vista } from '../data/filtros'
 import { slug } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 interface Props {
   vista: Vista
   filtros: Filtros
@@ -17,7 +20,7 @@ interface Props {
 const { vista, filtros } = Astro.props
 const porEmpresa = vista !== 'brechas'
 const [{ brechas, empresas, sectores, recuento, titulo, pagina, total, descripcion, noindex, resultados }, anios] =
-  await Promise.all([datos.listado(vista, filtros), datos.anios()])
+  await Promise.all([datos.listado(vista, filtros, ca), datos.anios()])
 ---
 
 <Layout
@@ -45,9 +48,9 @@ const [{ brechas, empresas, sectores, recuento, titulo, pagina, total, descripci
   sprite
 >
   <section aria-labelledby="titulo" class="listado">
-    <a class="back" href="/">
+    <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      Portada
+      {t('Portada', 'Inici')}
     </a>
     <span id="ancla-arriba" aria-hidden="true"></span>
     <h1 id="titulo">{titulo}</h1>
@@ -57,17 +60,12 @@ const [{ brechas, empresas, sectores, recuento, titulo, pagina, total, descripci
     <p class="sr" aria-live="polite" id="total">
       {total}
     </p>
-    <p class="note">
-      Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
-      La fecha corresponde al aviso o a la publicación citada.{' '}
-      <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
-      <a href="/criterios/#etiquetas">Qué significan los iconos</a>
-    </p>
-    <button id="arriba" type="button" aria-label="Volver al inicio del listado">
+    <NotaRegistro />
+    <button id="arriba" type="button" aria-label={t('Volver al inicio del listado', 'Torna a l’inici de la llista')}>
       <Icon name="up" size={18} />
     </button>
   </section>
   {/* Fuera de la sección para que la barra de búsqueda fija no la tape. */}
-  <Explorar {vista} resumen={resumirLista(vista, brechas)} />
+  <Explorar {vista} resumen={resumirLista(vista, brechas, ca)} />
 </Layout>
 <script src="../registro.ts"></script>

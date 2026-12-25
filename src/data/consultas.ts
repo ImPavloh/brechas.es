@@ -1,4 +1,5 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
+import { elegirIdioma, sectorLocal, nivel } from './idioma'
 import { contiene, normalizar, palabras } from './busqueda'
 import { filasBrechas, filasEmpresas } from './filas'
 import { sinResultados } from './sin-resultados'
@@ -18,14 +19,14 @@ export async function totales() {
   return (await leerIndice()).totales
 }
 
-export async function ultimas(cantidad: number): Promise<Resumen[]> {
-  return (await leerIndice()).brechas.slice(0, cantidad)
+export async function ultimas(cantidad: number, ca = false): Promise<Resumen[]> {
+  return (await leerIndice(ca)).brechas.slice(0, cantidad)
 }
 
 /** Las de mayor riesgo del último mes. Con el mismo riesgo, primero la más reciente. */
-export async function masGraves(): Promise<Resumen[]> {
+export async function masGraves(ca = false): Promise<Resumen[]> {
   const desde = new Date(Date.now() - graves.dias * 864e5).toISOString().slice(0, 10)
-  const { brechas } = await leerIndice()
+  const { brechas } = await leerIndice(ca)
   const [primero, segundo] = graves.riesgos
   const mayores: Entrada[] = []
   const siguientes: Entrada[] = []
@@ -58,30 +59,36 @@ export async function sectores() {
 /** Los enlaces a las listas de cada año, riesgo y sector, con lo que hay en ellas. Sin las vacías. */
 const gruposPorIndice = new WeakMap<Indice, Map<Vista, ReturnType<typeof agrupar>>>()
 
-export async function facetas(vista: Vista) {
-  const idx = await leerIndice()
+export async function facetas(vista: Vista, ca = false) {
+  const idx = await leerIndice(ca)
   let vistas = gruposPorIndice.get(idx)
   if (!vistas) gruposPorIndice.set(idx, (vistas = new Map()))
   let grupos = vistas.get(vista)
-  if (!grupos) vistas.set(vista, (grupos = agrupar(idx, vista)))
+  if (!grupos) vistas.set(vista, (grupos = agrupar(idx, vista, ca)))
   return grupos
 }
 
-function agrupar(idx: Indice, vista: Vista) {
+function agrupar(idx: Indice, vista: Vista, ca: boolean) {
+  const t = elegirIdioma(ca)
   const porRiesgo = Map.groupBy(idx.brechas, (b) => b.riesgo)
   const repetidas = idx.reiteradas()
   const enlace = (texto: string, filtros: Filtros, brechas: Entrada[] = []) => ({
     texto,
-    href: ruta(vista, filtros),
+    href: ruta(vista, filtros, ca),
     total: contar(brechas)[vista],
   })
   const grupos = {
-    Año: idx.anios().map((anio) => enlace(anio, { anio }, idx.porAnio().get(anio))),
-    Riesgo: riesgos.map((riesgo) => enlace(riesgo, { riesgo }, porRiesgo.get(riesgo))),
-    Sector: idx.sectores().map((s) => enlace(s, { sector: claveSector(s) }, idx.porSector().get(s))),
+    [t('Año', 'Any')]: idx.anios().map((anio) => enlace(anio, { anio }, idx.porAnio().get(anio))),
+    [t('Riesgo', 'Risc')]: riesgos.map((riesgo) =>
+      enlace(nivel(riesgo, ca), { riesgo }, porRiesgo.get(riesgo)),
+    ),
+    Sector: idx
+      .sectores()
+      .map((s) => enlace(sectorLocal(s, ca), { sector: claveSector(s) }, idx.porSector().get(s)))
+      .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
     Historial: [
       enlace(
-        'Con más de una brecha',
+        t('Con más de una brecha', 'Amb més d’una bretxa'),
         { reiteradas: true },
         idx.brechas.filter((b) => repetidas.has(b.empresa)),
       ),
@@ -108,15 +115,11 @@ function textoDe(b: Entrada) {
   return texto
 }
 
-export async function filtrar({
-  anio,
-  riesgo,
-  sector: clave,
-  reiteradas,
-  q,
-  orden,
-}: Filtros): Promise<Entrada[]> {
-  const idx = await leerIndice()
+export async function filtrar(
+  { anio, riesgo, sector: clave, reiteradas, q, orden }: Filtros,
+  ca = false,
+): Promise<Entrada[]> {
+  const idx = await leerIndice(ca)
   const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
   if (clave && !sector) return []
@@ -135,32 +138,32 @@ export async function filtrar({
 }
 
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */
-export async function empresas(): Promise<Empresa[]> {
-  return (await leerIndice()).empresasOrdenadas()
+export async function empresas(ca = false): Promise<Empresa[]> {
+  return (await leerIndice(ca)).empresasOrdenadas()
 }
 
 // Las respuestas completas y parciales comparten las mismas filas y recuentos.
-export async function listado(vista: Vista, filtros: Filtros) {
-  const [brechas, listaSectores] = await Promise.all([filtrar(filtros), sectores()])
+export async function listado(vista: Vista, filtros: Filtros, ca = false) {
+  const [brechas, listaSectores] = await Promise.all([filtrar(filtros, ca), sectores()])
   const recuento = contar(brechas)
-  const textos = textosListado(vista, filtros, listaSectores, recuento)
+  const textos = textosListado(vista, filtros, listaSectores, recuento, ca)
   let entidades: Empresa[] = []
   let resultados: string
   if (!recuento[vista]) {
-    const todas = await empresas()
+    const todas = await empresas(ca)
     const sinFiltros =
       filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
-        ? (await filtrar({ q: filtros.q })).length
+        ? (await filtrar({ q: filtros.q }, ca)).length
         : brechas.length
-    resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento)
+    resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca)
   } else if (vista === 'brechas') {
-    resultados = filasBrechas(brechas, filtros)
+    resultados = filasBrechas(brechas, filtros, 6, ca)
   } else {
     const ids = new Set(brechas.map((b) => b.empresa))
-    entidades = (await empresas()).filter(
+    entidades = (await empresas(ca)).filter(
       (e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'),
     )
-    resultados = filasEmpresas(entidades, vista)
+    resultados = filasEmpresas(entidades, vista, ca)
   }
   return {
     ...textos,

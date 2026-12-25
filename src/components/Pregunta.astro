@@ -1,8 +1,11 @@
 ---
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import { asuntoSupresion, correo, modeloAepd, modeloSupresion, solicitud, supresion } from '../data/pregunta'
+import { asuntoCa, asuntoSupresionCa, asuntoSupresion, correo, modeloAepd, modeloSupresion, solicitud, supresion } from '../data/pregunta'
+import { aEntitat } from '../data/textos'
+import { idioma } from '../data/idioma'
 
+const { ca, t } = idioma(Astro.url)
 interface Props {
   nombre?: string
   /** Correo de protección de datos de la entidad, si lo conocemos. */
@@ -11,68 +14,81 @@ interface Props {
   aviso?: string
 }
 const { nombre, privacidad, aviso } = Astro.props
-const texto = solicitud(nombre, aviso)
-const textoSupresion = supresion(nombre, aviso)
+const texto = solicitud(nombre, aviso, ca)
+const textoSupresion = supresion(nombre, aviso, ca)
 ---
 
 <section class="pregunta" id="preguntar" aria-labelledby="preguntar-titulo">
-  <h2 id="preguntar-titulo">Pregunta {nombre ? `a ${nombre}` : 'a la empresa'} qué tiene de ti</h2>
+  <h2 id="preguntar-titulo">{ca ? `Pregunta ${nombre ? aEntitat(nombre) : 'a l’empresa'} quines dades teves té` : `Pregunta a ${nombre ?? 'la empresa'} qué tiene de ti`}</h2>
   <p>
-    Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. Si te
-    ha afectado, también qué consecuencias puede tener y qué ha hecho para reducirlas. La respuesta es
-    gratis y, por norma general, debe llegar en un mes.
+    {t(
+      'Tienes derecho a saber qué datos tuyos guarda, para qué los usa y si una brecha te ha afectado. Si te ha afectado, también qué consecuencias puede tener y qué ha hecho para reducirlas. La respuesta es gratis y, por norma general, debe llegar en un mes.',
+      'Tens dret a saber quines dades teves conserva, per a què les fa servir i si t’ha afectat una bretxa. Si t’ha afectat, també tens dret a saber quines conseqüències pot tenir i què ha fet per reduir-les. La resposta és gratuïta i, per norma general, ha d’arribar en un mes.',
+    )}
   </p>
   <div class="botones">
     {privacidad && (
-      <a class="boton" href={correo(privacidad, texto)}>
-        <Icon name="mail" size={17} /> Escribir a {privacidad}
+      <a class="boton" href={correo(privacidad, texto, ca ? asuntoCa : undefined)}>
+        <Icon name="mail" size={17} /> {t('Escribir a', 'Escriu a')} {privacidad}
       </a>
     )}
     <button class:list={['boton', privacidad && 'secundario']} type="button" data-copiar="solicitud" hidden>
-      Copiar el texto
+      {t('Copiar el texto', 'Copia el text')}
     </button>
   </div>
   {!privacidad && (
     <p class="nota">
-      {nombre ? 'No tenemos el correo de su responsable de protección de datos.' : ''} Busca el correo en
-      la política de privacidad de su web. Suele empezar por «dpd», «dpo», «privacidad» o «protección de
-      datos».
+      {nombre && t(
+        'No tenemos el correo de su responsable de protección de datos. ',
+        'No tenim el correu del seu responsable de protecció de dades. ',
+      )}
+      {t('Busca el correo en la política de privacidad de su web. Suele empezar por «dpd», «dpo», «privacidad» o «protección de datos».',
+        'Busca el correu a la política de privacitat del seu web. Sol començar per «dpd», «dpo», «privacitat» o «protecció de dades».')}
     </p>
   )}
   <details>
-    <summary>Ver el texto</summary>
+    <summary>{t('Ver el texto', 'Mostra el text')}</summary>
     <pre id="solicitud">{texto}</pre>
   </details>
   <p class="nota">
-    Es un resumen del <Externo href={modeloAepd}>modelo de la AEPD</Externo>. Escribe desde el correo con
-    el que te conoce la empresa y pon tu nombre antes de enviarlo. No mandes una copia de tu DNI si no te
-    la pide con un motivo. Si no contesta en un mes, puedes{' '}
-    <Externo href="https://sedeaepd.gob.es/">reclamar ante la AEPD</Externo>.
-    Si es una administración de Cataluña, Andalucía o País Vasco, reclama ante la autoridad{' '}
+    {t('Es un resumen del', 'És un resum del')} <Externo href={modeloAepd}>{t('modelo de la AEPD', 'model de l’AEPD')}</Externo>. {t(
+      'Escribe desde el correo con el que te conoce la empresa y pon tu nombre antes de enviarlo. No mandes una copia de tu DNI si no te la pide con un motivo. Si no contesta en un mes, puedes',
+      'Escriu des de l’adreça que coneix l’empresa i posa-hi el teu nom abans d’enviar el missatge. No enviïs una còpia del DNI si no te la demana amb un motiu. Si no respon en un mes, pots',
+    )}{' '}
+    <Externo href="https://sedeaepd.gob.es/">{t('reclamar ante la AEPD', 'reclamar a l’AEPD')}</Externo>.{' '}
+    {t(
+      'Si es una administración de Cataluña, Andalucía o País Vasco, reclama ante la autoridad',
+      'Si és una administració de Catalunya, Andalusia o el País Basc, reclama a l’autoritat',
+    )}{' '}
     <Externo href="https://www.apdcat.cat/es/persones/reclama-i-denuncia">catalana</Externo>,{' '}
-    <Externo href="https://www.ctpdandalucia.es/area-de-proteccion-de-datos/reclamaciones-ante-el-consejo-por-vulneracion-la-normativa-proteccion-datos-personales">andaluza</Externo>{' '}
-    o <Externo href="https://www.avpd.eus/avpd-como-reclamar/webavpd01-content/es/">vasca</Externo>.
+    <Externo href="https://www.ctpdandalucia.es/area-de-proteccion-de-datos/reclamaciones-ante-el-consejo-por-vulneracion-la-normativa-proteccion-datos-personales">{t('andaluza', 'andalusa')}</Externo>{' '}
+    o <Externo href="https://www.avpd.eus/avpd-como-reclamar/webavpd01-content/es/">{t('vasca', 'basca')}</Externo>.
   </p>
 
-  <h3>Si ya no eres cliente, pide que borren tus datos</h3>
+  <h3>{t(
+    'Si ya no eres cliente, pide que borren tus datos',
+    'Si ja no ets client, demana que esborrin les teves dades',
+  )}</h3>
   <p>
-    Si ya no los necesita, tiene que borrarlos. Si la ley le obliga a guardar alguno, como las facturas,
-    debe decirte cuál y bloquearlo para que nadie lo use mientras tanto.
+    {t('Si ya no los necesita, tiene que borrarlos. Si la ley le obliga a guardar alguno, como las facturas, debe decirte cuál y bloquearlo para que nadie lo use mientras tanto.',
+      'Si ja no les necessita, les ha d’esborrar. Si la llei l’obliga a conservar alguna dada, com les factures, t’ha de dir quina i bloquejar-la perquè ningú no la faci servir mentrestant.')}
   </p>
   <div class="botones">
     {privacidad && (
-      <a class="boton secundario" href={correo(privacidad, textoSupresion, asuntoSupresion)}>
-        <Icon name="mail" size={17} /> Pedir que borren mis datos
+      <a class="boton secundario" href={correo(privacidad, textoSupresion, ca ? asuntoSupresionCa : asuntoSupresion)}>
+        <Icon name="mail" size={17} /> {t('Pedir que borren mis datos', 'Demana que esborrin les meves dades')}
       </a>
     )}
-    <button class="boton secundario" type="button" data-copiar="supresion" hidden>Copiar el texto</button>
+    <button class="boton secundario" type="button" data-copiar="supresion" hidden>{t('Copiar el texto', 'Copia el text')}</button>
   </div>
   <details>
-    <summary>Ver el texto</summary>
+    <summary>{t('Ver el texto', 'Mostra el text')}</summary>
     <pre id="supresion">{textoSupresion}</pre>
   </details>
   <p class="nota">
-    Es un resumen del <Externo href={modeloSupresion}>modelo de la AEPD</Externo>. Si sigues siendo cliente,
-    primero tendrás que darte de baja.
+    {t('Es un resumen del', 'És un resum del')} <Externo href={modeloSupresion}>{t('modelo de la AEPD', 'model de l’AEPD')}</Externo>. {t(
+      'Si sigues siendo cliente, primero tendrás que darte de baja.',
+      'Si encara ets client, primer t’hauràs de donar de baixa.',
+    )}
   </p>
 </section>

@@ -1,7 +1,10 @@
 ---
 import { numero, porcentaje, type Tabla } from '../data/aepd'
+import { etiquetaAepd } from '../data/aepd-ca'
 import { ciudades, regiones } from '../data/mapa'
+import { idioma } from '../data/idioma'
 
+const { ca, t } = idioma(Astro.url)
 interface Props {
   datos: Tabla
   total: number
@@ -25,7 +28,7 @@ const color = (valor: number) => {
 <div class="mapa-caja" aria-hidden="true">
   <svg class="mapa" viewBox="0 0 510 420">
     <path class="marco-canarias" d="M8 346h122v60" />
-    <text class="etiqueta-mapa" x="12" y="339">Canarias</text>
+    <text class="etiqueta-mapa" x="12" y="339">{t('Canarias', 'Canàries')}</text>
     {regiones.map(({ nombre, d, x, y }) => {
       const valor = datos[nombre] ?? 0
       return (
@@ -33,7 +36,7 @@ const color = (valor: number) => {
           class="region"
           d={d}
           fill={color(valor)}
-          data-region={nombre}
+          data-region={etiquetaAepd(nombre, ca)}
           data-v={numero(valor)}
           data-n={valor}
           data-p={porcentaje(valor, total)}
@@ -47,7 +50,7 @@ const color = (valor: number) => {
       return (
         <g
           class="region ciudad"
-          data-region={nombre}
+          data-region={etiquetaAepd(nombre, ca)}
           data-v={numero(valor)}
           data-n={valor}
           data-p={porcentaje(valor, total)}

@@ -1,17 +1,24 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
+import { idioma } from '../data/idioma'
+
+export const prerender = false
+const { t, enlace } = idioma({ pathname: Astro.originPathname })
 ---
 
 <Layout
-  title="Página no encontrada"
-  description="No encontramos esta página en el registro de brechas."
+  title={t('Página no encontrada', 'Pàgina no trobada')}
+  description={t(
+    'No encontramos esta página en el registro de brechas.',
+    'No trobem aquesta pàgina al registre de bretxes.',
+  )}
   noindex
 >
   <article>
-    <h1>Página no encontrada</h1>
+    <h1>{t('Página no encontrada', 'Pàgina no trobada')}</h1>
     <p>
-      <a href="/">Volver al registro de brechas</a>
+      <a href={enlace('/')}>{t('Volver al registro de brechas', 'Torna al registre de bretxes')}</a>
     </p>
   </article>
 </Layout>

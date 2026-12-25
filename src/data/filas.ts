@@ -1,4 +1,5 @@
-import { cabecera, type Filtros } from './filtros'
+import { cabecera, ruta, sustantivo, vistas, type Filtros, type Recuento, type Vista } from './filtros'
+import { elegirIdioma, nivel, localizar } from './idioma'
 import { esc } from './html'
 import {
   fecha,
@@ -22,7 +23,19 @@ const logoHtml = (id: string, inmediata: boolean) => {
   return `<img src="${esc(src)}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt="">`
 }
 
-function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolean })[]) {
+export function pestanas(actual: Vista, filtros: Filtros, recuento: Recuento, ca: boolean) {
+  return vistas
+    .map((vista) => {
+      const url = ruta(vista, vista === 'brechas' ? filtros : { ...filtros, orden: undefined }, ca)
+      const nombre = sustantivo(vista, ca)
+      const texto = nombre[0].toUpperCase() + nombre.slice(1)
+      return `<a href="${esc(url)}"${vista === actual ? ' aria-current="true"' : ''}>${texto} <span>${recuento[vista]}</span></a>`
+    })
+    .join('')
+}
+
+function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolean })[], ca: boolean) {
+  const t = elegirIdioma(ca)
   let pendiente = false
   let ibex = false
   let publica = false
@@ -37,23 +50,28 @@ function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolea
     if (pendiente && ibex && publica && factura && participada) break
   }
   const items: [string, string][] = []
-  if (pendiente) items.push(['pendiente', 'Alcance por confirmar'])
+  if (pendiente) items.push(['pendiente', t('Alcance por confirmar', 'Abast per confirmar')])
   if (ibex) items.push(['ibex', 'IBEX 35'])
-  if (publica) items.push(['publica', 'Sector público'])
+  if (publica) items.push(['publica', t('Sector público', 'Sector públic')])
   if (factura) items.push(['factura', 'Factura +1.000 M€'])
-  if (participada) items.push(['participada', 'Participación pública'])
+  if (participada) items.push(['participada', t('Participación pública', 'Participació pública')])
   if (!items.length) return ''
   return `<ul class="leyenda-lista" aria-hidden="true">${items
     .map(([clase, texto]) => `<li>${iconoUse(clase, 15)}${texto}</li>`)
     .join('')}</ul>`
 }
 
-function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfirmar: boolean) {
+function etiquetasIconosHtml(
+  empresa: Distintivos & { nombre: string },
+  porConfirmar: boolean,
+  ca: boolean,
+) {
+  const t = elegirIdioma(ca)
   const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
   const partes: string[] = []
   if (porConfirmar)
     partes.push(
-      `<span class="icono pendiente" role="img" aria-label="Alcance por confirmar">${iconoUse('pendiente', 17)}</span>`,
+      `<span class="icono pendiente" role="img" aria-label="${t('Alcance por confirmar', 'Abast per confirmar')}">${iconoUse('pendiente', 17)}</span>`,
     )
   if (ibex35) {
     if (ibex35 === nombre)
@@ -61,7 +79,12 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
         `<span class="icono ibex-propia" role="img" aria-label="IBEX 35">${iconoUse('ibex', 17)}</span>`,
       )
     else {
-      const d = esc(`Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`)
+      const d = esc(
+        t(
+          `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
+          `Pertany al grup ${ibex35}, que forma part de l’IBEX 35`,
+        ),
+      )
       partes.push(
         `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('ibex', 17)}</span>`,
       )
@@ -69,7 +92,7 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
   }
   if (publica) {
     const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
-    const label = publica === 'empresa' ? 'Empresa pública' : 'Organismo público'
+    const label = publica === 'empresa' ? 'Empresa pública' : t('Organismo público', 'Organisme públic')
     partes.push(
       `<span class="icono ${fija}" role="img" aria-label="${label}">${iconoUse('publica', 17)}</span>`,
     )
@@ -79,7 +102,7 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
       `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
     )
   if (participacion_publica) {
-    const d = esc('Participación pública: ' + participacion_publica)
+    const d = esc(t('Participación pública: ', 'Participació pública: ') + participacion_publica)
     partes.push(
       `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('participada', 17)}</span>`,
     )
@@ -89,33 +112,38 @@ function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfi
 
 // Solo se reutilizan las filas de datos inmutables, nunca la consulta ni los filtros.
 // Al cambiar el índice (en el Worker o el navegador) se liberan sus entradas.
-const diferidas = new WeakMap<Caso | Empresa, string>()
+const diferidas = {
+  es: new WeakMap<Caso | Empresa, string>(),
+  ca: new WeakMap<Caso | Empresa, string>(),
+}
 
-function fila(dato: Caso | Empresa, inmediata: boolean) {
+function fila(dato: Caso | Empresa, inmediata: boolean, ca: boolean) {
+  const cache = ca ? diferidas.ca : diferidas.es
   if (!inmediata) {
-    const guardada = diferidas.get(dato)
+    const guardada = cache.get(dato)
     if (guardada) return guardada
   }
   const caso = 'empresa' in dato
   const logo = logoHtml(caso ? dato.empresa : dato.id, inmediata)
-  const etiquetas = etiquetasIconosHtml(dato, caso && !!dato.revisar)
+  const etiquetas = etiquetasIconosHtml(dato, caso && !!dato.revisar, ca)
   const nombre = `<strong>${logo}<span class="nombre">${esc(dato.nombre)}${etiquetas ? ' ' + etiquetas : ''}</span></strong>`
   const dia = caso ? dato.fecha : dato.ultima
-  const tiempo = `<time datetime="${esc(dia)}">${fecha(dia, true)}</time>`
+  const tiempo = `<time datetime="${esc(dia)}">${fecha(dia, true, ca)}</time>`
   const html = caso
-    ? `<a class="row grid" href="/brecha/${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(dato.riesgo)}</span></a>`
-    : `<a class="row grid" href="/empresa/${esc(dato.id)}/">${nombre}<span>${Number(dato.brechas)}</span>${tiempo}</a>`
-  if (!inmediata) diferidas.set(dato, html)
+    ? `<a class="row grid" href="${localizar('/brecha/', ca)}${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(nivel(dato.riesgo, ca))}</span></a>`
+    : `<a class="row grid" href="${localizar('/empresa/', ca)}${esc(dato.id)}/">${nombre}<span>${Number(dato.brechas)}</span>${tiempo}</a>`
+  if (!inmediata) cache.set(dato, html)
   return html
 }
 
-export function filasBrechas(brechas: Caso[], filtros: Filtros = {}, inmediatas = 6) {
-  const filas = brechas.map((b, i) => fila(b, i < inmediatas)).join('')
-  return `<div id="brechas">${leyendaHtml(brechas)}${cabecera(filtros)}${filas}</div>`
+export function filasBrechas(brechas: Caso[], filtros: Filtros = {}, inmediatas = 6, ca = false) {
+  const filas = brechas.map((b, i) => fila(b, i < inmediatas, ca)).join('')
+  return `<div id="brechas">${leyendaHtml(brechas, ca)}${cabecera(filtros, ca)}${filas}</div>`
 }
 
-export function filasEmpresas(empresas: Empresa[], vista: 'empresas' | 'instituciones') {
-  const filas = empresas.map((e, i) => fila(e, i < 6)).join('')
-  const entidad = vista === 'empresas' ? 'Empresa' : 'Institución'
-  return `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>${entidad}</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
+export function filasEmpresas(empresas: Empresa[], vista: 'empresas' | 'instituciones', ca = false) {
+  const t = elegirIdioma(ca)
+  const filas = empresas.map((e, i) => fila(e, i < 6, ca)).join('')
+  const entidad = vista === 'empresas' ? 'Empresa' : t('Institución', 'Institució')
+  return `<div id="empresas">${leyendaHtml(empresas, ca)}<div class="head grid"><span>${entidad}</span><span>${t('Brechas', 'Bretxes')}</span><span>${t('Último aviso', 'Darrer avís')}</span></div>${filas}</div>`
 }

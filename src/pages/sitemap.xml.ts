@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
 import cve from '../data/cve.json'
 import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
+import { enCa } from '../data/idioma'
 import { datos, datosConGuia } from '../data/guias'
 import { revisionGuias } from '../data/guias-textos'
 
@@ -55,10 +56,12 @@ export const GET: APIRoute = ({ site }) => {
     ...brechas.map((b): [string, string] => [`/brecha/${b.slug}/`, b.revision]),
   ]
   const origin = site!.origin
-  const urls = paths.map(
-    ([path, fecha]) =>
-      `<url><loc>${origin}${path}</loc>${fecha ? `<lastmod>${fecha}</lastmod>` : ''}</url>`,
-  )
+  const urls = paths
+    .flatMap(([path, fecha]) => [path, enCa(path)].map((url) => [url, fecha]))
+    .map(
+      ([path, fecha]) =>
+        `<url><loc>${origin}${path}</loc>${fecha ? `<lastmod>${fecha}</lastmod>` : ''}</url>`,
+    )
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

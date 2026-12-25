@@ -6,7 +6,9 @@ import '../styles/ayuda.css'
 import '../styles/registros.css'
 import Icon from '../components/Icon.astro'
 import Logo from '../components/Logo.astro'
+import { idioma } from '../data/idioma'
 
+const { t, enlace } = idioma(Astro.url)
 export const prerender = true
 
 const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
@@ -21,39 +23,49 @@ const sugeridas = empresas
 ---
 
 <Layout
-  title="Mis empresas: qué datos tuyos se pueden cruzar"
-  description="Marca las empresas de las que eres cliente y mira sus brechas, qué datos se expusieron y qué hacer. La lista se guarda solo en tu dispositivo."
+  title={t('Mis empresas: qué datos tuyos se pueden cruzar', 'Les meves empreses i les dades que es poden creuar')}
+  description={t(
+    'Marca las empresas de las que eres cliente y mira sus brechas, qué datos se expusieron y qué hacer. La lista se guarda solo en tu dispositivo.',
+    'Marca les empreses de les quals ets client i consulta’n les bretxes, quines dades es van exposar i què pots fer. La llista només es desa al teu dispositiu.',
+  )}
 >
   <div class="cifras registros">
-    <a class="back" href="/">
+    <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      Portada
+      {t('Portada', 'Inici')}
     </a>
-    <h1>Mis empresas</h1>
+    <h1>{t('Mis empresas', 'Les meves empreses')}</h1>
     <p class="entradilla">
-      Marca de cuáles eres o has sido cliente y mira qué datos tuyos se pueden juntar.
+      {t(
+        'Marca de cuáles eres o has sido cliente y mira qué datos tuyos se pueden juntar.',
+        'Marca de quines empreses ets o has estat client i mira quines dades teves es poden combinar.',
+      )}
     </p>
     <p class="local">
       <Icon name="risk" />
       <span>
-        <strong>Tu lista se guarda solo en este dispositivo y no se envía a Internet.</strong> No la
-        recibimos ni podemos verla. <a href="/criterios/#mis-empresas">Cómo funciona</a>.
+        <strong>{t(
+          'Tu lista se guarda solo en este dispositivo y no se envía a Internet.',
+          'La llista només es desa en aquest dispositiu i no s’envia a Internet.',
+        )}</strong> {t('No la recibimos ni podemos verla.', 'No la rebem ni la podem veure.')} <a href={enlace('/criterios/#mis-empresas')}>{t('Cómo funciona', 'Com funciona')}</a>.
       </span>
     </p>
     <noscript>
       <p class="aviso">
-        Esta página necesita JavaScript, porque tu lista no sale del navegador. También puedes buscar cada
-        empresa en <a href="/empresas/">el registro</a>.
+        {t(
+          'Esta página necesita JavaScript, porque tu lista no sale del navegador. También puedes buscar cada empresa en',
+          'Aquesta pàgina necessita JavaScript perquè la llista no surt del navegador. També pots buscar cada empresa',
+        )} <a href={enlace('/empresas/')}>{t('el registro', 'al registre')}</a>.
       </p>
     </noscript>
     <div id="mias" hidden>
       <form id="anadir" role="search">
-        <label for="empresa">Añade una empresa</label>
+        <label for="empresa">{t('Añade una empresa', 'Afegeix una empresa')}</label>
         <input
           id="empresa"
           maxlength="100"
           type="search"
-          placeholder="Escribe su nombre"
+          placeholder={t('Escribe su nombre', 'Escriu-ne el nom')}
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
@@ -64,8 +76,11 @@ const sugeridas = empresas
         <p id="estado" class="aclaracion" role="status"></p>
       </form>
       <section id="sugeridas" aria-labelledby="sugeridas-titulo" hidden>
-        <h2 id="sugeridas-titulo">Empieza por aquí</h2>
-        <p class="aclaracion">Son las empresas con más brechas en el registro.</p>
+        <h2 id="sugeridas-titulo">{t('Empieza por aquí', 'Comença per aquí')}</h2>
+        <p class="aclaracion">{t(
+          'Son las empresas con más brechas en el registro.',
+          'Són les empreses amb més bretxes al registre.',
+        )}</p>
         <ul class="elegir">
           {sugeridas.map(({ id, nombre }) => (
             <li>
@@ -80,34 +95,39 @@ const sugeridas = empresas
       <div id="lista" hidden>
         <section aria-labelledby="tuyas">
           <div class="tuyas">
-            <h2 id="tuyas" tabindex="-1">Tu lista</h2>
-            <button id="vaciar" class="enlace" type="button">Borrar la lista</button>
+            <h2 id="tuyas" tabindex="-1">{t('Tu lista', 'La teva llista')}</h2>
+            <button id="vaciar" class="enlace" type="button">{t('Borrar la lista', 'Esborra la llista')}</button>
           </div>
           <ul id="marcadas" class="elegir"></ul>
         </section>
         <section aria-labelledby="circulan">
-          <h2 id="circulan">Lo que se puede saber de ti</h2>
+          <h2 id="circulan">{t('Lo que se puede saber de ti', 'Què es pot saber de tu')}</h2>
           <p class="cruce"><strong id="cuantos"></strong> <span id="de-donde"></span></p>
           <ul id="circulando" class="datos-cruzados"></ul>
-          <p id="matiz" class="aclaracion">Pudieron exponerse. Solo cada empresa puede confirmarte si te afecta.</p>
+          <p id="matiz" class="aclaracion">{t(
+            'Pudieron exponerse. Solo cada empresa puede confirmarte si te afecta.',
+            'Aquestes dades es podrien haver exposat. Només cada empresa et pot confirmar si t’afecta.',
+          )}</p>
           <p id="sin-detalle" class="aclaracion" hidden></p>
         </section>
         <section aria-labelledby="suyas">
-          <h2 id="suyas">Sus brechas</h2>
+          <h2 id="suyas">{t('Sus brechas', 'Les seves bretxes')}</h2>
           <ol id="casos" class="filas"></ol>
         </section>
         <section aria-labelledby="preguntales">
-          <h2 id="preguntales">Pregúntales qué tienen de ti</h2>
+          <h2 id="preguntales">{t('Pregúntales qué tienen de ti', 'Pregunta’ls quines dades teves tenen')}</h2>
           <p class="aclaracion">
-            Es tu derecho. Te damos el correo ya escrito.
+            {t('Es tu derecho. Te damos el correo ya escrito.', 'Hi tens dret. Et donem el correu ja redactat.')}
           </p>
           <ul id="preguntas" class="elegir"></ul>
         </section>
       </div>
     </div>
     <p class="note">
-      El registro es parcial. Que una empresa no aparezca, o aparezca sin un dato, no significa que nunca
-      lo haya perdido. Si falta una brecha, <a href="/avisar/">avísanos</a>.
+      {t(
+        'El registro es parcial. Que una empresa no aparezca, o aparezca sin un dato, no significa que nunca lo haya perdido. Si falta una brecha,',
+        'El registre és parcial. Si una empresa no hi apareix o hi apareix sense una dada, això no vol dir que no l’hagi perduda mai. Si hi falta una bretxa,',
+      )} <a href={enlace('/avisar/')}>{t('avísanos', 'avisa’ns')}</a>.
     </p>
   </div>
   <script src="../mis-empresas.ts"></script>

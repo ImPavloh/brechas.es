@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
+import { traducirRegistro } from './scripts/traducciones.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
@@ -11,6 +12,7 @@ import { normalizar } from './src/data/busqueda.ts'
 import { detallar } from './src/data/detalle.ts'
 import { leerDatos } from './src/data/guias.ts'
 import { rutaMosaico } from './src/data/mosaico.ts'
+import { enCa } from './src/data/idioma.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hash = (codigo) => 'sha256-' + createHash('sha256').update(codigo).digest('base64')
@@ -34,82 +36,90 @@ function registroEstaticoPlugin() {
     load(origen) {
       if (origen !== resuelto) return
       if (!cache) {
-        const {
-          brechas: brechasRaw,
-          empresas: empresasRaw,
-          fuentes: fuentesRaw,
-          origenes,
-          sanciones,
-          certificaciones,
-        } = registroDelBuild()
-        const sancionPorSlug = new Map(sanciones.map((s) => [s.empresa + '-' + s.fecha, s]))
-        const certificacionesPorSlug = Map.groupBy(certificaciones, (c) => c.empresa + '-' + c.fecha)
-        const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
-        const fuentesPorSlug = new Map()
-        for (const f of fuentesRaw) {
-          const k = f.empresa + '-' + f.fecha
-          let lista = fuentesPorSlug.get(k)
-          if (!lista) fuentesPorSlug.set(k, (lista = []))
-          lista.push([f.titulo, f.url])
-        }
-        const brechas = brechasRaw.map((b) => {
-          const e = entidades.get(b.empresa)
-          const s = b.empresa + '-' + b.fecha
-          return {
-            empresa: b.empresa,
-            nombre: e.nombre,
-            sector: e.sector,
-            ibex35: e.ibex35,
-            gran_empresa: e.gran_empresa,
-            publica: e.publica,
-            participacion_publica: e.participacion_publica,
-            fecha: b.fecha,
-            fechaMs: Date.parse(b.fecha),
-            alta: b.alta,
-            riesgo: b.riesgo,
-            resumen: b.resumen,
-            titulo: b.titulo,
-            hechos: b.hechos,
-            datos: b.datos,
-            respuesta: b.respuesta,
-            consejo: b.consejo,
-            revision: b.revision,
-            revisar: b.revisar,
-            expuestos: leerDatos(b.expuestos),
-            incidente: b.incidente,
-            deteccion: b.deteccion,
-            aviso: b.aviso ?? b.fecha,
-            origen: b.origen,
-            proveedor_anonimo: b.proveedor_anonimo,
-            privacidad: e.privacidad,
-            sancion: sancionPorSlug.get(s) ?? null,
-            certificaciones: certificacionesPorSlug.get(s) ?? [],
-            slug: s,
-            fuentes: fuentesPorSlug.get(s) ?? [],
+        const preparar = (registro) => {
+          const {
+            brechas: brechasRaw,
+            empresas: empresasRaw,
+            fuentes: fuentesRaw,
+            origenes,
+            sanciones,
+            certificaciones,
+          } = registro
+          const sancionPorSlug = new Map(sanciones.map((s) => [s.empresa + '-' + s.fecha, s]))
+          const certificacionesPorSlug = Map.groupBy(certificaciones, (c) => c.empresa + '-' + c.fecha)
+          const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
+          const fuentesPorSlug = new Map()
+          for (const f of fuentesRaw) {
+            const k = f.empresa + '-' + f.fecha
+            let lista = fuentesPorSlug.get(k)
+            if (!lista) fuentesPorSlug.set(k, (lista = []))
+            lista.push([f.titulo, f.url])
           }
-        })
-        const indiceEmpresa = new Map(empresasRaw.map((e, i) => [e.id, i]))
-        const registroCliente = {
-          e: empresasRaw.map((e) => [
-            e.id,
-            e.nombre,
-            e.ibex35,
-            e.gran_empresa,
-            e.publica,
-            e.participacion_publica,
-            e.sector,
-          ]),
-          b: brechas.map((b) => [
-            indiceEmpresa.get(b.empresa),
-            b.fecha,
-            riesgos.indexOf(b.riesgo),
-            b.resumen,
-            normalizar(b.datos + ' ' + b.titulo),
-            b.revisar ? 1 : 0,
-            detallar(b.datos, b.expuestos),
-          ]),
+          const brechas = brechasRaw.map((b, i) => {
+            const e = entidades.get(b.empresa)
+            const s = b.empresa + '-' + b.fecha
+            return {
+              empresa: b.empresa,
+              nombre: e.nombre,
+              sector: e.sector,
+              ibex35: e.ibex35,
+              gran_empresa: e.gran_empresa,
+              publica: e.publica,
+              participacion_publica: e.participacion_publica,
+              fecha: b.fecha,
+              fechaMs: Date.parse(b.fecha),
+              alta: b.alta,
+              riesgo: b.riesgo,
+              resumen: b.resumen,
+              titulo: b.titulo,
+              hechos: b.hechos,
+              datos: b.datos,
+              datosOriginales: registroDelBuild().brechas[i].datos,
+              respuesta: b.respuesta,
+              consejo: b.consejo,
+              revision: b.revision,
+              revisar: b.revisar,
+              expuestos: leerDatos(b.expuestos),
+              incidente: b.incidente,
+              deteccion: b.deteccion,
+              aviso: b.aviso ?? b.fecha,
+              origen: b.origen,
+              proveedor_anonimo: b.proveedor_anonimo,
+              privacidad: e.privacidad,
+              sancion: sancionPorSlug.get(s) ?? null,
+              certificaciones: certificacionesPorSlug.get(s) ?? [],
+              slug: s,
+              fuentes: fuentesPorSlug.get(s) ?? [],
+            }
+          })
+          const indiceEmpresa = new Map(empresasRaw.map((e, i) => [e.id, i]))
+          const registroCliente = {
+            e: empresasRaw.map((e) => [
+              e.id,
+              e.nombre,
+              e.ibex35,
+              e.gran_empresa,
+              e.publica,
+              e.participacion_publica,
+              e.sector,
+            ]),
+            b: brechas.map((b) => [
+              indiceEmpresa.get(b.empresa),
+              b.fecha,
+              riesgos.indexOf(b.riesgo),
+              b.resumen,
+              normalizar(b.datos + ' ' + b.titulo),
+              b.revisar ? 1 : 0,
+              detallar(b.datosOriginales, b.expuestos),
+            ]),
+          }
+          return { brechas, empresas: empresasRaw, origenes, registroCliente }
         }
-        cache = `export const brechas = ${JSON.stringify(brechas)};\nexport const empresas = ${JSON.stringify(empresasRaw)};\nexport const origenes = ${JSON.stringify(origenes)};\nexport const registroCliente = ${JSON.stringify(registroCliente)};`
+        const original = registroDelBuild()
+        cache = `const es = ${JSON.stringify(preparar(original))};
+          const cat = ${JSON.stringify(preparar(traducirRegistro(original)))};
+          export const { brechas, empresas } = es;
+          export const registro = (ca) => ca ? cat : es;`
       }
       return cache
     },
@@ -148,13 +158,6 @@ function aepdPortadaPlugin() {
         mensual
           .filter(({ periodo }) => periodo.startsWith(year))
           .reduce((total, { valor }) => total + valor, 0)
-      const mesLargo = new Intl.DateTimeFormat('es-ES', {
-        timeZone: 'UTC',
-        month: 'long',
-        year: 'numeric',
-      })
-      const soloMes = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'long' })
-      const fechaDe = (m) => new Date(m + '-01T12:00:00Z')
       const year = ultimo.mes.slice(0, 4)
       const previo = String(Number(year) - 1)
       const totalActual = totalAnual(notificaciones, year)
@@ -162,14 +165,13 @@ function aepdPortadaPlugin() {
       const recibidas = ultimo.entrada.Recibidas
       const anterior = notificaciones.mensual.at(-2)
       const datos = {
-        mes: mesLargo.format(fechaDe(ultimo.mes)),
-        mesSolo: soloMes.format(fechaDe(ultimo.mes)),
+        mes: ultimo.mes,
         year,
         previo,
         url: ultimo.url,
         formulario: ultimo.entrada['Formulario en la sede electrónica'],
         recibidas,
-        anteriorMesSolo: soloMes.format(fechaDe(anterior.periodo)),
+        anterior: anterior.periodo,
         variacion: recibidas / anterior.valor - 1,
         totalPrevio,
         totalActual,
@@ -198,6 +200,23 @@ export default defineConfig({
   },
   session: false,
   integrations: [
+    // La misma plantilla sirve ambos idiomas, incluidos getStaticPaths y las rutas del Worker.
+    {
+      name: 'catala',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          for (const fichero of globSync('**/*.astro', { cwd: 'src/pages' })) {
+            const archivo = fichero.replaceAll('\\', '/')
+            if (archivo === '404.astro' || archivo.split('/').some((parte) => parte.startsWith('_')))
+              continue
+            const ruta = '/' + archivo.replace(/(?:^|\/)index\.astro$/, '').replace(/\.astro$/, '')
+            injectRoute({ pattern: enCa(ruta), entrypoint: './src/pages/' + archivo })
+          }
+          for (const archivo of ['rss.xml', 'datos/registro.json'])
+            injectRoute({ pattern: '/ca/' + archivo, entrypoint: './src/pages/' + archivo + '.ts' })
+        },
+      },
+    },
     {
       name: 'estilos',
       hooks: { 'astro:build:done': (salida) => estilos(salida, hash(codigoTema), versionBuild) },

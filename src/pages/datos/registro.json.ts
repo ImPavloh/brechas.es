@@ -1,8 +1,7 @@
-import { registroCliente } from 'virtual:registro-estatico'
+import type { APIRoute } from 'astro'
+import { esCa } from '../../data/idioma'
+import { registro } from 'virtual:registro-estatico'
 
 export const prerender = true
 
-const cuerpo = JSON.stringify(registroCliente)
-
-export const GET = () =>
-  new Response(cuerpo, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })
+export const GET: APIRoute = ({ url }) => Response.json(registro(esCa(url.pathname)).registroCliente)

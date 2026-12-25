@@ -1,9 +1,12 @@
 ---
+import { pestanas } from '../data/filas'
 import Icon from './Icon.astro'
 import { clave, claveSector, ruta, type Filtros, type Recuento, type Vista } from '../data/filtros'
 import type { IconName } from '../data/iconos'
 import { riesgos } from '../data/registro'
+import { idioma, nivel as traducirNivel, sectorLocal } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 interface Props {
   vista: Vista
   anios: string[]
@@ -30,58 +33,44 @@ const grupos: Grupo[] = [
   {
     id: 'year',
     name: 'anio',
-    titulo: 'Año',
+    titulo: t('Año', 'Any'),
     icono: 'calendar',
-    todos: 'Todos los años',
+    todos: t('Todos los años', 'Tots els anys'),
     elegido: anio ?? '',
     opciones: anios.map((a) => ({ valor: a, texto: a })),
   },
   {
     id: 'risk',
     name: 'riesgo',
-    titulo: 'Riesgo',
+    titulo: t('Riesgo', 'Risc'),
     icono: 'risk',
-    todos: 'Todos los riesgos',
+    todos: t('Todos los riesgos', 'Tots els riscos'),
     elegido: riesgo ? clave(riesgo) : '',
-    opciones: riesgos.map((r, i) => ({ valor: clave(r), texto: r, nivel: i })),
+    opciones: riesgos.map((r, i) => ({ valor: clave(r), texto: traducirNivel(r, ca), nivel: i })),
   },
   {
     id: 'sector',
     name: 'sector',
     titulo: 'Sector',
     icono: 'sector',
-    todos: 'Todos los sectores',
+    todos: t('Todos los sectores', 'Tots els sectors'),
     elegido: sector ?? '',
-    opciones: sectores.map((s) => ({ valor: claveSector(s), texto: s })),
+    opciones: sectores.map((s) => ({ valor: claveSector(s), texto: sectorLocal(s, ca) }))
+      .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
   },
 ]
 const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level' + o.nivel
 ---
 
-<form id="buscador" action={ruta(vista)}>
+<form id="buscador" action={enlace(ruta(vista))}>
   {orden && <input type="hidden" name="orden" value={orden} />}
   <div class="toolbar">
-    <nav id="vistas" aria-label="Vista del registro">
-      <a href={ruta('brechas', filtros)} aria-current={vista === 'brechas' ? 'true' : undefined}>
-        Brechas <span>{recuento.brechas}</span>
-      </a>
-      <a
-        href={ruta('empresas', { ...filtros, orden: undefined })}
-        aria-current={vista === 'empresas' ? 'true' : undefined}
-      >
-        Empresas <span>{recuento.empresas}</span>
-      </a>
-      <a
-        href={ruta('instituciones', { ...filtros, orden: undefined })}
-        aria-current={vista === 'instituciones' ? 'true' : undefined}
-      >
-        Instituciones <span>{recuento.instituciones}</span>
-      </a>
-    </nav>
+    <nav id="vistas" aria-label={t('Vista del registro', 'Vista del registre')}
+      set:html={pestanas(vista, filtros, recuento, ca)} />
     <div class="tools">
       <div class="search" role="search">
         <label for="buscar">
-          <span class="sr">Buscar empresa o dato</span>
+          <span class="sr">{t('Buscar empresa o dato', 'Cerca una empresa o una dada')}</span>
           <svg
             width="26"
             height="26"
@@ -104,13 +93,13 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
           type="search"
           value={q}
           maxlength="100"
-          placeholder="Buscar empresa o dato…"
+          placeholder={t('Buscar empresa o dato…', 'Cerca empresa o dada…')}
           aria-keyshortcuts="/"
           enterkeyhint="search"
           autocomplete="off"
         />
         <kbd aria-hidden="true">/</kbd>
-        <button type="button" id="borrar" aria-label="Borrar búsqueda">
+        <button type="button" id="borrar" aria-label={t('Borrar búsqueda', 'Esborra la cerca')}>
           <Icon name="close" />
         </button>
       </div>
@@ -122,15 +111,15 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
         aria-controls="filtros"
       >
         <Icon name="sliders" />
-        Filtros
+        {t('Filtros', 'Filtres')}
       </button>
     </div>
   </div>
   <div id="filtros" hidden={!activos}>
     {/* En el móvil el panel es una hoja que sube desde abajo: esta cabecera solo se ve ahí. */}
     <div class="cajon-cabecera">
-      <strong id="filtros-titulo">Filtros</strong>
-      <button type="button" id="cerrar-filtros" aria-label="Cerrar filtros">
+      <strong id="filtros-titulo">{t('Filtros', 'Filtres')}</strong>
+      <button type="button" id="cerrar-filtros" aria-label={t('Cerrar filtros', 'Tanca els filtres')}>
         <Icon name="close" />
       </button>
     </div>
@@ -142,7 +131,8 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
             <select id={g.id} name={g.name} aria-label={g.titulo}>
               <option value="">{g.todos}</option>
               {g.opciones.map((o) => (
-                <option class={nivel(o) || undefined} value={o.valor} selected={o.valor === g.elegido}>
+                <option class={nivel(o) || undefined} value={o.valor} selected={o.valor === g.elegido}
+                  data-clave={ca && g.id !== 'year' ? claveSector(o.texto) : undefined}>
                   {nivel(o) && <span class="nivel" aria-hidden="true" />}
                   {o.texto}
                 </option>
@@ -161,7 +151,7 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
           </span>
           <div class="chips" data-campo={g.id}>
             <button type="button" class="chip" data-valor="" aria-pressed={g.elegido ? 'false' : 'true'}>
-              Todos
+              {t('Todos', 'Tots')}
             </button>
             {g.opciones.map((o) => (
               <button
@@ -178,14 +168,13 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
         </div>
       ))}
       <label class="opcion">
-        <input id="repite" name="reiteradas" type="checkbox" value="1" checked={reiteradas} /> Con más de
-        una brecha
+        <input id="repite" name="reiteradas" type="checkbox" value="1" checked={reiteradas} /> {t('Con más de una brecha', 'Amb més d’una bretxa')}
       </label>
       <div class="cajon-pie">
         <button type="button" class="reset" id="limpiar">
-          Limpiar filtros
+          {t('Limpiar filtros', 'Neteja els filtres')}
         </button>
-        <button type="button" class="cajon-listo" id="listo-filtros">Ver resultados</button>
+        <button type="button" class="cajon-listo" id="listo-filtros">{t('Ver resultados', 'Mostra els resultats')}</button>
       </div>
     </div>
   </div>

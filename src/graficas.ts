@@ -1,4 +1,5 @@
-const formatoMes = new Intl.DateTimeFormat('es-ES', {
+const ca = document.documentElement.lang === 'ca'
+const formatoMes = new Intl.DateTimeFormat(ca ? 'ca-ES' : 'es-ES', {
   timeZone: 'UTC',
   month: 'long',
   year: 'numeric',
@@ -127,7 +128,13 @@ export function iniciarMapa() {
       region.classList.add('activa')
       filas.get(nombre)?.classList.add('activa')
       const n = Number(region.dataset.n ?? 0)
-      const unidad = n === 1 ? 'notificación' : 'notificaciones'
+      const unidad = ca
+        ? n === 1
+          ? 'notificació'
+          : 'notificacions'
+        : n === 1
+          ? 'notificación'
+          : 'notificaciones'
       titulo.textContent = nombre
       detalle.textContent = `${region.dataset.v!} ${unidad} · ${region.dataset.p!}`
 

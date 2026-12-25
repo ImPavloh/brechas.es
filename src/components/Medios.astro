@@ -1,16 +1,19 @@
 ---
 import '../styles/medios.css'
 import { medios } from '../data/medios'
+import { idioma } from '../data/idioma'
+
+const { t } = idioma(Astro.url)
 ---
 
 <section class="medios" aria-labelledby="medios">
-  <h2 id="medios">brechas.es en los medios</h2>
+  <h2 id="medios">{t('brechas.es en los medios', 'brechas.es als mitjans')}</h2>
   <ul>
-    {medios.map(({ id, nombre, titular, url, ancho, alto }) => (
+    {medios.map(({ id, nombre, titular, titularCa, url, ancho, alto }) => (
       <li>
-        <a href={url} title={titular} target="_blank" rel="nofollow noopener">
+        <a href={url} title={t(titular, titularCa)} target="_blank" rel="nofollow noopener">
           <img src={`/medios/${id}.svg`} width={ancho} height={alto} alt={nombre} loading="lazy" decoding="async" />
-          <span class="sr"> (se abre en una pestaña nueva)</span>
+          <span class="sr">{t(' (se abre en una pestaña nueva)', ' (s’obre en una pestanya nova)')}</span>
         </a>
       </li>
     ))}

@@ -4,7 +4,43 @@ import '../styles/articulo.css'
 import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
 import { autor } from '../data/autor'
-const puntos = [
+import { idioma } from '../data/idioma'
+
+const { ca, t, enlace } = idioma(Astro.url)
+const puntos = ca ? [
+  [
+    'Informació immediata',
+    'Que les empreses ens avisin tan bon punt sàpiguen que una filtració compromet les nostres dades personals. Que ens mantinguin al dia amb informació clara a mesura que avanci la investigació.',
+  ],
+  [
+    'Transparència',
+    'Volem saber què ha passat, quines dades s’han filtrat i quines mesures de seguretat han fallat. També què es fa per resoldre-ho i com s’ha solucionat finalment.',
+  ],
+  [
+    'Informació pública',
+    'Que durant un mes l’empresa mostri un avís ben visible i clar a la pàgina principal, amb la data i una explicació del que ha passat. Un correu o una publicació a les xarxes socials es perden fàcilment.',
+  ],
+  [
+    'Sancions exemplars i proporcionals',
+    'Que les multes siguin proporcionals a la facturació de l’empresa quan hagi actuat amb negligència a l’hora de protegir les nostres dades.',
+  ],
+  [
+    'Compensacions a les persones afectades',
+    'Que puguem obtenir una indemnització pels danys materials o morals que ens causi una filtració sense haver d’afrontar processos judicials interminables.',
+  ],
+  [
+    'Un registre públic de filtracions',
+    'Que tothom pugui consultar quines empreses han patit bretxes de seguretat, quan van passar, com van ser de greus i quines mesures es van prendre.',
+  ],
+  [
+    'Minimització de dades',
+    'Que les empreses deixin de recollir i emmagatzemar informació personal que no necessiten.',
+  ],
+  [
+    'Responsabilitat davant la reincidència',
+    'Que les empreses que incompleixen reiteradament les obligacions de seguretat afrontin conseqüències més severes.',
+  ],
+] : [
   [
     'Información inmediata',
     'Que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos personales. Que nos mantengan al día con información clara a medida que avance la investigación.',
@@ -41,8 +77,11 @@ const puntos = [
 ---
 
 <Layout
-  title="Manifiesto ciudadano por la protección de datos"
-  description="Ocho peticiones ciudadanas para que las empresas protejan nuestros datos y respondan cuando los exponen."
+  title={t('Manifiesto ciudadano por la protección de datos', 'Manifest ciutadà per la protecció de dades')}
+  description={t(
+    'Ocho peticiones ciudadanas para que las empresas protejan nuestros datos y respondan cuando los exponen.',
+    'Vuit peticions ciutadanes perquè les empreses protegeixin les nostres dades i en responguin quan les exposen.',
+  )}
 >
   <article class="letter">
     <div class="letterhead">
@@ -59,23 +98,31 @@ const puntos = [
       >
         <use href="#huella-g" />
       </svg>
-      <h1>Manifiesto ciudadano</h1>
+      <h1>{t('Manifiesto ciudadano', 'Manifest ciutadà')}</h1>
     </div>
-    <p>Tenemos que hablar. Necesitamos un cambio urgente en este país.</p>
+    <p>{t(
+      'Tenemos que hablar. Necesitamos un cambio urgente en este país.',
+      'Hem de parlar. Ens cal un canvi urgent en aquest país.',
+    )}</p>
     <p>
-      Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa.
-      Nos escriben para decirnos que nuestros datos han podido quedar expuestos.
+      {t(
+        'Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Nos escriben para decirnos que nuestros datos han podido quedar expuestos.',
+        'Una altra setmana, un altre correu. Aquest cop pot ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Ens escriuen per dir-nos que les nostres dades poden haver quedat exposades.',
+      )}
     </p>
     <p>
-      Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de
-      seguridad y la fecha de caducidad.
+      {t(
+        'Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de seguridad y la fecha de caducidad.',
+        'I no pas qualsevol dada. De vegades és el DNI. D’altres, fins i tot el número de la targeta, el codi de seguretat i la data de caducitat.',
+      )}
     </p>
     <p>
-      Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no
-      existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos
-      deben asumir las consecuencias de no protegerlos adecuadamente.
+      {t(
+        'Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos deben asumir las consecuencias de no protegerlos adecuadamente.',
+        'Això ha de canviar i ha de canviar ara. Sabem que la seguretat informàtica perfecta no existeix. Però això no és cap excusa. Les grans empreses que gestionen les dades de milions de ciutadans han d’assumir les conseqüències de no protegir-les com cal.',
+      )}
     </p>
-    <h2>¿Qué pedimos?</h2>
+    <h2>{t('¿Qué pedimos?', 'Què demanem?')}</h2>
     <ol>
       {puntos.map(([titulo, texto]) => (
         <li>
@@ -85,27 +132,32 @@ const puntos = [
       ))}
     </ol>
     <p>
-      No pedimos que las empresas sean invulnerables. Pedimos que proteger nuestros datos deje de ser una
-      prioridad secundaria.
+      {t(
+        'No pedimos que las empresas sean invulnerables. Pedimos que proteger nuestros datos deje de ser una prioridad secundaria.',
+        'No demanem que les empreses siguin invulnerables. Demanem que protegir les nostres dades deixi de ser una prioritat secundària.',
+      )}
     </p>
     <p class="closing">
-      Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede
-      depender de la buena voluntad de una empresa.
+      {t(
+        'Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede depender de la buena voluntad de una empresa.',
+        'Les nostres dades no són de franc. La nostra privacitat no és negociable. I la nostra seguretat no pot dependre de la bona voluntat d’una empresa.',
+      )}
     </p>
     <div class="firma">
       <p>
-        Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy
-        cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede
-        revisarlo o corregirlo.
+        {t(
+          'Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede revisarlo o corregirlo.',
+          'Soc en Miguel Ángel Durán, midudev, programador i divulgador. He creat brechas.es perquè estic tip de rebre aquests correus. Ho pago tot jo i el codi és obert. Tothom el pot revisar o corregir.',
+        )}
       </p>
       <p class="enlaces">
         <Externo href={autor.linkedin}>LinkedIn</Externo>
         <Externo href={autor.github}>GitHub</Externo>
-        <a href="/criterios/#responsable">Cómo se financia</a>
+        <a href={enlace('/criterios/#responsable')}>{t('Cómo se financia', 'Com es finança')}</a>
       </p>
     </div>
-    <a class="history" href="/#registro">
-      Consultar el registro de brechas <Icon name="arrow" />
+    <a class="history" href={enlace('/#registro')}>
+      {t('Consultar el registro de brechas', 'Consulta el registre de bretxes')} <Icon name="arrow" />
     </a>
   </article>
 </Layout>

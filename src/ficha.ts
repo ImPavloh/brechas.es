@@ -2,6 +2,7 @@
 // como propia.
 import { guardarMias, leerMias } from './data/mias'
 
+const ca = document.documentElement.lang === 'ca'
 for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
   if (!navigator.clipboard) continue
   const inicial = boton.textContent
@@ -12,12 +13,12 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
     clearTimeout(espera)
     try {
       await navigator.clipboard.writeText(texto.textContent!)
-      boton.textContent = 'Texto copiado'
+      boton.textContent = ca ? 'Text copiat' : 'Texto copiado'
     } catch {
       // El prompt y la dirección de «Conectar tu IA» siempre están a la vista.
       const detalles = texto.closest('details')
       if (detalles) detalles.open = true
-      boton.textContent = 'Cópialo a mano'
+      boton.textContent = ca ? 'Copia’l a mà' : 'Cópialo a mano'
     }
     espera = setTimeout(() => (boton.textContent = inicial), 2500)
   })
@@ -30,7 +31,13 @@ if (marcar) {
   const pintar = () => {
     const mia = leerMias().includes(id)
     marcar.setAttribute('aria-pressed', String(mia))
-    marcar.textContent = mia ? 'En mis empresas' : 'Añadir a mis empresas'
+    marcar.textContent = ca
+      ? mia
+        ? 'A les meves empreses'
+        : 'Afegeix a les meves empreses'
+      : mia
+        ? 'En mis empresas'
+        : 'Añadir a mis empresas'
     enlace.hidden = !mia
   }
   marcar.addEventListener('click', () => {

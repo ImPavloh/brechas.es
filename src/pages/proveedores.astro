@@ -1,13 +1,16 @@
 ---
-import { brechas, origenes } from 'virtual:registro-estatico'
+import { registro } from 'virtual:registro-estatico'
 import Layout from '../components/Layout.astro'
 import '../styles/cifras.css'
 import '../styles/registros.css'
 import Fila from '../components/Fila.astro'
 import Icon from '../components/Icon.astro'
-import { fecha } from '../data/registro'
+import { avisoDel, fecha } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 export const prerender = true
+const { brechas, origenes } = registro(ca)
 
 const todos = origenes
   .map((o) => ({ ...o, casos: brechas.filter((b) => b.origen === o.id) }))
@@ -21,46 +24,57 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
 ---
 
 <Layout
-  title="Proveedores atacados: un fallo, muchas empresas"
-  description={`Ataques a un proveedor que expusieron datos de los clientes de otras empresas. ${todos.length} orígenes identificados y ${anonimos.length} casos en los que no se ha dicho cuál fue.`}
+  title={t(
+    'Proveedores atacados: un fallo, muchas empresas',
+    'Proveïdors atacats, un sol error i moltes empreses',
+  )}
+  description={t(
+    `Ataques a un proveedor que expusieron datos de los clientes de otras empresas. ${todos.length} orígenes identificados y ${anonimos.length} casos en los que no se ha dicho cuál fue.`,
+    `Atacs a proveïdors que van exposar dades de clients d’altres empreses. ${todos.length} orígens identificats i ${anonimos.length} casos en què no s’ha dit quin va ser.`,
+  )}
   items={[...todos.flatMap((o) => o.casos), ...anonimos].map((b) => `/brecha/${b.slug}/`)}
 >
   <div class="cifras registros">
-    <a class="back" href="/">
+    <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      Portada
+      {t('Portada', 'Inici')}
     </a>
-    <h1>Proveedores atacados</h1>
+    <h1>{t('Proveedores atacados', 'Proveïdors atacats')}</h1>
     <p class="entradilla">
-      Muchas brechas no empiezan en la empresa a la que diste tus datos, sino en otra que trabaja para
-      ella. Aquí agrupamos las que tienen el mismo origen.
+      {t(
+        'Muchas brechas no empiezan en la empresa a la que diste tus datos, sino en otra que trabaja para ella. Aquí agrupamos las que tienen el mismo origen.',
+        'Moltes bretxes comencen en una empresa que treballa per a aquella a la qual vas donar les dades. Aquí agrupem les que tenen el mateix origen.',
+      )}
     </p>
     <dl class="claves tres">
       <div>
         <dt>
-          casos con un proveedor sin nombrar
-          <small>la entidad dijo que fue un proveedor, pero no cuál</small>
+          {t('casos con un proveedor sin nombrar', 'casos amb un proveïdor sense identificar')}
+          <small>{t(
+            'la entidad dijo que fue un proveedor, pero no cuál',
+            'l’entitat va dir que va ser un proveïdor, però no quin',
+          )}</small>
         </dt>
         <dd>{anonimos.length}</dd>
       </div>
       <div>
         <dt>
-          casos con el origen identificado
-          <small>por la entidad, la autoridad o la prensa</small>
+          {t('casos con el origen identificado', 'casos amb l’origen identificat')}
+          <small>{t('por la entidad, la autoridad o la prensa', 'per l’entitat, l’autoritat o la premsa')}</small>
         </dt>
         <dd>{identificados}</dd>
       </div>
       <div>
         <dt>
-          ataques que afectaron a varias entidades
-          <small>con ficha en el registro</small>
+          {t('ataques que afectaron a varias entidades', 'atacs que van afectar diverses entitats')}
+          <small>{t('con ficha en el registro', 'amb fitxa al registre')}</small>
         </dt>
         <dd>{grupos.length}</dd>
       </div>
     </dl>
 
     <section aria-labelledby="grupos">
-      <h2 id="grupos">Un ataque, varias entidades</h2>
+      <h2 id="grupos">{t('Un ataque, varias entidades', 'Un atac, diverses entitats')}</h2>
       {grupos.map((o) => (
         <div class="grupo" id={o.id}>
           <h3>{o.nombre}</h3>
@@ -68,7 +82,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
           <ol class="filas">
             {o.casos.map((b) => (
               <Fila brecha={b}>
-                <p class="pie">Aviso del {fecha(b.fecha, true)}</p>
+                <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
               </Fila>
             ))}
           </ol>
@@ -77,10 +91,12 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
     </section>
 
     <section aria-labelledby="identificados">
-      <h2 id="identificados">Otros orígenes identificados</h2>
+      <h2 id="identificados">{t('Otros orígenes identificados', 'Altres orígens identificats')}</h2>
       <p class="aclaracion">
-        Algunos de estos ataques alcanzaron a más entidades que no han avisado o que no hemos podido
-        documentar.
+        {t(
+          'Algunos de estos ataques alcanzaron a más entidades que no han avisado o que no hemos podido documentar.',
+          'Alguns d’aquests atacs van afectar més entitats que no han avisat o que no hem pogut documentar.',
+        )}
       </p>
       <ol class="filas">
         {sueltos.map(({ id, nombre, descripcion, casos: [b] }) => (
@@ -88,30 +104,34 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
             <p class="matiz" {id}>
               <strong>{nombre}.</strong> {descripcion}
             </p>
-            <p class="pie">Aviso del {fecha(b.fecha, true)}</p>
+            <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
           </Fila>
         ))}
       </ol>
     </section>
 
     <section aria-labelledby="sin-nombrar">
-      <h2 id="sin-nombrar">No dijeron qué proveedor fue</h2>
+      <h2 id="sin-nombrar">{t('No dijeron qué proveedor fue', 'No van dir quin proveïdor va ser')}</h2>
       <p class="aclaracion">
-        Atribuyeron la brecha a un proveedor y no lo nombraron. Sin ese dato no puedes saber si otras
-        empresas que tienen tus datos trabajan con él.
+        {t(
+          'Atribuyeron la brecha a un proveedor y no lo nombraron. Sin ese dato no puedes saber si otras empresas que tienen tus datos trabajan con él.',
+          'Van atribuir la bretxa a un proveïdor sense dir-ne el nom. Sense aquesta dada no pots saber si altres empreses que tenen les teves dades hi treballen.',
+        )}
       </p>
       <ol class="filas">
         {anonimos.map((b) => (
           <Fila brecha={b}>
-            <p class="pie">Aviso del {fecha(b.fecha, true)}</p>
+            <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
           </Fila>
         ))}
       </ol>
     </section>
     <p class="note">
-      Que una empresa comparta proveedor con otra no significa que su brecha tenga el mismo origen. Solo
-      agrupamos casos cuando una fuente los relaciona. ¿Sabes qué proveedor falta?{' '}
-      <a href="/avisar/">Cuéntanoslo</a>.
+      {t(
+        'Que una empresa comparta proveedor con otra no significa que su brecha tenga el mismo origen. Solo agrupamos casos cuando una fuente los relaciona. ¿Sabes qué proveedor falta?',
+        'Que una empresa comparteixi proveïdor amb una altra no vol dir que la seva bretxa tingui el mateix origen. Només agrupem casos quan una font els relaciona. Saps quin proveïdor hi falta?',
+      )}{' '}
+      <a href={enlace('/avisar/')}>{t('Cuéntanoslo', 'Explica’ns-ho')}</a>.
     </p>
   </div>
 </Layout>

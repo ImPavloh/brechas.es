@@ -25,6 +25,7 @@ export interface Detalle {
 }
 
 export interface Indice {
+  enCatala: () => Indice
   version: string
   /** De la más reciente a la más antigua (mismo día: primero la última añadida). */
   brechas: Entrada[]
@@ -55,6 +56,7 @@ type FilaEntidad = [
   gran_empresa: number,
   publica: 'empresa' | 'organismo' | null,
   participacion_publica: string | null,
+  participacionCa: string | null,
 ]
 type FilaIndice = [
   empresa: string,
@@ -65,6 +67,9 @@ type FilaIndice = [
   datos: string,
   revision: string,
   revisar: string | null,
+  resumenCa: string,
+  tituloCa: string,
+  datosCa: string,
 ]
 type FilaDetalle = [id: string, hechos: string, respuesta: string, consejo: string]
 type FilaFuente = [id: string, titulo: string, url: string]
@@ -88,14 +93,20 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '1'
-const alfabetico = new Intl.Collator('es').compare
+const formato = '2'
+const alfabeticoEs = new Intl.Collator('es').compare
+const alfabeticoCa = new Intl.Collator('ca').compare
 const ultimaMigracion =
   "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
-const sqlBrechas =
-  'SELECT rowid, empresa, fecha, riesgo, resumen, titulo, hechos, datos, respuesta, consejo, revision, revisar FROM brechas'
-const sqlEmpresas =
-  'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas'
+const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.titulo, b.hechos, b.datos, b.respuesta,
+    b.consejo, b.revision, b.revisar, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
+   FROM brechas b
+   LEFT JOIN traducciones r ON r.original = b.resumen
+   LEFT JOIN traducciones t ON t.original = b.titulo
+   LEFT JOIN traducciones d ON d.original = b.datos`
+const sqlEmpresas = `SELECT e.id, e.nombre, e.sector, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica,
+    p.ca participacionCa
+   FROM empresas e LEFT JOIN traducciones p ON p.original = e.participacion_publica`
 const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
 
 // La versión puede leerse de la réplica más cercana. Solo tiene efecto si se activan las réplicas de lectura en D1.
@@ -204,7 +215,12 @@ export async function version() {
   return comprobacion!.version
 }
 
-type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & { rowid: number }
+type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & {
+  rowid: number
+  resumenCa: string | null
+  tituloCa: string | null
+  datosCa: string | null
+}
 interface FilaFuenteDB {
   empresa: string
   fecha: string
@@ -238,7 +254,7 @@ function cargarDesdeDB() {
       }
       const indice: CopiaIndice = {
         v,
-        e: (entidadesRes.results as Entidad[]).map((e) => [
+        e: (entidadesRes.results as (Entidad & { participacionCa: string | null })[]).map((e) => [
           e.id,
           e.nombre,
           e.sector,
@@ -246,6 +262,7 @@ function cargarDesdeDB() {
           e.gran_empresa,
           e.publica,
           e.participacion_publica,
+          e.participacionCa ?? e.participacion_publica,
         ]),
         b: brechasRaw.map((b) => [
           b.empresa,
@@ -256,6 +273,9 @@ function cargarDesdeDB() {
           b.datos,
           b.revision,
           b.revisar,
+          b.resumenCa ?? b.resumen,
+          b.tituloCa ?? b.titulo,
+          b.datosCa ?? b.datos,
         ]),
       }
       const detalle: CopiaDetalle = {
@@ -274,10 +294,31 @@ function cargarDesdeDB() {
   return cargandoDB
 }
 
-function construirIndice(copia: CopiaIndice): Indice {
+function construirIndice(copia: CopiaIndice, ca = false): Indice {
+  // Se comparte la lectura, no las filas ni los resultados de la búsqueda. Sin
+  // estado global de idioma: dos visitas concurrentes pueden usar lenguas distintas.
+  let catalan: Indice | undefined
+  const alfabetico = ca ? alfabeticoCa : alfabeticoEs
   const entidades = new Map<string, Entidad>()
-  for (const [id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica] of copia.e)
-    entidades.set(id, { id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica })
+  for (const [
+    id,
+    nombre,
+    sector,
+    ibex35,
+    gran_empresa,
+    publica,
+    participacion,
+    participacionCa,
+  ] of copia.e)
+    entidades.set(id, {
+      id,
+      nombre,
+      sector,
+      ibex35,
+      gran_empresa,
+      publica,
+      participacion_publica: ca ? participacionCa : participacion,
+    })
 
   const brechas: Entrada[] = new Array(copia.b.length)
   const porSlug = new Map<string, Entrada>()
@@ -285,7 +326,19 @@ function construirIndice(copia: CopiaIndice): Indice {
   let ultimaRevision = ''
 
   for (let i = 0; i < copia.b.length; i++) {
-    const [empresa, fecha, riesgo, resumen, titulo, datos, revision, revisar] = copia.b[i]
+    const [
+      empresa,
+      fecha,
+      riesgo,
+      resumen,
+      titulo,
+      datos,
+      revision,
+      revisar,
+      resumenCa,
+      tituloCa,
+      datosCa,
+    ] = copia.b[i]
     const entidad = entidades.get(empresa)!
     const id = empresa + '-' + fecha
     const entrada: Entrada = {
@@ -297,9 +350,9 @@ function construirIndice(copia: CopiaIndice): Indice {
       participacion_publica: entidad.participacion_publica,
       fecha,
       riesgo,
-      resumen,
-      titulo,
-      datos,
+      resumen: ca ? resumenCa : resumen,
+      titulo: ca ? tituloCa : titulo,
+      datos: ca ? datosCa : datos,
       revision,
       revisar,
       slug: id,
@@ -336,6 +389,7 @@ function construirIndice(copia: CopiaIndice): Indice {
   }
 
   return {
+    enCatala: () => (catalan ??= construirIndice(copia, true)),
     version: copia.v,
     brechas,
     entidades,
@@ -410,7 +464,7 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
   const enCache = await recuperar<CopiaIndice>('i:' + actual)
   if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i:' + actual)
+  const enKv = await recuperarKV<CopiaIndice>('i2:' + actual)
   if (enKv) {
     guardar('i:' + actual, enKv)
     return enKv
@@ -429,7 +483,12 @@ async function obtenerCopiaDetalle(actual: string): Promise<CopiaDetalle> {
   return (await cargarDesdeDB()).detalle
 }
 
-export async function leerIndice(): Promise<Indice> {
+export async function leerIndice(ca = false): Promise<Indice> {
+  const indice = await indiceBase()
+  return ca ? indice.enCatala() : indice
+}
+
+async function indiceBase(): Promise<Indice> {
   if (!import.meta.env.DEV && !comprobacion) {
     // En un centro de datos sin «version» en caché, consulta KV o carga todo en una sola ida a D1.
     if (!cargandoIndice) {

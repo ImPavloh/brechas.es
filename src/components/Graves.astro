@@ -4,7 +4,9 @@ import Etiquetas from './Etiquetas.astro'
 import Logo from './Logo.astro'
 import Riesgo from './Riesgo.astro'
 import { fecha, graves, slug, type Resumen } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 interface Props {
   brechas: Resumen[]
 }
@@ -13,10 +15,13 @@ const { brechas } = Astro.props
 
 {brechas.length > 0 && (
   <section class="graves" aria-labelledby="graves">
-    <h2 id="graves">Las más graves de los últimos {graves.dias} días</h2>
+    <h2 id="graves">{t(
+      `Las más graves de los últimos ${graves.dias} días`,
+      `Les més greus dels darrers ${graves.dias} dies`,
+    )}</h2>
     <div class="tira">
       {brechas.map((b) => (
-        <a class="grave" href={'/brecha/' + slug(b) + '/'}>
+        <a class="grave" href={enlace('/brecha/' + slug(b) + '/')}>
           <strong>
             <Logo id={b.empresa} size={24} fetchpriority="low" />
             <span>
@@ -29,7 +34,7 @@ const { brechas } = Astro.props
           </span>
           <span class="pie">
             <Riesgo nivel={b.riesgo} />
-            <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
+            <time datetime={b.fecha}>{fecha(b.fecha, true, ca)}</time>
           </span>
         </a>
       ))}

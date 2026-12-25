@@ -1,8 +1,10 @@
 ---
 import '../styles/certificado.css'
 import Externo from './Externo.astro'
-import { fecha, type Certificacion } from '../data/registro'
+import { articleData, fecha, type Certificacion } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 interface Props {
   certificado: Certificacion
 }
@@ -11,16 +13,21 @@ const { norma, categoria, titular, desde, hasta, momento, hito, cubre, incluia, 
 
 const niveles = ['BÁSICA', 'MEDIA', 'ALTA'] as const
 const nivel = categoria ? niveles.indexOf(categoria) + 1 : 0
-const detalle = categoria
+const categoriaCa = ['bàsica', 'mitjana', 'alta'][nivel - 1]
+const detalle = ca
+  ? categoria ? `Esquema Nacional de Seguretat, categoria ${categoriaCa}${categoria === 'ALTA' ? ', la més exigent' : ''}`
+    : 'Norma internacional de seguretat de la informació'
+  : categoria
   ? `Esquema Nacional de Seguridad, categoría ${categoria.toLowerCase()}` +
     (categoria === 'ALTA' ? ', la más exigente' : '')
   : 'Norma internacional de seguridad de la información'
 
 // Algunos incidentes solo tienen mes: se dibujan a mediados.
 const soloMes = momento.length === 7
-const mes = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'short', year: 'numeric' })
-const cuando = soloMes ? mes.format(new Date(momento)) : fecha(momento, true)
-const suceso = hito + (hito.startsWith('Se ') ? (soloMes ? ' en ' : ' el ') : ', ') + cuando
+const mes = new Intl.DateTimeFormat(t('es-ES', 'ca-ES'), { timeZone: 'UTC', month: 'short', year: 'numeric' })
+const cuando = soloMes ? mes.format(new Date(momento)) : fecha(momento, true, ca)
+const hitoCa = { Ataque: 'Atac', Incidente: 'Incident', 'Se detectó': 'Detecció', 'Se conoció': 'Es va fer públic' }
+const suceso = ca ? hitoCa[hito] + ', ' + cuando : hito + (hito.startsWith('Se ') ? (soloMes ? ' en ' : ' el ') : ', ') + cuando
 const ms = (dia: string) => Date.parse(dia)
 // Sin fecha de fin no hay escala: la línea queda abierta por la derecha.
 const punto = hasta
@@ -60,7 +67,7 @@ const sello = Array.from({ length: ondas }, (_, i) => {
     )}
   </svg>
   <div class="cabecera">
-    <h2>{titular ? titular + ' tenía' : 'Tenía'} el certificado {norma}</h2>
+    <h2>{titular ? titular + t(' tenía', ' tenia') : t('Tenía', 'Tenia')} {t('el certificado', 'el certificat')} {norma}</h2>
     <p>{detalle}</p>
   </div>
   <svg
@@ -68,28 +75,28 @@ const sello = Array.from({ length: ondas }, (_, i) => {
     width="100%"
     height="82"
     role="img"
-    aria-label={`En vigor desde el ${fecha(desde)}${hasta ? ' hasta el ' + fecha(hasta) : ', sin fecha de fin conocida'}. ${suceso}.`}
+    aria-label={`${t('En vigor desde el ','En vigor des ' + articleData(desde, 'de'))}${fecha(desde, false, ca)}${hasta ? t(' hasta el ', ' fins ' + articleData(hasta, 'a')) + fecha(hasta, false, ca) : t(', sin fecha de fin conocida', ', sense data de fi coneguda')}. ${suceso}.`}
   >
     <text class="hito" {x} y="14" text-anchor={ancla}>{suceso}</text>
     <line class="resto" class:list={[!hasta && 'abierta']} x1={x} x2="100%" y1="44" y2="44" />
     <line class="cumplido" x1="0" x2={x} y1="44" y2="44" />
     <line class="aguja" x1={x} x2={x} y1="22" y2="44" />
     <circle cx={x} cy="44" r="7" />
-    <text x="0" y="76">Desde {fecha(desde, true)}</text>
-    <text x="100%" y="76" text-anchor="end">{hasta ? 'Hasta ' + fecha(hasta, true) : 'No consta el fin'}</text>
+    <text x="0" y="76">{t('Desde ','Des ' + articleData(desde, 'de'))}{fecha(desde, true, ca)}</text>
+    <text x="100%" y="76" text-anchor="end">{hasta ? t('Hasta ', 'Fins ' + articleData(hasta, 'a')) + fecha(hasta, true, ca) : t('No consta el fin', 'No consta la fi')}</text>
   </svg>
   <dl>
     <div>
-      <dt>Qué cubre</dt>
+      <dt>{t('Qué cubre', 'Què cobreix')}</dt>
       <dd>{cubre}</dd>
     </div>
     <div>
-      <dt>¿Incluía lo atacado?</dt>
-      <dd><strong>{incluia}.</strong> {nota}</dd>
+      <dt>{t('¿Incluía lo atacado?', 'Incloïa el sistema atacat?')}</dt>
+      <dd><strong>{ca && incluia === 'No lo menciona' ? 'No ho esmenta' : incluia}.</strong> {nota}</dd>
     </div>
   </dl>
   <p class="enlaces">
-    <Externo href={url}>Ver la fuente</Externo>
-    <a href="/criterios/#certificados">Qué significa un certificado</a>
+    <Externo href={url}>{t('Ver la fuente', 'Consulta la font')}</Externo>
+    <a href={enlace('/criterios/#certificados')}>{t('Qué significa un certificado', 'Què significa un certificat')}</a>
   </p>
 </section>

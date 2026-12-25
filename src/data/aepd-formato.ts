@@ -29,24 +29,19 @@ export const porcentaje = (valor: number, total: number) =>
   proporcion.format(valor ? Math.max(valor / total, 0.01) : 0)
 
 // Formateadores cacheados: <Columnas /> los invoca 58 veces en cada render.
-const mesLargoAnio = new Intl.DateTimeFormat('es-ES', {
-  timeZone: 'UTC',
-  month: 'long',
-  year: 'numeric',
+const formatos = (locale: string) => ({
+  largo: new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'long', year: 'numeric' }),
+  corto: new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'short', year: 'numeric' }),
+  mes: new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'long' }),
 })
-const mesCortoAnio = new Intl.DateTimeFormat('es-ES', {
-  timeZone: 'UTC',
-  month: 'short',
-  year: 'numeric',
-})
-const soloMes = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'long' })
-
-export function nombreMes(mes: string, formatoMes: 'largo' | 'corto' | 'mes' = 'largo') {
-  const fecha = new Date(mes + '-01T12:00:00Z')
-  return (formatoMes === 'corto' ? mesCortoAnio : formatoMes === 'mes' ? soloMes : mesLargoAnio).format(
-    fecha,
-  )
+const es = formatos('es-ES')
+const cat = formatos('ca-ES')
+export function nombreMes(mes: string, formatoMes: keyof typeof es = 'largo', ca = false) {
+  return (ca ? cat : es)[formatoMes].format(new Date(mes + '-01T12:00:00Z'))
 }
+
+/** Para las referencias «de novembre», «d’agost» o «d’octubre del 2026». */
+export const deMes = (mes: string) => (/^[ao]/.test(mes) ? 'd’' : 'de ') + mes
 
 /** Condiciones generales de reutilización de la información del sector público estatal, las que aplica la AEPD. */
 export const condiciones = 'https://datos.gob.es/es/aviso-legal'

@@ -1,5 +1,5 @@
 ---
-import { brechas, empresas } from 'virtual:registro-estatico'
+import { registro } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
@@ -10,13 +10,16 @@ import Mia from '../../components/Mia.astro'
 import Pregunta from '../../components/Pregunta.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import { cercanas } from '../../data/cercanas'
-import { claveSector, esInstitucion, ruta } from '../../data/filtros'
-import { slug, fecha } from '../../data/registro'
+import { sustantivo, claveSector, esInstitucion, ruta } from '../../data/filtros'
+import { slug, avisoDel, fecha } from '../../data/registro'
 import { de, descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
+import { idioma, esCa, sectorLocal, nivel } from '../../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
-export function getStaticPaths() {
+export function getStaticPaths({ routePattern }: { routePattern: string }) {
+  const { brechas, empresas } = registro(esCa(routePattern))
   const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
   const porSector = Map.groupBy(brechas, (b) => b.sector)
   return empresas
@@ -37,39 +40,39 @@ const [{ fecha: ultima, riesgo }] = casos
 const anio = ultima.slice(0, 4)
 const entidades = new Set(casosSector.map((c) => c.empresa))
 const cercanos = cercanas(casosSector, casos[0], 5)
-const resumen = resumirHistorial(nombre, casos)
+const resumen = resumirHistorial(nombre, casos, ca)
 let modificada = ''
 for (const c of casos) if (c.revision > modificada) modificada = c.revision
 ---
 
 <Layout
-  title={tituloEmpresa(nombre)}
+  title={tituloEmpresa(nombre, ca)}
   items={casos.map((c) => '/brecha/' + slug(c) + '/')}
   company={nombre}
   {institucion}
   modified={modificada}
-  description={descripcionEmpresa(nombre, casos, resumen)}
+  description={descripcionEmpresa(nombre, casos, resumen, ca)}
 >
   <article>
-    <a class="back" href={ruta(lista)}>
+    <a class="back" href={ruta(lista, {}, ca)}>
       <Icon name="back" />
-      Todas las {lista}
+      {t('Todas las', 'Totes les')} {sustantivo(lista, ca)}
     </a>
     <div class="meta">
       <Logo {id} size={40} />
-      <a class="sector" href={ruta('brechas', { sector: claveSector(sector) })}>
-        {sector}
+      <a class="sector" href={ruta('brechas', { sector: claveSector(sector) }, ca)}>
+        {sectorLocal(sector, ca)}
       </a>
       <Etiquetas {empresa} enlaces />
     </div>
-    <h1>Brechas de seguridad {de(nombre)}</h1>
+    <h1>{t('Brechas de seguridad', 'Bretxes de seguretat')} {de(nombre, ca)}</h1>
     <p>{resumen}</p>
     <Mia {id} />
     {casos.map((c) => (
-      <a class="case" href={'/brecha/' + slug(c) + '/'}>
+      <a class="case" href={enlace('/brecha/' + slug(c) + '/')}>
         <div class="meta">
           <span>
-            Aviso del <time datetime={c.fecha}>{fecha(c.fecha)}</time>
+            {avisoDel(c.fecha, ca)}<time datetime={c.fecha}>{fecha(c.fecha, false, ca)}</time>
           </span>
           <Riesgo nivel={c.riesgo} />
           <Etiquetas porConfirmar={!!c.revisar} />
@@ -78,34 +81,39 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
         <p>{c.resumen}</p>
         <p>{c.respuesta}</p>
         <span class="action">
-          Ver ficha y fuentes <Icon name="arrow" />
+          {t('Ver ficha y fuentes', 'Veure la fitxa i les fonts')} <Icon name="arrow" />
         </span>
       </a>
     ))}
     <Pregunta {nombre} {privacidad} />
     {cercanos.length > 0 && (
       <section aria-labelledby="sector">
-        <h2 id="sector">{sector} en el registro</h2>
+        <h2 id="sector">{sectorLocal(sector, ca)} {t('en el registro', 'al registre')}</h2>
         <p>
-          En esta categoría hay {casosSector.length} brechas documentadas de {entidades.size} entidades:{' '}
-          {porRiesgo(casosSector)}. Estos son los casos de otras entidades más cercanos en el tiempo:
+          {ca ? <>
+            En aquesta categoria hi ha {casosSector.length} bretxes documentades de {entidades.size} entitats:{' '}
+            {porRiesgo(casosSector, ca)}. Aquests són els casos d’altres entitats més propers en el temps:
+          </> : <>
+            En esta categoría hay {casosSector.length} brechas documentadas de {entidades.size} entidades:{' '}
+            {porRiesgo(casosSector)}. Estos son los casos de otras entidades más cercanos en el tiempo:
+          </>}
         </p>
         <ul>
           {cercanos.map((c) => (
             <li>
-              <a href={`/empresa/${c.empresa}/`}>{c.nombre}</a> · {fecha(c.fecha)} · {c.resumen}
+              <a href={enlace(`/empresa/${c.empresa}/`)}>{c.nombre}</a> · {fecha(c.fecha, false, ca)} · {c.resumen}
             </li>
           ))}
         </ul>
         <p>
-          Consulta también las <a href={ruta(lista, { anio })}>{lista} con brechas de {anio}</a> y las{' '}
-          <a href={ruta(lista, { riesgo })}>{lista} con brechas de riesgo {riesgo.toLowerCase()}</a>.
+          {t('Consulta también las', 'Consulta també les')} <a href={ruta(lista, { anio }, ca)}>{sustantivo(lista, ca)} {t('con brechas de', 'amb bretxes del')} {anio}</a>{' '}
+          {t('y las', 'i les')} <a href={ruta(lista, { riesgo }, ca)}>{sustantivo(lista, ca)} {t('con brechas de riesgo', 'amb bretxes de risc')} {nivel(riesgo, ca).toLowerCase()}</a>.
         </p>
       </section>
     )}
     <p class="note">
-      Este historial recoge los casos que hemos podido documentar. La existencia de varias brechas por sí
-      sola no acredita una infracción.
+      {t('Este historial recoge los casos que hemos podido documentar. La existencia de varias brechas por sí sola no acredita una infracción.',
+        'Aquest historial recull els casos que hem pogut documentar. El fet que hi hagi diverses bretxes no acredita per si sol cap infracció.')}
     </p>
   </article>
 </Layout>

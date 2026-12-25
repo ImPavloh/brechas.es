@@ -6,7 +6,18 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
 import { mosaico } from './mosaico.mjs'
 import { columnas, rutaMosaico } from '../src/data/mosaico.ts'
-import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
+import { guiasCa } from '../src/data/guias-ca.ts'
+import { elegirIdioma, enCa, nivel as riesgoLocal, sectorLocal } from '../src/data/idioma.ts'
+import { traducirRegistro } from './traducciones.mjs'
+import {
+  articleData,
+  avisoDel,
+  fecha,
+  miniatura,
+  original,
+  riesgos,
+  slug,
+} from '../src/data/registro.ts'
 import { claveSector, contar as contarListas, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia } from '../src/data/guias.ts'
 import { guias } from '../src/data/guias-textos.ts'
@@ -26,7 +37,7 @@ async function enParalelo(elementos, limite, tarea) {
 }
 
 export async function tarjetas({ dir, registro }) {
-  const { brechas, empresas, historial, origenes, sanciones } = registro
+  const { empresas, historial, origenes, sanciones } = registro
   const carpetaCache = '.astro/cache-tarjetas'
   await mkdir(carpetaCache, { recursive: true })
 
@@ -179,108 +190,192 @@ export async function tarjetas({ dir, registro }) {
     }
   }
 
-  const contar = (casos) =>
-    casos.length === 1 ? '1 brecha documentada' : casos.length + ' brechas documentadas'
-  const resumen = (path, titulo, total) => ({
-    path,
-    categoria: 'Registro público',
-    titulo,
-    pie: total,
-    detalle: 'España',
-  })
+  function componer(brechas, ca) {
+    const t = elegirIdioma(ca)
+    const contar = (casos) =>
+      casos.length === 1
+        ? t('1 brecha documentada', '1 bretxa documentada')
+        : casos.length + t(' brechas documentadas', ' bretxes documentades')
+    const resumen = (path, titulo, total) => ({
+      path,
+      categoria: t('Registro público', 'Registre públic'),
+      titulo,
+      pie: total,
+      detalle: t('España', 'Espanya'),
+    })
 
-  // Las listas de empresas e instituciones de un filtro. Las vacías no tienen tarjeta.
-  const publicas = new Map(empresas.map((e) => [e.id, e.publica]))
-  const listas = (filtros, detalle, casos) => {
-    const recuento = contarListas(
-      casos.map((b) => ({ empresa: b.empresa, publica: publicas.get(b.empresa) })),
-    )
-    return [
-      ['empresas', 'Empresas', '1 empresa'],
-      ['instituciones', 'Instituciones', '1 institución'],
-    ]
-      .filter(([vista]) => recuento[vista])
-      .map(([vista, nombre, una]) =>
-        resumen(
-          ruta(vista, filtros),
-          nombre + ' con brechas ' + detalle,
-          recuento[vista] === 1 ? una : recuento[vista] + ' ' + vista,
-        ),
+    // Las listas de empresas e instituciones de un filtro. Las vacías no tienen tarjeta.
+    const publicas = new Map(empresas.map((e) => [e.id, e.publica]))
+    const listas = (filtros, detalle, casos) => {
+      const recuento = contarListas(
+        casos.map((b) => ({ empresa: b.empresa, publica: publicas.get(b.empresa) })),
       )
+      return [
+        ['empresas', t('Empresas', 'Empreses'), '1 empresa'],
+        ['instituciones', t('Instituciones', 'Institucions'), t('1 institución', '1 institució')],
+      ]
+        .filter(([vista]) => recuento[vista])
+        .map(([vista, nombre, una]) =>
+          resumen(
+            ruta(vista, filtros),
+            nombre + t(' con brechas ', ' amb bretxes ') + detalle,
+            recuento[vista] === 1 ? una : recuento[vista] + ' ' + t(vista, nombre.toLowerCase()),
+          ),
+        )
+    }
+
+    const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
+
+    const tareas = [
+      ...(ca
+        ? [resumen('/', 'Bretxes de seguretat i exposició de dades personals', contar(brechas))]
+        : []),
+      ...brechas.map((b) => ({
+        path: '/brecha/' + slug(b) + '/',
+        categoria: t('Ficha de seguridad', 'Fitxa de seguretat'),
+        titulo: b.titulo,
+        pie: avisoDel(b.fecha, ca) + fecha(b.fecha, false, ca),
+        detalle: t('Riesgo estimado ', 'Risc estimat ') + riesgoLocal(b.riesgo, ca).toLowerCase(),
+        empresa: b.empresa,
+      })),
+      ...empresas.map((e) => {
+        const casos = historial.get(e.id)
+        return {
+          path: '/empresa/' + e.id + '/',
+          categoria: t(
+            'Historial de empresa',
+            e.publica === 'organismo' ? 'Historial de la institució' : 'Historial de l’empresa',
+          ),
+          titulo: contar(casos),
+          pie:
+            t('Último aviso del ', 'Darrer avís ' + articleData(casos[0].fecha, 'de')) +
+            fecha(casos[0].fecha, false, ca),
+          detalle: sectorLocal(e.sector, ca),
+          empresa: e.id,
+        }
+      }),
+      ...listas({}, t('de seguridad', 'de seguretat'), brechas),
+      resumen(
+        '/brechas/',
+        t('Todas las brechas de seguridad', 'Totes les bretxes de seguretat'),
+        contar(brechas),
+      ),
+      ...[...Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))].flatMap(([anio, casos]) => [
+        resumen(
+          ruta('brechas', { anio }),
+          t('Brechas de seguridad de ', 'Bretxes de seguretat del ') + anio,
+          contar(casos),
+        ),
+        ...listas({ anio }, t('de ', 'del ') + anio, casos),
+      ]),
+      ...riesgos.flatMap((riesgo) => {
+        const casos = brechas.filter((b) => b.riesgo === riesgo)
+        const nivel = t('de riesgo ', 'de risc ') + riesgoLocal(riesgo, ca).toLowerCase()
+        return [
+          resumen(ruta('brechas', { riesgo }), t('Brechas ', 'Bretxes ') + nivel, contar(casos)),
+          ...listas({ riesgo }, nivel, casos),
+        ]
+      }),
+      ...[...Map.groupBy(brechas, (b) => sectores.get(b.empresa))].flatMap(([nombre, casos]) => {
+        const sector = claveSector(nombre)
+        return [
+          resumen(
+            ruta('brechas', { sector }),
+            t('Brechas del sector ', 'Bretxes del sector ') + sectorLocal(nombre, ca),
+            contar(casos),
+          ),
+          ...listas({ sector }, 'del sector ' + sectorLocal(nombre, ca), casos),
+        ]
+      }),
+      ...[brechas.filter((b) => historial.get(b.empresa).length > 1)].flatMap((casos) => [
+        resumen(
+          ruta('brechas', { reiteradas: true }),
+          t('Entidades con varias brechas', 'Entitats amb diverses bretxes'),
+          contar(casos),
+        ),
+        ...listas({ reiteradas: true }, t('en más de una ocasión', 'en més d’una ocasió'), casos),
+      ]),
+      resumen(
+        '/estadisticas/',
+        t('Estadísticas de brechas de datos en España', 'Estadístiques de bretxes de dades a Espanya'),
+        t('Informes de la AEPD', 'Informes de l’AEPD'),
+      ),
+      resumen(
+        '/cve/',
+        t('Fallos de seguridad publicados cada mes', 'Errors de seguretat publicats cada mes'),
+        t('Por tecnología', 'Per tecnologia'),
+      ),
+      resumen(
+        '/avisar/',
+        t('Avisar de una brecha de seguridad', 'Avisar d’una bretxa de seguretat'),
+        t('Formulario cifrado', 'Formulari xifrat'),
+      ),
+      resumen(
+        '/criterios/',
+        t('Cómo verificamos las brechas de seguridad', 'Com verifiquem les bretxes de seguretat'),
+        t('Criterios y privacidad', 'Criteris i privacitat'),
+      ),
+      resumen(
+        '/aviso-legal/',
+        t('Aviso legal', 'Avís legal'),
+        t('Titular y condiciones', 'Titular i condicions'),
+      ),
+      resumen(
+        '/manifiesto/',
+        t(
+          'Manifiesto ciudadano por la protección de datos',
+          'Manifest ciutadà per la protecció de dades',
+        ),
+        t('Ocho peticiones ciudadanas', 'Vuit peticions ciutadanes'),
+      ),
+      resumen(
+        '/guias/',
+        t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades'),
+        t('Guías paso a paso', 'Guies pas a pas'),
+      ),
+      ...datos.map((dato) =>
+        resumen(
+          datosConGuia[dato].ruta,
+          (ca ? guiasCa : guias)[dato].titulo,
+          t('Guía paso a paso', 'Guia pas a pas'),
+        ),
+      ),
+      resumen(
+        '/mis-empresas/',
+        t('Qué datos tuyos se pueden cruzar', 'Quines dades teves es poden creuar'),
+        t('La lista no sale de tu navegador', 'La llista no surt del navegador'),
+      ),
+      resumen(
+        '/conectar/',
+        t('Pregunta al registro desde tu IA', 'Pregunta al registre des de la teva IA'),
+        t('Claude, ChatGPT y otros asistentes', 'Claude, ChatGPT i altres assistents'),
+      ),
+      resumen(
+        '/plazos/',
+        t('Cuánto tardan las empresas en avisar', 'Quant triguen les empreses a avisar'),
+        t('Del incidente al aviso, en días', 'De l’incident a l’avís, en dies'),
+      ),
+      resumen(
+        '/proveedores/',
+        t(
+          'Proveedores atacados: un fallo, muchas empresas',
+          'Proveïdors atacats, un sol error i moltes empreses',
+        ),
+        origenes.length + t(' orígenes identificados', ' orígens identificats'),
+      ),
+      resumen(
+        '/sanciones/',
+        t('Multas y sanciones por brechas de datos', 'Multes i sancions per bretxes de dades'),
+        sanciones.filter((s) => s.tipo === 'multa').length + t(' multas', ' multes'),
+      ),
+    ]
+
+    return ca ? tareas.map((tarjeta) => ({ ...tarjeta, path: enCa(tarjeta.path) })) : tareas
   }
 
-  const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
-
   const tareas = [
-    ...brechas.map((b) => ({
-      path: '/brecha/' + slug(b) + '/',
-      categoria: 'Ficha de seguridad',
-      titulo: b.titulo,
-      pie: 'Aviso del ' + fecha(b.fecha),
-      detalle: 'Riesgo estimado ' + b.riesgo.toLowerCase(),
-      empresa: b.empresa,
-    })),
-    ...empresas.map((e) => {
-      const casos = historial.get(e.id)
-      return {
-        path: '/empresa/' + e.id + '/',
-        categoria: 'Historial de empresa',
-        titulo: contar(casos),
-        pie: 'Último aviso del ' + fecha(casos[0].fecha),
-        detalle: e.sector,
-        empresa: e.id,
-      }
-    }),
-    ...listas({}, 'de seguridad', brechas),
-    resumen('/brechas/', 'Todas las brechas de seguridad', contar(brechas)),
-    ...[...Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))].flatMap(([anio, casos]) => [
-      resumen(ruta('brechas', { anio }), 'Brechas de seguridad de ' + anio, contar(casos)),
-      ...listas({ anio }, 'de ' + anio, casos),
-    ]),
-    ...riesgos.flatMap((riesgo) => {
-      const casos = brechas.filter((b) => b.riesgo === riesgo)
-      const nivel = 'de riesgo ' + riesgo.toLowerCase()
-      return [
-        resumen(ruta('brechas', { riesgo }), 'Brechas ' + nivel, contar(casos)),
-        ...listas({ riesgo }, nivel, casos),
-      ]
-    }),
-    ...[...Map.groupBy(brechas, (b) => sectores.get(b.empresa))].flatMap(([nombre, casos]) => {
-      const sector = claveSector(nombre)
-      return [
-        resumen(ruta('brechas', { sector }), 'Brechas del sector ' + nombre, contar(casos)),
-        ...listas({ sector }, 'del sector ' + nombre, casos),
-      ]
-    }),
-    ...[brechas.filter((b) => historial.get(b.empresa).length > 1)].flatMap((casos) => [
-      resumen(ruta('brechas', { reiteradas: true }), 'Entidades con varias brechas', contar(casos)),
-      ...listas({ reiteradas: true }, 'en más de una ocasión', casos),
-    ]),
-    resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),
-    resumen('/cve/', 'Fallos de seguridad publicados cada mes', 'Por tecnología'),
-    resumen('/avisar/', 'Avisar de una brecha de seguridad', 'Formulario cifrado'),
-    resumen('/criterios/', 'Cómo verificamos las brechas de seguridad', 'Criterios y privacidad'),
-    resumen('/aviso-legal/', 'Aviso legal', 'Titular y condiciones'),
-    resumen(
-      '/manifiesto/',
-      'Manifiesto ciudadano por la protección de datos',
-      'Ocho peticiones ciudadanas',
-    ),
-    resumen('/guias/', 'Qué hacer si se han filtrado tus datos', 'Guías paso a paso'),
-    ...datos.map((dato) => resumen(datosConGuia[dato].ruta, guias[dato].titulo, 'Guía paso a paso')),
-    resumen('/mis-empresas/', 'Qué datos tuyos se pueden cruzar', 'La lista no sale de tu navegador'),
-    resumen('/conectar/', 'Pregunta al registro desde tu IA', 'Claude, ChatGPT y otros asistentes'),
-    resumen('/plazos/', 'Cuánto tardan las empresas en avisar', 'Del incidente al aviso, en días'),
-    resumen(
-      '/proveedores/',
-      'Proveedores atacados: un fallo, muchas empresas',
-      origenes.length + ' orígenes identificados',
-    ),
-    resumen(
-      '/sanciones/',
-      'Multas y sanciones por brechas de datos',
-      sanciones.filter((s) => s.tipo === 'multa').length + ' multas',
-    ),
+    ...componer(registro.brechas, false),
+    ...componer(traducirRegistro(registro).brechas, true),
   ]
 
   // Genera las tarjetas OG con un pool acotado de lienzos en paralelo (o copia desde caché incremental).

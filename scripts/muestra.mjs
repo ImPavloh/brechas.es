@@ -2,6 +2,7 @@
 // una cuenta de Cloudflare. Solo publica unas pocas fichas, elegidas para que se vean todos los casos
 // que tratan las páginas y las pruebas. Vuelve a generarla cuando cambie el esquema.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { comprobarTraducciones, originales } from './traducciones.mjs'
 import { aplicarMigraciones } from './registro.mjs'
 import { datos, leerDatos } from '../src/data/guias.ts'
 import { riesgos, slug } from '../src/data/registro.ts'
@@ -49,7 +50,9 @@ const criterios = [
   (b) => porCorreo.has(slug(b)),
   (b) => certificadas.has(slug(b)),
   // `bun run verificar` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
-  (b) => b.empresa === 'iberdrola',
+  // Las pruebas del buscador, las instituciones y las reclamaciones usan estas fichas.
+  ...['iberdrola', 'elejido', 'forus', 'culturajove', 'nuek'].map((id) => (b) => b.empresa === id),
+  (b) => slug(b) === 'diputacioncadiz-2026-11-23',
   (b) => /tel[eé]fono/i.test(b.datos),
 ]
 for (const cumple of criterios) {
@@ -79,6 +82,18 @@ const filtros = {
   certificaciones: (fila) => elegidas.has(slug(fila)),
   fuentes: (fila) => elegidas.has(slug(fila)),
 }
+
+// Nunca volcar la memoria de traducción completa en la muestra pública.
+const seleccion = Object.fromEntries(
+  tablas.map((tabla) => [tabla, todas(`SELECT * FROM ${tabla}`).filter(filtros[tabla])]),
+)
+const textos = originales(seleccion)
+const traducciones = new Map(
+  todas('SELECT original, ca FROM traducciones').map(({ original, ca }) => [original, ca]),
+)
+comprobarTraducciones({ ...seleccion, traducciones })
+tablas.push('traducciones')
+filtros.traducciones = (fila) => textos.has(fila.original)
 
 const valor = (v) =>
   v === null ? 'NULL' : typeof v === 'string' ? "'" + v.replaceAll("'", "''") + "'" : String(v)

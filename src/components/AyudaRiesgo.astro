@@ -1,14 +1,26 @@
 ---
+import { idioma } from '../data/idioma'
+
+const { t, enlace } = idioma(Astro.url)
 // Resume los niveles de /criterios/#riesgo: si cambian allí, actualízalos aquí.
 ---
 
-<div id="ayuda-riesgo" popover role="dialog" aria-label="Qué significa el riesgo">
-  <p>Es nuestra estimación del daño que la brecha puede causar a una persona. No es una valoración oficial.</p>
+<div id="ayuda-riesgo" popover role="dialog" aria-label={t('Qué significa el riesgo', 'Què significa el risc')}>
+  <p>{t(
+    'Es nuestra estimación del daño que la brecha puede causar a una persona. No es una valoración oficial.',
+    'És la nostra estimació del dany que la bretxa pot causar a una persona. No és una valoració oficial.',
+  )}</p>
   <ul class="niveles">
-    <li class="level0"><strong>Muy alto.</strong> Datos de salud, o de tarjetas si permiten pagos fraudulentos.</li>
-    <li class="level1"><strong>Alto.</strong> Documentos de identidad, datos bancarios, facturas o claves.</li>
-    <li class="level2"><strong>Medio.</strong> Datos de contacto o de perfil.</li>
-    <li class="level3"><strong>Bajo.</strong> Solo el correo electrónico.</li>
+    <li class="level0"><strong>{t('Muy alto.', 'Molt alt.')}</strong> {t(
+      'Datos de salud, o de tarjetas si permiten pagos fraudulentos.',
+      'Dades de salut o de targetes si permeten fer pagaments fraudulents.',
+    )}</li>
+    <li class="level1"><strong>{t('Alto.', 'Alt.')}</strong> {t(
+      'Documentos de identidad, datos bancarios, facturas o claves.',
+      'Documents d’identitat, dades bancàries, factures o claus.',
+    )}</li>
+    <li class="level2"><strong>{t('Medio.', 'Mitjà.')}</strong> {t('Datos de contacto o de perfil.', 'Dades de contacte o de perfil.')}</li>
+    <li class="level3"><strong>{t('Bajo.', 'Baix.')}</strong> {t('Solo el correo electrónico.', 'Només el correu electrònic.')}</li>
   </ul>
-  <a href="/criterios/#riesgo">Cómo estimamos el riesgo</a>
+  <a href={enlace('/criterios/#riesgo')}>{t('Cómo estimamos el riesgo', 'Com estimem el risc')}</a>
 </div>

@@ -1,5 +1,8 @@
 ---
 import { enlaceWeb } from '../data/enlace-web'
+import { idioma } from '../data/idioma'
+
+const { t } = idioma(Astro.url)
 interface Props {
   href: string
   class?: string
@@ -9,5 +12,5 @@ enlaceWeb(href)
 ---
 
 <a href={href} class={clase} target="_blank" rel="noopener noreferrer"
-  ><slot /><span class="externo" aria-hidden="true">&nbsp;</span><span class="sr"> (se abre en una pestaña nueva)</span></a
+  ><slot /><span class="externo" aria-hidden="true">&nbsp;</span><span class="sr">{t(' (se abre en una pestaña nueva)', ' (s’obre en una pestanya nova)')}</span></a
 >

@@ -6,57 +6,76 @@ import Columnas from './Columnas.astro'
 import Externo from './Externo.astro'
 import Icon from './Icon.astro'
 import { portadaAepd } from 'virtual:aepd-portada'
-import { decimal, descargas, numero } from '../data/aepd-formato'
+import { deMes, nombreMes, decimal, descargas, numero } from '../data/aepd-formato'
+import { idioma } from '../data/idioma'
 
-const { mes, mesSolo, year, previo, veces, url, formulario, medios, severidad, notificaciones } = portadaAepd
+const { ca, t, enlace } = idioma(Astro.url)
+const mes = nombreMes(portadaAepd.mes, 'largo', ca)
+const mesSolo = nombreMes(portadaAepd.mes, 'mes', ca)
+const { year, previo, veces, url, formulario, medios, severidad, notificaciones } = portadaAepd
 ---
 
 <section class="cifras contexto" aria-labelledby="contexto">
-  <h2 id="contexto">El contexto, en cifras</h2>
+  <h2 id="contexto">{t('El contexto, en cifras', 'El context en xifres')}</h2>
   <p class="entradilla">
     {veces > 1 ? (
       <>
-        De enero a {mesSolo} de {year}, la Agencia Española de Protección de Datos (AEPD) recibió{' '}
+        {t('De enero a', 'De gener a')} {mesSolo} {t('de', 'del')} {year}{t(
+          ', la Agencia Española de Protección de Datos (AEPD) recibió',
+          ', l’Agència Espanyola de Protecció de Dades (AEPD) va rebre',
+        )}{' '}
         <strong>
-          {decimal(veces)} veces las notificaciones de todo {previo}
+          {decimal(veces)} {t('veces las notificaciones de todo', 'vegades el nombre de notificacions de tot el')} {previo}
         </strong>
         .
       </>
     ) : (
       <>
-        Brechas notificadas a la <strong>Agencia Española de Protección de Datos (AEPD)</strong>.
+        {t('Brechas notificadas a la', 'Bretxes notificades a')} <strong>{t(
+          'Agencia Española de Protección de Datos (AEPD)',
+          'l’Agència Espanyola de Protecció de Dades (AEPD)',
+        )}</strong>.
       </>
     )}
   </p>
   <Claves />
   <figure class="grafica">
-    <h3>Notificaciones de brechas al mes</h3>
+    <h3>{t('Notificaciones de brechas al mes', 'Notificacions de bretxes al mes')}</h3>
     <p class="aclaracion">
-      Bajo cada año, su total. {year} llega hasta {mesSolo}.
+      {t('Bajo cada año, su total.', 'Sota cada any, el total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo)}`)}.
     </p>
     <Columnas
       serie={notificaciones}
-      etiqueta="Notificaciones de brechas al mes"
-      unidad="notificaciones"
+      etiqueta={t('Notificaciones de brechas al mes', 'Notificacions de bretxes al mes')}
+      unidad={t('notificaciones', 'notificacions')}
       formato={numero}
     />
     <p class="aclaracion">
-      Cuando falla un proveedor, cada organización afectada puede enviar su propia notificación.{' '}
-      <a href="/estadisticas/#lectura">Cómo leer estos datos</a>
+      {t(
+        'Cuando falla un proveedor, cada organización afectada puede enviar su propia notificación.',
+        'Quan falla un proveïdor, cada organització afectada pot enviar la seva pròpia notificació.',
+      )}{' '}
+      <a href={enlace('/estadisticas/#lectura')}>{t('Cómo leer estos datos', 'Com cal llegir aquestes dades')}</a>
     </p>
   </figure>
   <div class="pareja">
     <figure class="grafica">
-      <h3>Cómo se producen</h3>
-      <p class="aclaracion">Las cinco vías más citadas en {mes}.</p>
+      <h3>{t('Cómo se producen', 'Com es produeixen')}</h3>
+      <p class="aclaracion">{t(
+        `Las cinco vías más citadas en ${mes}`,
+        `Les cinc vies més citades durant el mes ${deMes(mes)}`,
+      )}.</p>
       <Barras datos={medios} total={formulario} />
       <p class="aclaracion">
-        Una misma notificación puede indicar varias vías, así que los porcentajes suman más de 100.
+        {t(
+          'Una misma notificación puede indicar varias vías, así que los porcentajes suman más de 100.',
+          'Una mateixa notificació pot indicar diverses vies i, per això, els percentatges sumen més de 100.',
+        )}
       </p>
     </figure>
     <figure class="grafica">
-      <h3>Gravedad para las personas</h3>
-      <p class="aclaracion">Según la organización que notifica.</p>
+      <h3>{t('Gravedad para las personas', 'Gravetat per a les persones')}</h3>
+      <p class="aclaracion">{t('Según la organización que notifica.', 'Segons l’organització que ho notifica.')}</p>
       <Barras
         datos={severidad}
         total={formulario}
@@ -64,16 +83,16 @@ const { mes, mesSolo, year, previo, veces, url, formulario, medios, severidad, n
       />
     </figure>
   </div>
-  <a class="mas" href="/estadisticas/">
-    Ver todas las estadísticas <Icon name="arrow" size={17} />
+  <a class="mas" href={enlace('/estadisticas/')}>
+    {t('Ver todas las estadísticas', 'Consulta totes les estadístiques')} <Icon name="arrow" size={17} />
   </a>
   <p class="fuente">
-    <Externo href={url}>Fuente: informe de la AEPD de {mes} (PDF)</Externo>
+    <Externo href={url}>{t(`Fuente: informe de la AEPD de ${mes}`, `Informe de l’AEPD del mes ${deMes(mes)}`)} (PDF)</Externo>
     <a href={descargas.csv} download>
-      Descargar CSV
+      {t('Descargar CSV', 'Descarrega el CSV')}
     </a>
     <a href={descargas.json} download>
-      Descargar JSON
+      {t('Descargar JSON', 'Descarrega el JSON')}
     </a>
   </p>
 </section>

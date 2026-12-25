@@ -1,18 +1,30 @@
 ---
 import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
+import { idioma } from '../data/idioma'
 
+const { t } = idioma(Astro.url)
 export const prerender = true
 // El service worker enseña esta página cuando falla la red, en la dirección que se quería abrir:
 // por eso el enlace vacío vuelve a intentarlo.
 ---
 
-<Layout title="Sin conexión" description="No hay conexión a Internet para consultar el registro." noindex>
+<Layout
+  title={t('Sin conexión', 'Sense connexió')}
+  description={t(
+    'No hay conexión a Internet para consultar el registro.',
+    'No hi ha connexió a internet per consultar el registre.',
+  )}
+  noindex
+>
   <article>
-    <h1>Sin conexión</h1>
-    <p>No hemos podido cargar esta página. Comprueba tu conexión a Internet e inténtalo otra vez.</p>
+    <h1>{t('Sin conexión', 'Sense connexió')}</h1>
+    <p>{t(
+      'No hemos podido cargar esta página. Comprueba tu conexión a Internet e inténtalo otra vez.',
+      'No hem pogut carregar aquesta pàgina. Comprova la connexió a internet i torna-ho a provar.',
+    )}</p>
     <p>
-      <a href="">Volver a intentarlo</a>
+      <a href="">{t('Volver a intentarlo', 'Torna-ho a provar')}</a>
     </p>
   </article>
 </Layout>

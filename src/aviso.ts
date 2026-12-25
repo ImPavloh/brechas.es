@@ -1,6 +1,9 @@
 import clave from './clave.json'
 import { accionAviso, claveDePrueba, esLocal, origenTurnstile } from './data/turnstile'
 
+import { idioma } from './data/idioma'
+const { t, lang } = idioma(location)
+
 interface Turnstile {
   render(caja: HTMLElement, opciones: Record<string, unknown>): string
   remove(id: string): void
@@ -41,6 +44,7 @@ async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
       id = turnstile.render(caja, {
         sitekey: claveTurnstile,
         action: accionAviso,
+        // Turnstile todavía no ofrece el catalán entre sus idiomas.
         language: 'es',
         theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
         size: 'flexible',
@@ -58,7 +62,7 @@ async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
   }
 }
 
-const formato = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
+const formato = new Intl.NumberFormat(lang, { useGrouping: 'always' })
 const cifradoDisponible = !!globalThis.crypto?.subtle
 const codificador = new TextEncoder()
 let clavePublica: Promise<CryptoKey> | undefined
@@ -98,16 +102,22 @@ function actualizar(texto: HTMLTextAreaElement) {
   const mensaje = texto.value.trim()
   const faltan = texto.minLength - mensaje.length
   usados.textContent = formato.format(texto.value.length)
-  if (!texto.value) ayuda.textContent = `Mínimo ${texto.minLength} caracteres`
+  if (!texto.value)
+    ayuda.textContent = t(`Mínimo ${texto.minLength} caracteres`, `Mínim ${texto.minLength} caràcters`)
   else if (faltan > 0)
-    ayuda.textContent = faltan === 1 ? 'Falta 1 carácter' : `Faltan ${faltan} caracteres`
-  else ayuda.textContent = 'Solo texto'
+    ayuda.textContent =
+      faltan === 1
+        ? t('Falta 1 carácter', 'Falta 1 caràcter')
+        : t(`Faltan ${faltan} caracteres`, `Falten ${faltan} caràcters`)
+  else ayuda.textContent = t('Solo texto', 'Només text')
 
   button.disabled =
     !cifradoDisponible || texto.readOnly || faltan > 0 || texto.value.length > texto.maxLength
   if (!cifradoDisponible)
-    estado.textContent =
-      'Para cifrar el aviso, abre la web por HTTPS en un navegador compatible con Web Crypto.'
+    estado.textContent = t(
+      'Para cifrar el aviso, abre la web por HTTPS en un navegador compatible con Web Crypto.',
+      'Per xifrar l’avís, obre el web per HTTPS en un navegador compatible amb Web Crypto.',
+    )
   sinScript.hidden = true
   return { button, estado, mensaje }
 }
@@ -151,11 +161,16 @@ document.addEventListener('submit', async (event) => {
   button.disabled = texto.readOnly = true
   button.setAttribute('aria-busy', 'true')
   estado.textContent = ''
-  const sinComprobar =
-    'No hemos podido comprobar que no eres un programa. Inténtalo de nuevo, desactiva los bloqueadores en esta página o escríbenos por correo.'
+  const sinComprobar = t(
+    'No hemos podido comprobar que no eres un programa. Inténtalo de nuevo, desactiva los bloqueadores en esta página o escríbenos por correo.',
+    'No hem pogut comprovar que no ets un programa. Torna-ho a provar, desactiva els blocadors en aquesta pàgina o escriu-nos per correu.',
+  )
   try {
     const codigo = await comprobar(form.querySelector<HTMLElement>('#comprobacion')!, () => {
-      estado.textContent = 'Marca la casilla para terminar de enviar el aviso.'
+      estado.textContent = t(
+        'Marca la casilla para terminar de enviar el aviso.',
+        'Marca la casella per acabar d’enviar l’avís.',
+      )
     }).catch(() => undefined)
     if (!codigo) {
       estado.textContent = sinComprobar
@@ -185,14 +200,22 @@ document.addEventListener('submit', async (event) => {
     } else {
       estado.textContent =
         res.status === 429
-          ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
+          ? t(
+              'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+              'Massa intents. Espera un minut i torna-ho a provar.',
+            )
           : res.status === 403
             ? sinComprobar
-            : 'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.'
+            : t(
+                'No se pudo guardar el aviso. Vuelve a intentarlo más tarde.',
+                'No s’ha pogut desar l’avís. Torna-ho a provar més tard.',
+              )
     }
   } catch {
-    estado.textContent =
-      'No hemos podido confirmar el envío. Comprueba tu conexión e inténtalo de nuevo.'
+    estado.textContent = t(
+      'No hemos podido confirmar el envío. Comprueba tu conexión e inténtalo de nuevo.',
+      'No hem pogut confirmar l’enviament. Comprova la connexió i torna-ho a provar.',
+    )
   } finally {
     button.removeAttribute('aria-busy')
     texto.readOnly = false

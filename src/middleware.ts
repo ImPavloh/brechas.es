@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { waitUntil } from 'cloudflare:workers'
 import { version } from './data/almacen'
+import { sinIdioma } from './data/idioma'
 import { ordenDe } from './data/filtros'
 import { origenTurnstile } from './data/turnstile'
 import serif from './fonts/RegistroSerif.woff2?url'
@@ -102,7 +103,7 @@ async function guardarRam(clave: string, respuesta: Response, ttlMs: number, tip
 function entregar(
   respuesta: Response | EntradaRam,
   request: Request,
-  { pathname }: URL,
+  pathname: string,
   parcial: boolean,
   esHead: boolean,
 ) {
@@ -172,7 +173,8 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       headers: { ...cabeceras, 'Cache-Control': 'public, max-age=86400' },
     })
   }
-  if (/^\/(avisar|(brecha|empresa)\/[a-z0-9-]+)$/.test(url.pathname)) {
+  const ruta = sinIdioma(url.pathname)
+  if (url.pathname === '/ca' || /^\/(avisar|(brecha|empresa)\/[a-z0-9-]+)$/.test(ruta)) {
     return new Response(null, {
       status: 301,
       headers: {
@@ -185,12 +187,12 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
 
   const esHead = request.method === 'HEAD'
   const esLectura = request.method === 'GET' || esHead
-  const lista = esListado(url.pathname)
+  const lista = esListado(ruta)
   // Solo los listados admiten ?q=: evita que ?q= en otras páginas sirva para saltarse la caché.
   const busqueda = lista && url.searchParams.has('q')
   const parcial = lista && request.headers.get('X-Parcial') === '1'
-  const esAviso = url.pathname === '/avisar/'
-  const esPortada = url.pathname === '/'
+  const esAviso = ruta === '/avisar/'
+  const esPortada = ruta === '/'
   const redirigeFiltro =
     lista &&
     (url.searchParams.has('anio') ||
@@ -225,7 +227,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     clave.searchParams.set('_version', versionClave)
 
     const enRam = leerRam(clave.href)
-    if (enRam) return entregar(enRam, request, url, parcial, esHead)
+    if (enRam) return entregar(enRam, request, ruta, parcial, esHead)
     const guardada = await cache.match(clave).catch(() => undefined)
     if (guardada?.status === 200) {
       const respuesta = new Response(guardada.body, guardada)
@@ -233,15 +235,10 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       respuesta.headers.delete('Date')
       respuesta.headers.delete('CF-Cache-Status')
       waitUntil(
-        guardarRam(
-          clave.href,
-          respuesta.clone(),
-          esPortada ? 3_600_000 : 21_600_000,
-          tipoRuta(url.pathname),
-        ),
+        guardarRam(clave.href, respuesta.clone(), esPortada ? 3_600_000 : 21_600_000, tipoRuta(ruta)),
       )
       respuesta.headers.set('Cache-Control', publica)
-      return entregar(respuesta, request, url, parcial, esHead)
+      return entregar(respuesta, request, ruta, parcial, esHead)
     }
   }
 
@@ -249,7 +246,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const { headers, status } = respuesta
   const html = headers.get('Content-Type')?.startsWith('text/html')
   if (html) {
-    const csp = usaTransiciones(url.pathname) && status === 200 ? cspConTransiciones : cspBase
+    const csp = usaTransiciones(ruta) && status === 200 ? cspConTransiciones : cspBase
     headers.set('Content-Security-Policy', parcial && status === 200 ? cspParcial : csp)
   }
 
@@ -262,17 +259,12 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       headers.set('Cache-Control', esPortada ? 'public, s-maxage=86400' : 'public, s-maxage=604800')
       waitUntil(cache.put(clave, respuesta.clone()))
       waitUntil(
-        guardarRam(
-          clave.href,
-          respuesta.clone(),
-          esPortada ? 3_600_000 : 21_600_000,
-          tipoRuta(url.pathname),
-        ),
+        guardarRam(clave.href, respuesta.clone(), esPortada ? 3_600_000 : 21_600_000, tipoRuta(ruta)),
       )
     }
     headers.set('Cache-Control', publica)
   } else if (esLectura && status === 404) {
     headers.set('Cache-Control', 'public, max-age=60, s-maxage=60')
   }
-  return entregar(respuesta, request, url, parcial, esHead)
+  return entregar(respuesta, request, ruta, parcial, esHead)
 })

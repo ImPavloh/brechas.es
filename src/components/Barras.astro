@@ -1,7 +1,10 @@
 ---
+import { etiquetaAepd } from '../data/aepd-ca'
 import Bandera from './Bandera.astro'
 import { numero, porcentaje } from '../data/aepd-formato'
+import { idioma } from '../data/idioma'
 
+const { ca } = idioma(Astro.url)
 interface Props {
   datos: [string, number][]
   total: number
@@ -24,7 +27,7 @@ const minimo = Number((maximo * 0.012).toFixed(2))
     <li class:list={[clase?.(nombre, i)]}>
       <span>
         {banderas && <Bandera pais={nombre} />}
-        {nombre}
+        {etiquetaAepd(nombre, ca)}
       </span>
       <progress aria-hidden="true" max={maximo} value={valor > 0 ? Math.max(valor, minimo) : 0}></progress>
       <b>{numero(valor)}</b>

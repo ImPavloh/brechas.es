@@ -1,11 +1,17 @@
 ---
+import { idioma } from '../data/idioma'
+
+const { t, enlace } = idioma(Astro.url)
 interface Props {
   id: string
 }
 ---
 
 <p class="mia">
-  <button class="boton secundario" type="button" data-mia={Astro.props.id} hidden>Añadir a mis empresas</button>
-  <a id="ver-mias" href="/mis-empresas/" hidden>Ver qué datos tuyos se pueden cruzar</a>
-  <small hidden>Se guarda solo en tu dispositivo. No se envía a Internet.</small>
+  <button class="boton secundario" type="button" data-mia={Astro.props.id} hidden>{t('Añadir a mis empresas', 'Afegeix a les meves empreses')}</button>
+  <a id="ver-mias" href={enlace('/mis-empresas/')} hidden>{t('Ver qué datos tuyos se pueden cruzar', 'Mira quines dades teves es poden creuar')}</a>
+  <small hidden>{t(
+    'Se guarda solo en tu dispositivo. No se envía a Internet.',
+    'Es desa només al teu dispositiu. No s’envia a internet.',
+  )}</small>
 </p>

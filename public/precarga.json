@@ -4,7 +4,18 @@
       "where": {
         "and": [
           { "href_matches": "/*" },
-          { "not": { "href_matches": ["/avisar/", "/mis-empresas/", "/datos/*"] } },
+          {
+            "not": {
+              "href_matches": [
+                "/avisar/",
+                "/mis-empresas/",
+                "/datos/*",
+                "/ca/avisar/",
+                "/ca/les-meves-empreses/",
+                "/ca/datos/*"
+              ]
+            }
+          },
           { "not": { "selector_matches": "#vistas a, .orden, a[href*='?q='], a[href*='&q=']" } }
         ]
       },

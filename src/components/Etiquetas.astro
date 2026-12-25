@@ -1,7 +1,9 @@
 ---
 import Icon from './Icon.astro'
 import type { Distintivos } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { t, enlace } = idioma(Astro.url)
 interface Props {
   empresa?: Distintivos & { nombre: string }
   /** El alcance de la brecha sigue sin aclararse. */
@@ -19,8 +21,11 @@ const etiquetas = [
   porConfirmar && {
     clase: 'pendiente' as const,
     fija: 'pendiente',
-    texto: 'Alcance por confirmar',
-    detalle: 'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
+    texto: t('Alcance por confirmar', 'Abast per confirmar'),
+    detalle: t(
+      'Alcance por confirmar: aún no se ha aclarado si hubo datos personales afectados o cuáles',
+      'Abast per confirmar. Encara no s’ha aclarit si hi va haver dades personals afectades ni quines',
+    ),
   },
   ibex35 && {
     clase: 'ibex' as const,
@@ -28,29 +33,38 @@ const etiquetas = [
     texto: (ibex35 === nombre ? '' : ibex35 + ' · ') + 'IBEX 35',
     detalle:
       ibex35 === nombre
-        ? 'Forma parte del IBEX 35'
-        : `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
+        ? t('Forma parte del IBEX 35', 'Forma part de l’IBEX 35')
+        : t(
+          `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
+          `Pertany al grup ${ibex35}, que forma part de l’IBEX 35`,
+        ),
   },
   publica && {
     clase: 'publica' as const,
     fija: publica === 'empresa' ? 'publica-empresa' : 'publica-organismo',
-    texto: publica === 'empresa' ? 'Empresa pública' : 'Organismo público',
+    texto: publica === 'empresa' ? 'Empresa pública' : t('Organismo público', 'Organisme públic'),
     detalle:
       publica === 'empresa'
-        ? 'Empresa pública: más de la mitad de su capital es público'
-        : 'Organismo público: forma parte de una administración pública o depende de ella',
+        ? t(
+          'Empresa pública: más de la mitad de su capital es público',
+          'Empresa pública. Més de la meitat del capital és públic',
+        )
+        : t(
+          'Organismo público: forma parte de una administración pública o depende de ella',
+          'Organisme públic. Forma part d’una administració pública o en depèn',
+        ),
   },
   gran_empresa && {
     clase: 'factura' as const,
     fija: 'factura',
     texto: 'Factura +1.000 M€',
-    detalle: 'Factura más de 1.000 millones de euros al año',
+    detalle: t('Factura más de 1.000 millones de euros al año', 'Factura més de 1.000 milions d’euros l’any'),
   },
   participacion_publica && {
     clase: 'participada' as const,
     fija: undefined,
-    texto: 'Participación pública: ' + participacion_publica,
-    detalle: 'Participación pública: ' + participacion_publica,
+    texto: t('Participación pública: ', 'Participació pública: ') + participacion_publica,
+    detalle: t('Participación pública: ', 'Participació pública: ') + participacion_publica,
   },
 ].filter((e) => !!e)
 const Etiqueta = enlaces ? 'a' : 'span'
@@ -72,7 +86,7 @@ const Etiqueta = enlaces ? 'a' : 'span'
         <Etiqueta
           class:list={['etiqueta', clase]}
           title={detalle}
-          href={enlaces ? '/criterios/#etiquetas' : undefined}
+          href={enlaces ? enlace('/criterios/#etiquetas') : undefined}
         >
           {texto}
         </Etiqueta>

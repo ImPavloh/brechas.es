@@ -15,13 +15,12 @@ declare module 'cloudflare:workers' {
 declare module 'virtual:aepd-portada' {
   export interface PortadaAepd {
     mes: string
-    mesSolo: string
     year: string
     previo: string
     url: string
     formulario: number
     recibidas: number
-    anteriorMesSolo: string
+    anterior: string
     variacion: number
     totalPrevio: number
     totalActual: number
@@ -38,6 +37,7 @@ declare module 'virtual:aepd-portada' {
 declare module 'virtual:registro-estatico' {
   export type BrechaEstatica = import('./data/registro').Brecha & {
     sector: string
+    datosOriginales: string
     slug: string
     fechaMs: number
     /** Orden en que se añadió al registro. */
@@ -89,8 +89,12 @@ declare module 'virtual:registro-estatico' {
       expuestos: string,
     ][]
   }
+  export function registro(ca: boolean): {
+    brechas: BrechaEstatica[]
+    empresas: EmpresaEstatica[]
+    origenes: Origen[]
+    registroCliente: RegistroCliente
+  }
   export const brechas: BrechaEstatica[]
   export const empresas: EmpresaEstatica[]
-  export const origenes: Origen[]
-  export const registroCliente: RegistroCliente
 }

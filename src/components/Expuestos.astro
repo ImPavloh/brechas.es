@@ -1,27 +1,32 @@
 ---
 import '../styles/expuestos.css'
-import { cruzables, type Cruzable } from '../data/cruce'
+import { datosCruzables, type Cruzable } from '../data/cruce'
 import { descartar, detallar, estaSinConfirmar, estaSinDetallar } from '../data/detalle'
 import type { Dato } from '../data/guias'
+import { idioma } from '../data/idioma'
 
+const { ca, t } = idioma(Astro.url)
 interface Props {
+  original: string
   texto: string
   expuestos: Dato[]
 }
-const { texto, expuestos } = Astro.props
+const { texto, original, expuestos } = Astro.props
+const cruzables = datosCruzables(ca)
+// Los iconos se deducen del mismo original en ambos idiomas, incluidas las exclusiones.
 
-const sinConfirmar = estaSinConfirmar(texto)
-const letras = sinConfirmar ? '' : detallar(texto, expuestos)
+const sinConfirmar = estaSinConfirmar(original)
+const letras = sinConfirmar ? '' : detallar(original, expuestos)
 const elegir = (cuales: string): Cruzable[] => cruzables.filter(({ letra }) => cuales.includes(letra))
 const dentro = elegir(letras)
-const fuera = elegir(descartar(texto, letras))
+const fuera = elegir(descartar(original, letras))
 
 // Sin tipos de dato que dibujar, un aviso. Si está sin confirmar, su primera frase es el título.
 const corte = sinConfirmar ? texto.search(/[.:](\s|$)/) : -1
 const aviso = sinConfirmar
-  ? texto.slice(0, corte)
-  : !dentro.length && estaSinDetallar(texto) && 'Sin detallar'
-const resto = texto.slice(corte + 1).trim()
+  ? (corte < 0 ? texto : texto.slice(0, corte))
+  : !dentro.length && estaSinDetallar(original) && t('Sin detallar','Sense detalls')
+const resto = sinConfirmar && corte < 0 ? '' : texto.slice(corte + 1).trim()
 const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
 ---
 
@@ -38,20 +43,23 @@ const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
   </ul>
 )}
 {dentro.some((d) => d.delicado) && dentro.some((d) => !d.delicado) && (
-  <p class="leyenda-datos">En rojo, los más peligrosos en malas manos.</p>
+  <p class="leyenda-datos">{t(
+    'En rojo, los más peligrosos en malas manos.',
+    'En vermell, les dades més perilloses en males mans.',
+  )}</p>
 )}
 {aviso && (
   <div class="sin-datos">
     <span aria-hidden="true">?</span>
     <div>
       <h3>{aviso}</h3>
-      <p>{cuerpo}</p>
+      {cuerpo && <p>{cuerpo}</p>}
     </div>
   </div>
 )}
 {fuera.length > 0 && (
   <div class="descartados">
-    <p id="descartados">Quedan fuera, según lo publicado</p>
+    <p id="descartados">{t('Quedan fuera, según lo publicado', 'En queden fora, segons el que s’ha publicat')}</p>
     <ul aria-labelledby="descartados">
       {fuera.map(({ nombre, icono }) => (
         <li>

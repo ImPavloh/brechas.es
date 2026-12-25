@@ -12,16 +12,19 @@ import { filasBrechas } from '../data/filas'
 import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
+import NotaRegistro from '../components/NotaRegistro.astro'
 import Medios from '../components/Medios.astro'
 import * as datos from '../data/consultas'
 import { slug } from '../data/registro'
+import { idioma } from '../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 export const prerender = false
 
 const [{ revision, ...recuento }, ultimas, graves, anios, sectores] = await Promise.all([
   datos.totales(),
-  datos.ultimas(10),
-  datos.masGraves(),
+  datos.ultimas(10, ca),
+  datos.masGraves(ca),
   datos.anios(),
   datos.sectores(),
 ])
@@ -29,8 +32,8 @@ const { brechas, empresas, instituciones } = recuento
 ---
 
 <Layout
-  title="Registro de brechas de seguridad en España"
-  description={`Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
+  title={t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya')}
+  description={ca ? `Consulta ${brechas} bretxes de seguretat i filtracions de dades de ${empresas} empreses i ${instituciones} institucions a Espanya. Cerca una entitat i mira què es va exposar.` : `Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
@@ -40,24 +43,22 @@ const { brechas, empresas, instituciones } = recuento
     <Huella />
     <h1>
       brechas.es{' '}
-      <span>Registro público de brechas de seguridad y&nbsp;exposición de datos personales en España</span>
+      <span>{t(
+        'Registro público de brechas de seguridad y\u00a0exposición de datos personales en España',
+        'Registre públic de bretxes de seguretat i\u00a0exposició de dades personals a Espanya',
+      )}</span>
     </h1>
   </section>
   <Graves brechas={graves} />
-  <section aria-label="Últimas brechas" id="registro">
+  <section aria-label={t('Últimas brechas', 'Últimes bretxes')} id="registro">
     <Buscador vista="brechas" {anios} {sectores} {recuento} />
-    <div id="resultados" set:html={filasBrechas(ultimas, {}, 0)} />
+    <div id="resultados" set:html={filasBrechas(ultimas, {}, 0, ca)} />
     <AyudaRiesgo />
-    <a class="todas" href="/brechas/">
-      Ver las {brechas} brechas <Icon name="arrow" size={17} />
+    <a class="todas" href={enlace('/brechas/')}>
+      {t(`Ver las ${brechas} brechas`, `Mostra les ${brechas} bretxes`)} <Icon name="arrow" size={17} />
     </a>
     <p class="sr" aria-live="polite" id="total"></p>
-    <p class="note">
-      Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.
-      La fecha corresponde al aviso o a la publicación citada.{' '}
-      <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
-      <a href="/criterios/#etiquetas">Qué significan los iconos</a>
-    </p>
+    <NotaRegistro />
   </section>
   <Explorar vista="brechas" />
   <Ayuda />

@@ -1,6 +1,8 @@
 ---
 import { totalAnual, type SerieBase } from '../data/aepd-formato'
+import { idioma } from '../data/idioma'
 
+const { t } = idioma(Astro.url)
 interface Props {
   serie: SerieBase
   etiqueta: string
@@ -35,7 +37,10 @@ const alFinal = pico > mensual.length * 0.8
   data-u={unidad}
   tabindex="0"
   role="group"
-  aria-label={etiqueta + '. Usa las flechas para recorrer los meses.'}
+  aria-label={etiqueta + t(
+    '. Usa las flechas para recorrer los meses.',
+    '. Fes servir les fletxes per recórrer els mesos.',
+  )}
 >
   <svg width="100%" height={alto + 50} aria-hidden="true">
     {marcas.map((valor) => {

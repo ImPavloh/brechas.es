@@ -1,48 +1,50 @@
-import { ruta, type Filtros, type Recuento, type Vista } from './filtros.ts'
+import { cuantas, ruta, sustantivo, type Filtros, type Recuento, type Vista } from './filtros.ts'
+import { elegirIdioma, localizar } from './idioma.ts'
 import { parecidos } from './parecidos.ts'
 import { esc } from './html.ts'
 
-const filtradaPor = (...filtros: unknown[]) => filtros.some(Boolean)
-
-/**
- * Lo que se muestra cuando una búsqueda no encuentra nada. Lo usan la página, la respuesta parcial y
- * el buscador del navegador. `sinFiltros` es el número de brechas que hay al quitar los filtros.
- */
+/** Respuesta de la página, la petición parcial y el buscador del navegador. */
 export function sinResultados(
   vista: Vista,
   { q, anio, riesgo, sector, reiteradas }: Filtros,
   empresas: { id: string; nombre: string }[],
   sinFiltros: number,
   recuento: Recuento,
+  ca = false,
 ) {
-  // Hay brechas, pero todas son de la otra lista: por ejemplo, un ayuntamiento buscado entre las empresas.
+  const t = elegirIdioma(ca)
+  const filtrada = !!(anio || riesgo || sector || reiteradas)
+  const detalle = q
+    ? t('con', 'amb') + ` «${esc(q)}»` + (filtrada ? t(' y estos filtros', ' i aquests filtres') : '')
+    : t('con estos filtros', 'amb aquests filtres')
+  const inicio = t('No tenemos ninguna', 'No tenim cap')
+  const todas = ruta(vista, {}, ca)
+  // Una entidad puede estar en la otra lista.
   if (recuento.brechas) {
     const otra = vista === 'empresas' ? 'instituciones' : 'empresas'
-    const una = vista === 'empresas' ? 'empresa' : 'institución'
-    const n = recuento[otra]
-    const enlace = n === 1 ? (otra === 'empresas' ? '1 empresa' : '1 institución') : n + ' ' + otra
+    const destino = esc(ruta(otra, { q, anio, riesgo, sector, reiteradas }, ca))
     return (
-      `<div id="empty"><p class="titular">No tenemos ninguna ${una} ${q ? `con «${esc(q)}»${filtradaPor(anio, riesgo, sector, reiteradas) ? ' y estos filtros' : ''}` : 'con estos filtros'}</p>` +
-      `<p class="sugerencia">Sí hay <a href="${esc(ruta(otra, { q, anio, riesgo, sector, reiteradas }))}">${enlace}</a></p>` +
-      `<p><a href="${ruta(vista)}">Ver todas las ${vista}</a></p></div>`
+      `<div id="empty"><p class="titular">${inicio} ${sustantivo(vista, ca, true)} ${detalle}</p>` +
+      `<p class="sugerencia">${t('Sí hay', 'Sí que hi ha')} <a href="${destino}">${cuantas(recuento[otra], otra, ca)}</a></p>` +
+      `<p><a href="${todas}">${t('Ver todas las', 'Mostra totes les')} ${sustantivo(vista, ca)}</a></p></div>`
     )
   }
-  const filtrada = filtradaPor(anio, riesgo, sector, reiteradas)
   const sugeridas = q && !sinFiltros ? parecidos(q, empresas) : []
-  const enlaces = sugeridas.map((e) => `<a href="/empresa/${esc(e.id)}/">${esc(e.nombre)}</a>`)
+  const enlaces = sugeridas.map(
+    (e) => `<a href="${localizar('/empresa/', ca)}${esc(e.id)}/">${esc(e.nombre)}</a>`,
+  )
   const lista =
     enlaces.length > 1 ? `${enlaces.slice(0, -1).join(', ')} o ${enlaces.at(-1)}` : (enlaces[0] ?? '')
-  const titular = q
-    ? `No tenemos ninguna brecha documentada con «${esc(q)}»${filtrada ? ' y estos filtros' : ''}`
-    : 'No tenemos ninguna brecha documentada con estos filtros'
   return (
-    `<div id="empty"><p class="titular">${titular}</p>` +
-    (lista ? `<p class="sugerencia">¿Buscabas ${lista}?</p>` : '') +
+    `<div id="empty"><p class="titular">${inicio} ${t('brecha documentada', 'bretxa documentada')} ${detalle}</p>` +
+    (lista ? `<p class="sugerencia">${t('¿Buscabas', 'Buscaves')} ${lista}?</p>` : '') +
     (q && filtrada && sinFiltros
-      ? `<p class="sugerencia"><a href="${esc(ruta('brechas', { q }))}">Quitar los filtros</a> y ver ${sinFiltros === 1 ? '1 brecha' : sinFiltros + ' brechas'}</p>`
+      ? `<p class="sugerencia"><a href="${esc(ruta('brechas', { q }, ca))}">${t('Quitar los filtros', 'Treu els filtres')}</a> ${t('y ver', 'i consulta')} ${cuantas(sinFiltros, 'brechas', ca)}</p>`
       : '') +
-    '<p>Eso no significa que no la haya habido: solo recogemos los casos que hemos podido documentar. ' +
-    'Si has recibido un aviso o conoces una fuente, <a href="/avisar/">cuéntanoslo</a>.</p>' +
-    `<p><a href="${ruta(vista)}">Ver todo el registro</a></p></div>`
+    t(
+      '<p>Eso no significa que no la haya habido: solo recogemos los casos que hemos podido documentar. Si has recibido un aviso o conoces una fuente, <a href="/avisar/">cuéntanoslo</a>.</p>',
+      '<p>Això no vol dir que no n’hi hagi hagut cap. Només recollim els casos que hem pogut documentar. Si has rebut un avís o coneixes una font, <a href="/ca/avisar/">explica’ns-ho</a>.</p>',
+    ) +
+    `<p><a href="${todas}">${t('Ver todo el registro', 'Mostra tot el registre')}</a></p></div>`
   )
 }

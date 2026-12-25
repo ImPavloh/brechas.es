@@ -1,11 +1,15 @@
 // «Mis empresas»: cruza las que has marcado con el registro. La lista no sale del navegador.
 // Los logos salen de una sola imagen con todos: pedirlos sueltos revelaría qué empresas ha marcado cada persona.
 import type { RegistroCliente } from 'virtual:registro-estatico'
-import { cruzables } from './data/cruce'
+import { datosCruzables } from './data/cruce'
 import { guardarMias, leerMias } from './data/mias'
 import { columnas, posicion, rutaMosaico } from './data/mosaico'
 import { parecidos } from './data/parecidos'
-import { fecha, riesgos } from './data/registro'
+import { idioma, nivel } from './data/idioma'
+import { avisoDel, fecha, riesgos } from './data/registro'
+
+const { ca, t, lang, enlace: rutaLocal } = idioma(location)
+const cruzables = datosCruzables(ca)
 
 interface Caso {
   fecha: string
@@ -43,7 +47,7 @@ function crear<K extends keyof HTMLElementTagNameMap>(
   elemento.append(...hijos)
   return elemento
 }
-const enlace = (href: string, ...hijos: Hijo[]) => crear('a', { href }, ...hijos)
+const enlace = (href: string, ...hijos: Hijo[]) => crear('a', { href: rutaLocal(href) }, ...hijos)
 /** El logo es decorativo: el nombre va siempre al lado. */
 function pintarLogo({ logo }: Empresa) {
   const hueco = crear('span', { className: 'logo-mia', ariaHidden: 'true' })
@@ -52,7 +56,7 @@ function pintarLogo({ logo }: Empresa) {
   hueco.style.backgroundPosition = logo
   return hueco
 }
-const unir = new Intl.ListFormat('es', { type: 'conjunction' })
+const unir = new Intl.ListFormat(lang, { type: 'conjunction' })
 
 /** Nombres enlazados a su historial, separados con comas y una «y» final. */
 const nombrar = (lista: Empresa[]) =>
@@ -92,7 +96,12 @@ function dibujar(trazado: string) {
 const listarEmpresas = (con: Empresa[]) => {
   const nombres = unir.format(con.map((e) => e.nombre))
   return con.length > 3
-    ? crear('details', {}, crear('summary', {}, `${con.length} empresas`), nombres)
+    ? crear(
+        'details',
+        {},
+        crear('summary', {}, t(`${con.length} empresas`, `${con.length} empreses`)),
+        nombres,
+      )
     : crear('p', {}, nombres)
 }
 
@@ -104,9 +113,11 @@ function pintarCruce(lista: Empresa[]) {
   // Sin datos conocidos, un cero parecería una buena noticia.
   $('cuantos').textContent = cruce.length ? String(cruce.length) : '?'
   $('de-donde').textContent = !cruce.length
-    ? 'No se sabe qué datos se expusieron'
-    : (cruce.length === 1 ? 'dato tuyo ' : 'datos tuyos ') +
-      (lista.length === 1 ? 'en 1 empresa' : `al juntar ${lista.length} empresas`)
+    ? t('No se sabe qué datos se expusieron', 'No se sap quines dades es van exposar')
+    : (cruce.length === 1 ? t('dato tuyo ', 'dada teva ') : t('datos tuyos ', 'dades teves ')) +
+      (lista.length === 1
+        ? 'en 1 empresa'
+        : t(`al juntar ${lista.length} empresas`, `en combinar les dades de ${lista.length} empreses`))
   $('circulando').replaceChildren(
     ...cruce.map(({ letra, nombre, icono, delicado, ruta, con }) => {
       const nuevo = pintados && !pintados.has(letra)
@@ -116,21 +127,25 @@ function pintarCruce(lista: Empresa[]) {
         dibujar(icono),
         crear('h3', {}, nombre),
         listarEmpresas(con),
-        ...(ruta ? [enlace(ruta, 'Qué hacer')] : []),
+        ...(ruta ? [enlace(ruta, t('Qué hacer', 'Què pots fer'))] : []),
       )
     }),
   )
   $('matiz').hidden = !cruce.length
   pintados = new Set(cruce.map(({ letra }) => letra))
   const sinDetalle = lista.filter((e) => e.casos.some((c) => !c.letras))
-  $('sin-detalle').replaceChildren('Faltan detalles de alguna brecha de ', ...nombrar(sinDetalle), '.')
+  $('sin-detalle').replaceChildren(
+    t('Faltan detalles de alguna brecha de ', 'Falten detalls d’alguna bretxa de '),
+    ...nombrar(sinDetalle),
+    '.',
+  )
   $('sin-detalle').hidden = !sinDetalle.length || !cruce.length
 }
 
 const mias = () => leerMias().flatMap((id) => empresas.get(id) ?? [])
 
 function pintar() {
-  const lista = mias().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+  const lista = mias().sort((a, b) => a.nombre.localeCompare(b.nombre, lang))
   $('sugeridas').hidden = lista.length > 0
   $('lista').hidden = !lista.length
   $('marcadas').replaceChildren(
@@ -138,7 +153,7 @@ function pintar() {
       const { id, nombre } = empresa
       const quitar = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       quitar.dataset.quitar = id
-      quitar.ariaLabel = 'Quitar ' + nombre
+      quitar.ariaLabel = t('Quitar ', 'Treu ') + nombre
       return crear('li', {}, quitar)
     }),
   )
@@ -157,7 +172,7 @@ function pintar() {
             { className: 'caso' },
             crear('h3', {}, enlace(`/brecha/${id}-${caso.fecha}/`, nombre)),
             crear('p', {}, caso.resumen),
-            crear('p', { className: 'pie' }, 'Aviso del ' + fecha(caso.fecha, true)),
+            crear('p', { className: 'pie' }, avisoDel(caso.fecha, ca) + fecha(caso.fecha, true, ca)),
           ),
           crear(
             'p',
@@ -165,7 +180,7 @@ function pintar() {
             crear(
               'span',
               { className: 'risk level' + caso.riesgo },
-              'Riesgo ' + riesgos[caso.riesgo].toLowerCase(),
+              t('Riesgo ', 'Risc ') + nivel(riesgos[caso.riesgo], ca).toLowerCase(),
             ),
           ),
         ),
@@ -186,7 +201,7 @@ function encontrar(texto: string) {
     e.texto.startsWith(buscado) ? 0 : e.texto.includes(' ' + buscado) ? 1 : 2
   return libres
     .filter((e) => e.texto.includes(buscado) || e.id.includes(buscado))
-    .sort((a, b) => empieza(a) - empieza(b) || a.nombre.localeCompare(b.nombre, 'es'))
+    .sort((a, b) => empieza(a) - empieza(b) || a.nombre.localeCompare(b.nombre, lang))
 }
 
 function buscar() {
@@ -197,28 +212,40 @@ function buscar() {
   let lista = encontradas.slice(0, maximo)
   if (texto && !encontradas.length) {
     const ya = mias().find((e) => e.texto.includes(limpiar(texto)))
-    if (ya) aviso = `${ya.nombre} ya está en tu lista.`
+    if (ya) aviso = t(`${ya.nombre} ya está en tu lista.`, `${ya.nombre} ja és a la teva llista.`)
     else {
       lista = parecidos(texto, catalogo)
       aviso = lista.length
-        ? `No tenemos ninguna brecha de «${texto}». ¿Es una de estas?`
-        : `No tenemos ninguna brecha de «${texto}». Puede que no conste o que nos falte.`
+        ? t(
+            `No tenemos ninguna brecha de «${texto}». ¿Es una de estas?`,
+            `No tenim cap bretxa de «${texto}». És una d’aquestes?`,
+          )
+        : t(
+            `No tenemos ninguna brecha de «${texto}». Puede que no conste o que nos falte.`,
+            `No tenim cap bretxa de «${texto}». Pot ser que no consti o que ens falti.`,
+          )
     }
   } else if (encontradas.length > maximo)
-    aviso = `Mostramos ${maximo} de ${encontradas.length}. Escribe más para acotar.`
+    aviso = t(
+      `Mostramos ${maximo} de ${encontradas.length}. Escribe más para acotar.`,
+      `Mostrem ${maximo} de ${encontradas.length}. Escriu més per acotar la cerca.`,
+    )
   resultados.replaceChildren(
     ...lista.map((empresa) => {
       const { id, nombre } = empresa
       const boton = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       boton.dataset.anadir = id
-      boton.ariaLabel = 'Añadir ' + nombre
+      boton.ariaLabel = t('Añadir ', 'Afegeix ') + nombre
       return crear('li', {}, boton)
     }),
   )
   estado.textContent = aviso
 }
 
-const sinGuardar = 'Tu navegador no permite guardar la lista. Revisa si estás en modo privado.'
+const sinGuardar = t(
+  'Tu navegador no permite guardar la lista. Revisa si estás en modo privado.',
+  'El navegador no permet desar la llista. Comprova si estàs en mode privat.',
+)
 
 function anadir(id: string) {
   const ids = leerMias()
@@ -228,15 +255,23 @@ function anadir(id: string) {
   resultados.replaceChildren()
   pintar()
   const nuevos = cruzar(mias()).length - antes
-  const suma = nuevos > 0 ? ` +${nuevos} ${nuevos === 1 ? 'dato' : 'datos'}.` : ''
-  estado.textContent = guardado ? `${empresas.get(id)!.nombre} está en tu lista.${suma}` : sinGuardar
+  const suma = nuevos > 0 ? ` +${nuevos} ${nuevos === 1 ? t('dato', 'dada') : t('datos', 'dades')}.` : ''
+  estado.textContent = guardado
+    ? t(
+        `${empresas.get(id)!.nombre} está en tu lista.${suma}`,
+        `${empresas.get(id)!.nombre} és a la teva llista.${suma}`,
+      )
+    : sinGuardar
   campo.focus()
 }
 
 function quitar(id: string) {
   guardarMias(leerMias().filter((i) => i !== id))
   pintar()
-  estado.textContent = `Hemos quitado ${empresas.get(id)!.nombre}.`
+  estado.textContent = t(
+    `Hemos quitado ${empresas.get(id)!.nombre}.`,
+    `Hem tret ${empresas.get(id)!.nombre}.`,
+  )
   // El botón pulsado ya no existe: el foco pasa al título de la lista o al buscador.
   if ($('lista').hidden) campo.focus()
   else $('tuyas').focus()
@@ -254,15 +289,16 @@ $('anadir').addEventListener('submit', (evento) => {
 })
 campo.addEventListener('input', buscar)
 $('vaciar').addEventListener('click', () => {
-  if (!confirm('¿Borrar la lista de este navegador?')) return
+  if (!confirm(t('¿Borrar la lista de este navegador?', 'Vols esborrar la llista d’aquest navegador?')))
+    return
   guardarMias([])
   pintar()
-  estado.textContent = 'Hemos borrado la lista.'
+  estado.textContent = t('Hemos borrado la lista.', 'Hem esborrat la llista.')
   campo.focus()
 })
 
 async function cargar() {
-  const res = await fetch(`/datos/registro.json?v=${import.meta.env.BRECHAS_BUILD}`)
+  const res = await fetch(rutaLocal(`/datos/registro.json?v=${import.meta.env.BRECHAS_BUILD}`))
   if (!res.ok) throw new Error('Registro no disponible')
   const { e, b }: RegistroCliente = await res.json()
   const lista = e.map(([id, nombre], i): Empresa => ({
@@ -284,5 +320,8 @@ async function cargar() {
 
 $('mias').hidden = false
 cargar().catch(() => {
-  estado.textContent = 'No hemos podido cargar el registro. Recarga la página para intentarlo otra vez.'
+  estado.textContent = t(
+    'No hemos podido cargar el registro. Recarga la página para intentarlo otra vez.',
+    'No hem pogut carregar el registre. Torna a carregar la pàgina per provar-ho de nou.',
+  )
 })

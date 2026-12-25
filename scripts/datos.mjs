@@ -6,11 +6,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ejecutarCf, lanzarCf } from './cf.mjs'
 import { config } from './config.mjs'
+import { comprobarTraducciones } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 
 const remoto = process.argv.includes('--remoto')
 const muestra = !existsSync('migrations')
+if (!muestra && process.env.REGISTRO === 'muestra')
+  throw new Error('Hay migraciones privadas. Quita REGISTRO=muestra para aplicar esas migraciones.')
 if (remoto && muestra) throw new Error('Falta la carpeta migrations: la muestra no se publica')
+// Un despliegue no debe descubrir las traducciones pendientes cuando ya cambió D1.
+const registro = muestra ? null : leerRegistro()
+if (registro) comprobarTraducciones(registro)
 const argumentos = ['d1', 'migrations', 'apply', config.baseDatos]
 if (!remoto) argumentos.push('--local')
 if (muestra) argumentos.push('--dir', 'muestra')
@@ -28,7 +34,7 @@ if (remoto && estado === 0 && config.namespace) {
   })
   const version = JSON.parse(salida)[0]?.results?.[0]?.version
   if (!version) throw new Error('No se pudo leer la versión de d1_migrations')
-  const { brechas, empresas, fuentes } = leerRegistro()
+  const { brechas, empresas, fuentes, traducciones } = registro
   const slug = (b) => b.empresa + '-' + b.fecha
   const indice = {
     v: version,
@@ -40,6 +46,7 @@ if (remoto && estado === 0 && config.namespace) {
       e.gran_empresa,
       e.publica,
       e.participacion_publica,
+      traducciones.get(e.participacion_publica) ?? null,
     ]),
     b: brechas.map((b) => [
       b.empresa,
@@ -50,6 +57,9 @@ if (remoto && estado === 0 && config.namespace) {
       b.datos,
       b.revision,
       b.revisar,
+      traducciones.get(b.resumen),
+      traducciones.get(b.titulo),
+      traducciones.get(b.datos),
     ]),
   }
   const detalle = {
@@ -66,7 +76,7 @@ if (remoto && estado === 0 && config.namespace) {
         stdio: 'inherit',
       })
     }
-    subir('datos-i:' + version, JSON.stringify(indice))
+    subir('datos-i2:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
     ejecutarCf(
       ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],

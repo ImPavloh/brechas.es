@@ -7,21 +7,25 @@ import Enlazado from '../../components/Enlazado.astro'
 import Externo from '../../components/Externo.astro'
 import Icon from '../../components/Icon.astro'
 import Pregunta from '../../components/Pregunta.astro'
-import { datos, datosConGuia } from '../../data/guias'
+import { datos, datosConGuia, nombreDato } from '../../data/guias'
+import { guiasCa } from '../../data/guias-ca'
 import { guias, revisionGuias } from '../../data/guias-textos'
-import { fecha } from '../../data/registro'
+import { articleData, fecha } from '../../data/registro'
+import { idioma } from '../../data/idioma'
 
+const { ca, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
-export function getStaticPaths() {
+export function getStaticPaths({ routePattern }: { routePattern: string }) {
+  const { enlace } = idioma({ pathname: routePattern })
   return datos.map((dato) => ({
-    params: { dato: datosConGuia[dato].ruta.split('/')[2] },
+    params: { dato: enlace(datosConGuia[dato].ruta).split('/').at(-2)! },
     props: { dato },
   }))
 }
 
 const { dato } = Astro.props
-const guia = guias[dato]
+const guia = (ca ? guiasCa : guias)[dato]
 const casos = brechas.filter((b) => b.expuestos.includes(dato))
 ---
 
@@ -32,9 +36,9 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
   sources={guia.fuentes.map(([, url]) => url)}
 >
   <article>
-    <a class="back" href="/guias/">
+    <a class="back" href={enlace('/guias/')}>
       <Icon name="back" />
-      Todas las guías
+      {t('Todas las guías', 'Totes les guies')}
     </a>
     <h1>{guia.titulo}</h1>
     {guia.entrada.map((texto) => (
@@ -42,7 +46,7 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
         <Enlazado {texto} />
       </p>
     ))}
-    <h2>Qué hacer ahora</h2>
+    <h2>{t('Qué hacer ahora', 'Què pots fer ara')}</h2>
     <ol class="pasos">
       {guia.ahora.map(([titulo, texto]) => (
         <li>
@@ -64,7 +68,7 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
         </li>
       ))}
     </ul>
-    <h2>Lo que no hace falta</h2>
+    <h2>{t('Lo que no hace falta', 'Què no cal fer')}</h2>
     <ul>
       {guia.innecesario.map((texto) => (
         <li>
@@ -73,29 +77,29 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
       ))}
     </ul>
     <Pregunta />
-    <h2>Últimas brechas con este dato</h2>
+    <h2>{t('Últimas brechas con este dato', 'Darreres bretxes amb aquesta dada')}</h2>
     <p>
-      En el registro hay {casos.length} {casos.length === 1 ? 'brecha' : 'brechas'} que pudieron
-      exponerlo. Las más recientes:
+      {ca ? <>Al registre hi ha {casos.length} {casos.length === 1 ? 'bretxa que la va poder exposar' : 'bretxes que la van poder exposar'}. Les més recents:</> :
+        <>En el registro hay {casos.length} {casos.length === 1 ? 'brecha que pudo' : 'brechas que pudieron'} exponerlo. Las más recientes:</>}
     </p>
     <ul>
       {casos.slice(0, 5).map((b) => (
         <li>
-          <a href={`/brecha/${b.slug}/`}>{b.nombre}</a> · {fecha(b.fecha)}
+          <a href={enlace(`/brecha/${b.slug}/`)}>{b.nombre}</a> · {fecha(b.fecha, false, ca)}
         </li>
       ))}
     </ul>
-    <h2>Otras guías</h2>
+    <h2>{t('Otras guías', 'Altres guies')}</h2>
     <ul>
       {datos
         .filter((d) => d !== dato)
         .map((d) => (
           <li>
-            <a href={datosConGuia[d].ruta}>{datosConGuia[d].nombre}</a>
+            <a href={enlace(datosConGuia[d].ruta)}>{nombreDato(d, ca)}</a>
           </li>
         ))}
     </ul>
-    <h2>Fuentes</h2>
+    <h2>{t('Fuentes', 'Fonts')}</h2>
     <ul class="sources">
       {guia.fuentes.map(([nombre, url]) => (
         <li>
@@ -104,8 +108,10 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
       ))}
     </ul>
     <p class="note">
-      Guía contrastada con sus fuentes el <time datetime={revisionGuias}>{fecha(revisionGuias)}</time>. Es
-      información general, no asesoramiento legal.
+      {t('Guía contrastada con sus fuentes el ', 'Guia contrastada amb les fonts ' + articleData(revisionGuias))}<time datetime={revisionGuias}>{fecha(revisionGuias, false, ca)}</time>. {t(
+        'Es información general, no asesoramiento legal.',
+        'És informació general, no pas assessorament legal.',
+      )}
     </p>
   </article>
 </Layout>

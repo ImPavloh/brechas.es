@@ -101,3 +101,28 @@ export const cruzables: Cruzable[] = [
     icono: 'M3 17v-5l2.5-6h13L21 12v5ZM3 12h18M6 17v2.5M18 17v2.5M6.5 14.5h1M16.5 14.5h1',
   },
 ]
+
+const nombresCa: Record<string, string> = {
+  d: 'DNI o passaport',
+  g: 'Còpia del DNI',
+  c: 'Contrasenya',
+  t: 'Targeta',
+  i: 'Compte bancari',
+  s: 'Salut',
+  q: 'Seguretat Social',
+  n: 'Nom',
+  h: 'Fotografia',
+  o: 'Telèfon',
+  e: 'Correu',
+  a: 'Adreça',
+  m: 'Contacte',
+  f: 'Naixement',
+  x: 'Sexe o nacionalitat',
+  l: 'Feina o estudis',
+  k: 'Contractes',
+  p: 'Compres',
+  r: 'Viatges i reserves',
+  v: 'Vehicle',
+}
+export const datosCruzables = (ca: boolean) =>
+  ca ? cruzables.map((dato) => ({ ...dato, nombre: nombresCa[dato.letra] })) : cruzables

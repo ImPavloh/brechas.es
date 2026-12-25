@@ -3,78 +3,105 @@ import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
 import Externo from '../components/Externo.astro'
 import { autor } from '../data/autor'
+import { idioma } from '../data/idioma'
+
+const { t, enlace } = idioma(Astro.url)
 ---
 
 <Layout
-  title="Aviso legal"
-  description="Quién es el titular de brechas.es, cómo contactar, qué valor tiene la información del registro y cómo pedir una corrección."
+  title={t('Aviso legal', 'Avís legal')}
+  description={t(
+    'Quién es el titular de brechas.es, cómo contactar, qué valor tiene la información del registro y cómo pedir una corrección.',
+    'Qui és el titular de brechas.es, com hi pots contactar, quin valor té la informació del registre i com pots demanar una correcció.',
+  )}
 >
   <article>
-    <h1>Aviso legal</h1>
-    <h2 id="titular">Quién es el titular</h2>
+    <h1>{t('Aviso legal', 'Avís legal')}</h1>
+    <h2 id="titular">{t('Quién es el titular', 'Qui n’és el titular')}</h2>
     <div class="titular">
       <img src="/midudev.webp" width="132" height="132" alt={'Foto de ' + autor.nombre} decoding="async" />
       <ul>
         <li><strong>Titular:</strong> {autor.nombre}, midudev</li>
-        <li><strong>Residencia:</strong> {autor.residencia}</li>
-        <li><strong>Correo:</strong> <a href="mailto:aviso@brechas.es">aviso@brechas.es</a></li>
+        <li><strong>{t('Residencia:', 'Residència:')}</strong> {t(autor.residencia, autor.residencia.replace('España', 'Espanya'))}</li>
+        <li><strong>{t('Correo:', 'Correu:')}</strong> <a href="mailto:aviso@brechas.es">aviso@brechas.es</a></li>
         <li>
-          <strong>Perfiles:</strong> <Externo href={autor.linkedin}>LinkedIn</Externo> y
+          <strong>{t('Perfiles:', 'Perfils:')}</strong> <Externo href={autor.linkedin}>LinkedIn</Externo> {t('y', 'i')}
           {' '}<Externo href={autor.github}>GitHub</Externo>
         </li>
       </ul>
     </div>
     <p>
-      brechas.es es un proyecto personal, gratuito e independiente. No tiene publicidad ni patrocinadores
-      y no pertenece a ninguna empresa ni administración, tampoco a la AEPD.
+      {t(
+        'brechas.es es un proyecto personal, gratuito e independiente. No tiene publicidad ni patrocinadores y no pertenece a ninguna empresa ni administración, tampoco a la AEPD.',
+        'brechas.es és un projecte personal, gratuït i independent. No té publicitat ni patrocinadors i no pertany a cap empresa ni administració, tampoc a l’AEPD.',
+      )}
     </p>
-    <h2 id="informacion">Qué valor tiene la información</h2>
+    <h2 id="informacion">{t('Qué valor tiene la información', 'Quin valor té la informació')}</h2>
     <p>
-      El registro es informativo. Resume comunicados, resoluciones, noticias y avisos enviados a los
-      afectados, con las fuentes en cada ficha. No es un registro oficial ni ofrece asesoramiento
-      jurídico.
-    </p>
-    <p>
-      Que una entidad aparezca aquí no significa que haya incumplido la ley. El riesgo es una estimación
-      propia, explicada en los <a href="/criterios/#riesgo">criterios</a>. Contrastamos lo que publicamos,
-      pero puede haber errores, omisiones o datos que hayan cambiado. Antes de tomar una decisión
-      importante, consulta la fuente original.
-    </p>
-    <h2 id="correcciones">Cómo pedir una corrección</h2>
-    <p>
-      Si representas a una entidad o has visto un error, escribe a
-      {' '}<a href="mailto:aviso@brechas.es">aviso@brechas.es</a> o usa el
-      {' '}<a href="/avisar/">formulario</a>. Indica la ficha, qué debe cambiar y una fuente que permita
-      comprobarlo. Por el formulario no podemos responderte.
-    </p>
-    <h2 id="propiedad">Código, textos y marcas</h2>
-    <p>
-      El código es abierto y se distribuye con
-      {' '}<Externo href="https://github.com/midudev/brechas.es/blob/main/LICENSE">licencia MIT</Externo>.
-      Puedes citar las fichas con libertad. No es obligatorio, pero se agradece que enlaces a la página y
-      expliques que la fuente es brechas.es.
+      {t(
+        'El registro es informativo. Resume comunicados, resoluciones, noticias y avisos enviados a los afectados, con las fuentes en cada ficha. No es un registro oficial ni ofrece asesoramiento jurídico.',
+        'El registre té caràcter informatiu. Resumeix comunicats, resolucions, notícies i avisos enviats a les persones afectades, amb les fonts a cada fitxa. No és un registre oficial ni ofereix assessorament jurídic.',
+      )}
     </p>
     <p>
-      Los nombres y logotipos de las entidades pertenecen a sus titulares. Los usamos solo para
-      identificarlas, sin que exista relación con ellas ni respaldo por su parte. Algunos iconos tienen
-      {' '}<Externo href="https://github.com/midudev/brechas.es/blob/main/public/logos/LICENSE.md">su propia licencia</Externo>.
+      {t(
+        'Que una entidad aparezca aquí no significa que haya incumplido la ley. El riesgo es una estimación propia, explicada en los',
+        'Que una entitat hi aparegui no vol dir que hagi incomplert la llei. El risc és una estimació pròpia, explicada als',
+      )} <a href={enlace('/criterios/#riesgo')}>{t('criterios', 'criteris')}</a>{t(
+        '. Contrastamos lo que publicamos, pero puede haber errores, omisiones o datos que hayan cambiado. Antes de tomar una decisión importante, consulta la fuente original.',
+        '. Contrastem el que publiquem, però hi pot haver errors, omissions o dades que hagin canviat. Abans de prendre una decisió important, consulta la font original.',
+      )}
     </p>
-    <h2 id="enlaces">Enlaces a otras webs</h2>
+    <h2 id="correcciones">{t('Cómo pedir una corrección', 'Com pots demanar una correcció')}</h2>
     <p>
-      Enlazamos a páginas externas para que puedas comprobar la información. No controlamos su contenido,
-      sus cambios ni su política de privacidad. Si un enlace falla o lleva a un sitio inadecuado, avísanos.
+      {t(
+        'Si representas a una entidad o has visto un error, escribe a',
+        'Si representes una entitat o has vist un error, escriu a',
+      )}
+      {' '}<a href="mailto:aviso@brechas.es">aviso@brechas.es</a> {t('o usa el', 'o fes servir el')}
+      {' '}<a href={enlace('/avisar/')}>{t('formulario', 'formulari')}</a>{t(
+        '. Indica la ficha, qué debe cambiar y una fuente que permita comprobarlo. Por el formulario no podemos responderte.',
+        '. Indica la fitxa, què cal canviar i una font que permeti comprovar-ho. No et podem respondre a través del formulari.',
+      )}
     </p>
-    <h2 id="datos">Privacidad y cookies</h2>
+    <h2 id="propiedad">{t('Código, textos y marcas', 'Codi, textos i marques')}</h2>
     <p>
-      Explicamos qué datos tratamos, durante cuánto tiempo y cómo ejercer tus derechos en
-      {' '}<a href="/criterios/#privacidad">Privacidad de los avisos</a> y
-      {' '}<a href="/criterios/#correo">Si nos escribes por correo</a>. También puedes consultar el
-      {' '}<a href="/criterios/#cookies">uso de cookies</a>.
+      {t('El código es abierto y se distribuye con', 'El codi és obert i es distribueix amb')}
+      {' '}<Externo href="https://github.com/midudev/brechas.es/blob/main/LICENSE">{t('licencia MIT', 'llicència MIT')}</Externo>{t(
+        '. Puedes citar las fichas con libertad. No es obligatorio, pero se agradece que enlaces a la página y expliques que la fuente es brechas.es.',
+        '. Pots citar les fitxes lliurement. T’agraïm que enllacis la pàgina i expliquis que la font és brechas.es, tot i que no és obligatori.',
+      )}
     </p>
-    <h2 id="ley">Ley aplicable</h2>
     <p>
-      Esta web se rige por la legislación española. Cualquier conflicto se resolverá en los tribunales que
-      correspondan según la ley.
+      {t(
+        'Los nombres y logotipos de las entidades pertenecen a sus titulares. Los usamos solo para identificarlas, sin que exista relación con ellas ni respaldo por su parte. Algunos iconos tienen',
+        'Els noms i els logotips de les entitats pertanyen als seus titulars. Només els fem servir per identificar-les, sense que hi hagi cap relació amb elles ni cap suport per part seva. Algunes icones tenen',
+      )}
+      {' '}<Externo href="https://github.com/midudev/brechas.es/blob/main/public/logos/LICENSE.md">{t('su propia licencia', 'llicència pròpia')}</Externo>.
+    </p>
+    <h2 id="enlaces">{t('Enlaces a otras webs', 'Enllaços a altres webs')}</h2>
+    <p>
+      {t(
+        'Enlazamos a páginas externas para que puedas comprobar la información. No controlamos su contenido, sus cambios ni su política de privacidad. Si un enlace falla o lleva a un sitio inadecuado, avísanos.',
+        'Enllacem pàgines externes perquè puguis comprovar la informació. No en controlem el contingut, els canvis ni la política de privacitat. Si un enllaç falla o porta a un lloc inadequat, avisa’ns.',
+      )}
+    </p>
+    <h2 id="datos">{t('Privacidad y cookies', 'Privacitat i galetes')}</h2>
+    <p>
+      {t(
+        'Explicamos qué datos tratamos, durante cuánto tiempo y cómo ejercer tus derechos en',
+        'Expliquem quines dades tractem, durant quant de temps i com pots exercir els teus drets a',
+      )}
+      {' '}<a href={enlace('/criterios/#privacidad')}>{t('Privacidad de los avisos', 'Privacitat dels avisos')}</a> {t('y', 'i')}
+      {' '}<a href={enlace('/criterios/#correo')}>{t('Si nos escribes por correo', 'Si ens escrius per correu')}</a>{t('. También puedes consultar el', '. També pots consultar')}
+      {' '}<a href={enlace('/criterios/#cookies')}>{t('uso de cookies', 'l’ús de galetes')}</a>.
+    </p>
+    <h2 id="ley">{t('Ley aplicable', 'Llei aplicable')}</h2>
+    <p>
+      {t(
+        'Esta web se rige por la legislación española. Cualquier conflicto se resolverá en los tribunales que correspondan según la ley.',
+        'Aquest web es regeix per la legislació espanyola. Qualsevol conflicte es resoldrà als tribunals que corresponguin segons la llei.',
+      )}
     </p>
   </article>
 </Layout>

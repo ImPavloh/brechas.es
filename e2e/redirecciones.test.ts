@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { enCa } from '../src/data/idioma'
 import { assets } from './navegador'
 
 const pedir = (ruta: string) => fetch(new URL(ruta, process.env.E2E_URL), { redirect: 'manual' })
@@ -14,11 +15,12 @@ test('no hay redirecciones repetidas', async () => {
 })
 
 test('una ficha unida a otra redirige en un solo salto', async () => {
-  for (const ruta of ['/brecha/renfe-2026-10-03', '/brecha/renfe-2026-10-03/']) {
-    const res = await pedir(ruta)
-    expect(res.status).toBe(301)
-    expect(new URL(res.headers.get('location')!, process.env.E2E_URL).pathname).toBe(
-      '/brecha/renfe-2026-09-25/',
-    )
-  }
+  for (const enlace of [(ruta: string) => ruta, enCa])
+    for (const ruta of ['/brecha/renfe-2026-10-03', '/brecha/renfe-2026-10-03/']) {
+      const res = await pedir(enlace(ruta))
+      expect(res.status).toBe(301)
+      expect(new URL(res.headers.get('location')!, process.env.E2E_URL).pathname).toBe(
+        enlace('/brecha/renfe-2026-09-25/'),
+      )
+    }
 })

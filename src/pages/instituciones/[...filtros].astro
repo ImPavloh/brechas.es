@@ -2,13 +2,14 @@
 import Listado from '../../components/Listado.astro'
 import { existeSector } from '../../data/consultas'
 import { esCanonica, leer, ruta } from '../../data/filtros'
+import { esCa, sinIdioma } from '../../data/idioma'
 import { renderParcial } from '../../data/parcial'
 
 export const prerender = false
 
-const filtros = leer(Astro.params.filtros, Astro.url.searchParams)
+const filtros = leer(sinIdioma(Astro.url.pathname).split('/').slice(2).join('/'), Astro.url.searchParams)
 if (!filtros || !(await existeSector(filtros.sector))) return new Response(null, { status: 404 })
-if (!esCanonica(Astro.url, 'instituciones', filtros)) return Astro.redirect(ruta('instituciones', filtros), 301)
+if (!esCanonica(Astro.url, 'instituciones', filtros)) return Astro.redirect(ruta('instituciones', filtros, esCa(Astro.url.pathname)), 301)
 if (Astro.request.headers.get('X-Parcial') === '1')
   return renderParcial('instituciones', filtros, Astro.url, Astro.site!)
 ---

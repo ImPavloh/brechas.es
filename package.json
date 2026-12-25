@@ -15,6 +15,7 @@
     "informes": "node scripts/informes.mjs",
     "cve": "node scripts/cve.mjs",
     "muestra": "node scripts/muestra.mjs",
+    "catala": "node scripts/catala.mjs",
     "verificar": "node scripts/verificar.mjs",
     "e2e": "bun e2e/previa.ts",
     "build:ci": "bun run verificar && bun run check && cf build",

@@ -98,7 +98,7 @@ const abrirCajon = (abrir: boolean) => {
   if (abrir) {
     panel.setAttribute('role', 'dialog')
     panel.setAttribute('aria-modal', 'true')
-    panel.setAttribute('aria-label', 'Filtros')
+    panel.setAttribute('aria-label', campo('filtros-titulo').textContent!.trim())
   } else for (const a of ['role', 'aria-modal', 'aria-label']) panel.removeAttribute(a)
   filtrar.setAttribute('aria-expanded', String(abrir))
   if (abrir) sincronizarFichas()

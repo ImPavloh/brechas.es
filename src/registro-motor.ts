@@ -16,11 +16,18 @@ import {
 } from './data/filtros'
 import { riesgos, type Distintivos, type Riesgo, type Empresa } from './data/registro'
 import { contiene, normalizar, palabras } from './data/busqueda'
-import { filasBrechas, filasEmpresas } from './data/filas'
-import { esc } from './data/html'
+import { filasBrechas, filasEmpresas, pestanas } from './data/filas'
+import { enCa, sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
 
+const { ca, lang, enlace } = idioma(location)
+const inicio = enlace('/')
+const cambio = document.querySelector<HTMLAnchorElement>('#idioma')!
+function actualizarIdioma(url: string) {
+  const es = sinIdioma(url)
+  cambio.href = ca ? es : enCa(es)
+}
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
 const buscar = campo<HTMLInputElement>('buscar')
@@ -83,7 +90,7 @@ export function iniciar(indice: Promise<RegistroCliente | null>) {
       }
       const repetidas = new Set<string>()
       const empresasOrdenadas: Empresa[] = []
-      const alfabetico = new Intl.Collator('es').compare
+      const alfabetico = new Intl.Collator(lang).compare
       for (let i = 0; i < raw.e.length; i++) {
         if (!conteo[i]) continue
         const [id, nombre, ibex35, gran_empresa, publica, participacion_publica] = raw.e[i]
@@ -105,7 +112,8 @@ export function iniciar(indice: Promise<RegistroCliente | null>) {
     .catch(() => null)
 }
 
-const vistaActual = (): Vista => (new URL(buscador.action).pathname.split('/')[1] as Vista) || 'brechas'
+const vistaActual = (): Vista =>
+  (sinIdioma(new URL(buscador.action).pathname).split('/')[1] as Vista) || 'brechas'
 
 function fijarOrden(orden?: Orden) {
   let hidden = buscador.querySelector<HTMLInputElement>('input[name="orden"]')
@@ -139,10 +147,16 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   }
   filtradas = ordenar(filtradas, filtros.orden)
   const recuento = contar(filtradas)
-  const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, datos.sectores, recuento)
-  const resumen = resumirLista(vista, filtradas)
+  const { titulo, pagina, total, descripcion } = textosListado(
+    vista,
+    filtros,
+    datos.sectores,
+    recuento,
+    ca,
+  )
+  const resumen = resumirLista(vista, filtradas, ca)
   const noindex = !!filtros.q || !recuento[vista]
-  const url = ruta(vista, filtros)
+  const url = ruta(vista, filtros, ca)
   const path = url.split('?')[0]
   const canonical = location.origin + path
 
@@ -152,27 +166,24 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
         ? datos.brechas.filter((b) => contiene(b.texto, buscadas)).length
         : filtradas.length
-    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento)
+    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento, ca)
   } else if (porEmpresa) {
     const ids = new Set(filtradas.map((b) => b.empresa))
     const empresas = datos.empresasOrdenadas.filter(
       (e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'),
     )
-    resultadosHtml = filasEmpresas(empresas, vista)
+    resultadosHtml = filasEmpresas(empresas, vista, ca)
   } else {
-    resultadosHtml = filasBrechas(filtradas, filtros)
+    resultadosHtml = filasBrechas(filtradas, filtros, 6, ca)
   }
 
-  const vistasHtml =
-    `<a href="${esc(ruta('brechas', filtros))}"${vista === 'brechas' ? ' aria-current="true"' : ''}>Brechas <span>${filtradas.length}</span></a>` +
-    `<a href="${esc(ruta('empresas', { ...filtros, orden: undefined }))}"${vista === 'empresas' ? ' aria-current="true"' : ''}>Empresas <span>${recuento.empresas}</span></a>` +
-    `<a href="${esc(ruta('instituciones', { ...filtros, orden: undefined }))}"${vista === 'instituciones' ? ' aria-current="true"' : ''}>Instituciones <span>${recuento.instituciones}</span></a>`
+  const vistasHtml = pestanas(vista, filtros, recuento, ca)
 
   return { titulo, pagina, total, descripcion, resumen, noindex, canonical, resultadosHtml, vistasHtml }
 }
 
 function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
-  const seo = 'meta[name="description"],meta[name="robots"],link[rel="canonical"]'
+  const seo = 'meta[name="description"],meta[name="robots"],link[rel="canonical"],link[hreflang]'
   document.head.querySelectorAll(seo).forEach((el) => el.remove())
   const frag = document.createDocumentFragment()
   const desc = document.createElement('meta')
@@ -192,6 +203,14 @@ function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
     robots.name = 'robots'
     robots.content = 'max-image-preview:large'
     frag.append(link, robots)
+    const es = sinIdioma(new URL(canonical).pathname)
+    for (const [hreflang, href] of Object.entries({ es, ca: enCa(es), 'x-default': es })) {
+      const alternativo = document.createElement('link')
+      alternativo.rel = 'alternate'
+      alternativo.hreflang = hreflang
+      alternativo.href = href
+      frag.append(alternativo)
+    }
   }
   document.head.append(frag)
 }
@@ -206,6 +225,8 @@ const guardarPortada = () => {
     return [el, [...el.childNodes]] as const
   })
   const titulo = document.title
+  const descripcion = document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href
   const url = actual
   return {
     url,
@@ -213,12 +234,14 @@ const guardarPortada = () => {
       for (const [el, nodos] of guardados) el.replaceChildren(...nodos)
       document.getElementById('total')!.textContent = ''
       document.title = titulo
+      actualizarIdioma(url)
+      aplicarSeo(descripcion, false, canonical)
       document.querySelector<HTMLElement>('.todas')!.hidden = false
       actual = url
     },
   }
 }
-const portada = location.pathname === '/' ? guardarPortada() : undefined
+const portada = location.pathname === inicio ? guardarPortada() : undefined
 
 export async function actualizar(
   escribiendo = false,
@@ -227,8 +250,8 @@ export async function actualizar(
 ) {
   const vista = objetivo?.vista ?? vistaActual()
   const filtros = objetivo?.filtros ?? filtrosFormulario()
-  let url = historial ? location.pathname + location.search : ruta(vista, filtros)
-  if (portada && url === ruta('brechas')) url = portada.url
+  let url = historial ? location.pathname + location.search : ruta(vista, filtros, ca)
+  if (portada && url === ruta('brechas', {}, ca)) url = portada.url
   const turno = ++peticionId
   if (!historial && url === actual) return
   if (url === portada?.url) {
@@ -245,10 +268,10 @@ export async function actualizar(
     return
   }
 
-  const vistaFinal = historial ? (location.pathname.split('/')[1] as Vista) || vista : vista
+  const vistaFinal = historial ? (sinIdioma(location.pathname).split('/')[1] as Vista) || vista : vista
   const filtrosFinal = historial
     ? (leer(
-        location.pathname.split('/').filter(Boolean).slice(1).join('/'),
+        sinIdioma(location.pathname).split('/').filter(Boolean).slice(1).join('/'),
         new URLSearchParams(location.search),
       ) ?? filtros)
     : filtros
@@ -283,15 +306,16 @@ export async function actualizar(
   }
   document.getElementById('total')!.textContent = total
   document.title = conMarca(pagina)
-  if (!escribiendo) aplicarSeo(descripcion, noindex, canonical)
-  buscador.action = ruta(vistaFinal)
+  aplicarSeo(descripcion, noindex, canonical)
+  actualizarIdioma(url)
+  buscador.action = ruta(vistaFinal, {}, ca)
   marcarMenu(vistaFinal)
   fijarOrden(vistaFinal === 'brechas' ? filtrosFinal.orden : undefined)
   filtrar.classList.toggle('active', filtrosSelect.some((f) => f.value) || reiteradas.checked)
   if (actual !== url) {
     actual = url
     // La primera búsqueda desde la portada deja una entrada para poder volver a ella.
-    const sustituir = escribiendo && location.pathname !== '/'
+    const sustituir = escribiendo && location.pathname !== inicio
     if (!historial) history[sustituir ? 'replaceState' : 'pushState'](null, '', actual)
   }
 }
@@ -299,14 +323,15 @@ export async function actualizar(
 // El menú lateral marca la sección. Al filtrar se cambia de listado sin recargar la página.
 function marcarMenu(vista?: Vista) {
   for (const enlace of document.querySelectorAll('#menu nav a')) {
-    if (vista && enlace.getAttribute('href') === ruta(vista)) enlace.setAttribute('aria-current', 'true')
+    if (vista && enlace.getAttribute('href') === ruta(vista, {}, ca))
+      enlace.setAttribute('aria-current', 'true')
     else enlace.removeAttribute('aria-current')
   }
 }
 
 export function navegarEnlace(href: string) {
   const destino = new URL(href)
-  const partes = destino.pathname.split('/').filter(Boolean)
+  const partes = sinIdioma(destino.pathname).split('/').filter(Boolean)
   const [vista] = partes
   if (!esVista(vista)) return location.assign(href)
   const estado = leer(partes.slice(1).join('/'), destino.searchParams)
@@ -316,18 +341,18 @@ export function navegarEnlace(href: string) {
 
 export function alVolver() {
   if (actual === location.pathname + location.search) return
-  if (portada && location.pathname === '/') {
+  if (portada && location.pathname === inicio) {
     peticionId++
     buscar.value = ''
     portada.reponer()
     marcarMenu()
     return
   }
-  const partes = location.pathname.split('/').filter(Boolean)
+  const partes = sinIdioma(location.pathname).split('/').filter(Boolean)
   const [vista] = partes
   const estado = leer(partes.slice(1).join('/'), new URLSearchParams(location.search))
   if (!esVista(vista) || !estado) return location.reload()
-  buscador.action = ruta(vista)
+  buscador.action = ruta(vista, {}, ca)
   buscar.value = estado.q ?? ''
   year.value = estado.anio ?? ''
   risk.value = estado.riesgo ? clave(estado.riesgo) : ''

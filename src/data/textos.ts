@@ -1,4 +1,5 @@
-import { fecha, riesgos, type Brecha, type Resumen } from './registro.ts'
+import { nivel } from './idioma.ts'
+import { articleData, fecha, riesgos, type Brecha, type Resumen } from './registro.ts'
 
 /** Google puede recortar los títulos y las descripciones más largos. */
 export const limites = { titulo: 65, descripcion: 165 }
@@ -17,6 +18,12 @@ const mesAnio = /* @__PURE__ */ new Intl.DateTimeFormat('es-ES', {
   year: 'numeric',
 })
 
+const mesAny = /* @__PURE__ */ new Intl.DateTimeFormat('ca-ES', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+
 // Los nombres que en una frase llevan artículo: «del Ayuntamiento de Murcia», «de la Universidad de Cádiz».
 const conArticulo: [RegExp, string][] = [
   [
@@ -28,13 +35,49 @@ const conArticulo: [RegExp, string][] = [
     'de la ',
   ],
 ]
-/** «de Endesa», «del Ayuntamiento de Murcia» o «de la Universidad de Cádiz». */
-export const de = (nombre: string) =>
-  (conArticulo.find(([patron]) => patron.test(nombre))?.[1] ?? 'de ') + nombre
+const vocalInicial = /^h?[aeiouàáèéíïòóúü]/i
+const articuloDe = (nombre: string) => conArticulo.find(([patron]) => patron.test(nombre))?.[1]
 
-export function tituloBrecha({ nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>) {
+/** Conserva el nombre registrado e introduce el artículo en «l’Agència», «la Universitat» o «el Consell». */
+function articleCatala(nombre: string) {
+  const articulo = articuloDe(nombre)
+  if (!articulo) return ''
+  if (vocalInicial.test(nombre) && !/^Universi|^Institució/.test(nombre)) return 'l’'
+  return articulo === 'del ' ? 'el ' : 'la '
+}
+
+export function aEntitat(nombre: string) {
+  const article = articleCatala(nombre)
+  return (article === 'el ' ? 'al ' : 'a ' + article) + nombre
+}
+
+/** «de Endesa», «del Ayuntamiento de Murcia» o «de la Universidad de Cádiz». */
+export function de(nombre: string, ca = false) {
+  if (!ca) return (articuloDe(nombre) ?? 'de ') + nombre
+  const article = articleCatala(nombre)
+  if (!article) return (vocalInicial.test(nombre) ? 'd’' : 'de ') + nombre
+  return (article === 'el ' ? 'del ' : 'de ' + article) + nombre
+}
+
+export function tituloBrecha(
+  { nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>,
+  ca = false,
+) {
   const anio = fecha.slice(0, 4)
-  const mes = mesAnio.format(new Date(fecha))
+  const mes = (ca ? mesAny : mesAnio).format(new Date(fecha))
+  if (ca) {
+    const quien = de(nombre, true)
+    return elegir(
+      limites.titulo,
+      `Bretxa de seguretat ${quien} (${anio}) · ${resumen}`,
+      `Bretxa ${quien} (${anio}) · ${resumen}`,
+      `Bretxa ${quien} · ${resumen}`,
+      `Bretxa de seguretat ${quien} (${mes})`,
+      `Bretxa ${quien} (${mes})`,
+      `Bretxa ${quien} (${anio})`,
+      `${nombre} (${anio})`,
+    )
+  }
   // «Brecha de seguridad» es como se busca. Si no cabe con los datos afectados, importan más los datos.
   return elegir(
     limites.titulo,
@@ -62,41 +105,74 @@ function frases(texto: string, minimo: number) {
 }
 
 /** Los hechos completos o, si no caben, sus primeras frases, con el titular delante si hay sitio. */
-export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 'titulo'>) {
+export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 'titulo'>, ca = false) {
   if (hechos.length <= limites.descripcion) return hechos
   return (
     frases(`${titulo}. ${hechos}`, titulo.length + 2) ??
     frases(hechos, 80) ??
-    `${titulo}. Consulta los datos afectados, la respuesta de la entidad y qué puedes hacer.`
+    (ca
+      ? elegir(
+          limites.descripcion,
+          `${titulo}. Consulta les dades afectades, la resposta de l’entitat i què pots fer.`,
+          `${titulo}. Consulta les dades afectades i les fonts.`,
+          `${titulo}.`,
+        )
+      : `${titulo}. Consulta los datos afectados, la respuesta de la entidad y qué puedes hacer.`)
   )
 }
 
-export const tituloEmpresa = (nombre: string) =>
-  elegir(
-    limites.titulo,
-    `Brechas de seguridad ${de(nombre)}: historial y datos afectados`,
-    `Brechas de seguridad ${de(nombre)}: historial`,
-    `Brechas de seguridad ${de(nombre)}`,
-    `Brechas ${de(nombre)}`,
-    `${nombre}: brechas`,
-  )
+export const tituloEmpresa = (nombre: string, ca = false) =>
+  ca
+    ? elegir(
+        limites.titulo,
+        `Bretxes de seguretat ${de(nombre, ca)}: historial i dades afectades`,
+        `Bretxes de seguretat ${de(nombre, ca)}: historial`,
+        `Bretxes de seguretat ${de(nombre, ca)}`,
+        `Bretxes ${de(nombre, ca)}`,
+        `${nombre}: bretxes`,
+      )
+    : elegir(
+        limites.titulo,
+        `Brechas de seguridad ${de(nombre)}: historial y datos afectados`,
+        `Brechas de seguridad ${de(nombre)}: historial`,
+        `Brechas de seguridad ${de(nombre)}`,
+        `Brechas ${de(nombre)}`,
+        `${nombre}: brechas`,
+      )
 
 const lista = /* @__PURE__ */ new Intl.ListFormat('es')
+const llista = /* @__PURE__ */ new Intl.ListFormat('ca')
 
 /** «2 de riesgo alto y 5 de riesgo medio». */
-export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[]) => {
+export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[], ca = false) => {
   const conteo = [0, 0, 0, 0]
   for (const c of casos) conteo[riesgos.indexOf(c.riesgo)]++
   const partes: string[] = []
   for (let i = 0; i < riesgos.length; i++)
-    if (conteo[i]) partes.push(`${conteo[i]} de riesgo ${riesgos[i].toLowerCase()}`)
-  return lista.format(partes)
+    if (conteo[i])
+      partes.push(`${conteo[i]} de ${ca ? 'risc' : 'riesgo'} ${nivel(riesgos[i], ca).toLowerCase()}`)
+  return (ca ? llista : lista).format(partes)
 }
 
 /** Resumen del historial de una empresa. Los casos van del más reciente al más antiguo. */
-export function resumirHistorial(nombre: string, casos: Pick<Resumen, 'fecha' | 'riesgo'>[]) {
+export function resumirHistorial(
+  nombre: string,
+  casos: Pick<Resumen, 'fecha' | 'riesgo'>[],
+  ca = false,
+) {
   const [ultimo] = casos
-  const riesgo = ultimo.riesgo.toLowerCase()
+  const riesgo = nivel(ultimo.riesgo, ca).toLowerCase()
+  if (ca) {
+    const article = articleCatala(nombre)
+    const entitat = article.charAt(0).toUpperCase() + article.slice(1) + nombre
+    const ultima = fecha(ultimo.fecha, false, ca)
+    if (casos.length === 1)
+      return `${entitat} registra una bretxa documentada, amb avís ${articleData(ultimo.fecha, 'de')}${ultima} i risc estimat ${riesgo}.`
+    const niveles = casos.every((c) => c.riesgo === ultimo.riesgo)
+      ? `${casos.length === 2 ? 'totes dues' : 'totes'} de risc ${riesgo}`
+      : porRiesgo(casos, ca)
+    return `${entitat} registra ${casos.length} bretxes documentades entre ${articleData(casos.at(-1)!.fecha)}${fecha(casos.at(-1)!.fecha, false, ca)} i ${articleData(ultimo.fecha)}${ultima}: ${niveles}.`
+  }
   if (casos.length === 1)
     return `${nombre} registra 1 brecha documentada, con aviso del ${fecha(ultimo.fecha)} y riesgo estimado ${riesgo}.`
   const niveles = casos.every((c) => c.riesgo === ultimo.riesgo)
@@ -108,8 +184,20 @@ export function resumirHistorial(nombre: string, casos: Pick<Resumen, 'fecha' | 
 export function descripcionEmpresa(
   nombre: string,
   casos: Pick<Resumen, 'fecha' | 'riesgo'>[],
-  historial = resumirHistorial(nombre, casos),
+  historial: string | undefined = undefined,
+  ca = false,
 ) {
+  historial ??= resumirHistorial(nombre, casos, ca)
+  if (ca)
+    return elegir(
+      limites.descripcion,
+      historial + ' Consulta les dades afectades, les mesures i les fonts.',
+      historial + ' Consulta les dades afectades i les fonts.',
+      historial + ' Consulta les fonts.',
+      historial,
+      `${nombre} registra ${casos.length} bretxes documentades, la darrera ${articleData(casos[0].fecha, 'de')}${fecha(casos[0].fecha, false, ca)}. Consulta les dades afectades i les fonts.`,
+      `${nombre}: ${casos.length} bretxes documentades. Darrer avís ${articleData(casos[0].fecha, 'de')}${fecha(casos[0].fecha, false, ca)}.`,
+    )
   return elegir(
     limites.descripcion,
     historial + ' Consulta los datos afectados, las medidas y las fuentes.',
