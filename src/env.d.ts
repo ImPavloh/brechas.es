@@ -54,6 +54,7 @@ declare module 'virtual:registro-estatico' {
     proveedor_anonimo: number
     privacidad: string | null
     sancion: import('./data/registro').Sancion | null
+    certificaciones: import('./data/registro').Certificacion[]
   }
   export type EmpresaEstatica = import('./data/registro').Distintivos & {
     id: string

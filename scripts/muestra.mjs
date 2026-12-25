@@ -7,7 +7,7 @@ import { datos, leerDatos } from '../src/data/guias.ts'
 import { riesgos, slug } from '../src/data/registro.ts'
 
 const recientes = 12
-const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'fuentes']
+const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'certificaciones', 'fuentes']
 
 const ultima = readdirSync('migrations')
   .filter((archivo) => archivo.endsWith('.sql'))
@@ -19,6 +19,7 @@ const brechas = todas(
   'SELECT b.*, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica, e.privacidad FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY b.fecha DESC, b.rowid DESC',
 )
 const sanciones = new Map(todas('SELECT * FROM sanciones').map((s) => [slug(s), s.tipo]))
+const certificadas = new Set(todas('SELECT * FROM certificaciones').map(slug))
 // Las fuentes sin enlace son correos enviados a clientes.
 const porCorreo = new Set(todas("SELECT * FROM fuentes WHERE url = ''").map(slug))
 const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
@@ -46,6 +47,7 @@ const criterios = [
   (b) => b.publica === 'organismo',
   (b) => b.participacion_publica,
   (b) => porCorreo.has(slug(b)),
+  (b) => certificadas.has(slug(b)),
   // `bun run verificar` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
   (b) => b.empresa === 'iberdrola',
   (b) => /tel[eé]fono/i.test(b.datos),
@@ -74,6 +76,7 @@ const filtros = {
   origenes: (fila) => origenes.has(fila.id),
   brechas: (fila) => elegidas.has(slug(fila)),
   sanciones: (fila) => elegidas.has(slug(fila)),
+  certificaciones: (fila) => elegidas.has(slug(fila)),
   fuentes: (fila) => elegidas.has(slug(fila)),
 }
 

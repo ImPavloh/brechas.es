@@ -36,8 +36,10 @@ function registroEstaticoPlugin() {
           fuentes: fuentesRaw,
           origenes,
           sanciones,
+          certificaciones,
         } = leerRegistro()
         const sancionPorSlug = new Map(sanciones.map((s) => [s.empresa + '-' + s.fecha, s]))
+        const certificacionesPorSlug = Map.groupBy(certificaciones, (c) => c.empresa + '-' + c.fecha)
         const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
         const fuentesPorSlug = new Map()
         for (const f of fuentesRaw) {
@@ -77,6 +79,7 @@ function registroEstaticoPlugin() {
             proveedor_anonimo: b.proveedor_anonimo,
             privacidad: e.privacidad,
             sancion: sancionPorSlug.get(s) ?? null,
+            certificaciones: certificacionesPorSlug.get(s) ?? [],
             slug: s,
             fuentes: fuentesPorSlug.get(s) ?? [],
           }

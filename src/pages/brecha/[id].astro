@@ -101,6 +101,12 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         </p>
       )
     )}
+    {b.certificaciones.map((c) => (
+      <p>
+        {c.texto} <Externo href={c.url}>Ver la fuente</Externo> o{' '}
+        <a href="/criterios/#certificados">qué significa un certificado</a>.
+      </p>
+    ))}
     <h2>Qué datos pudieron quedar expuestos</h2>
     <p>{b.datos}</p>
     <h2>Qué hizo {b.publica === 'organismo' ? 'la entidad' : 'la empresa'}</h2>

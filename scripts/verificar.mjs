@@ -22,7 +22,7 @@ import {
   tituloEmpresa,
 } from '../src/data/textos.ts'
 
-const { brechas, empresas, historial, fuentes, origenes, sanciones } = leerRegistro()
+const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
@@ -49,7 +49,7 @@ for (const { url, titulo } of fuentes) {
 
 // Las fuentes de src/fonts solo tienen estos caracteres: los demás saldrían con otra letra.
 const sinLetra = /[^\n -~\u00a0¡ª«·º»¿À-ÏÑ-Üß-ïñ-öø-üŒœ–—‘’“”…€]/u
-for (const fila of [...empresas, ...brechas, ...fuentes, ...origenes])
+for (const fila of [...empresas, ...brechas, ...fuentes, ...origenes, ...certificaciones])
   for (const texto of Object.values(fila)) {
     const letra = typeof texto === 'string' && texto.match(sinLetra)?.[0]
     assert(!letra, `Falta «${letra}» en las fuentes de src/fonts: ${String(texto).slice(0, 80)}`)
@@ -87,6 +87,15 @@ for (const s of sanciones) {
   if (s.url) enlaceWeb(s.url)
   assert(s.tipo !== 'multa' || s.importe || s.pagado, 'Multa sin importe en ' + slug(s))
   assert(!s.importe || !s.pagado || s.pagado <= s.importe, 'Pagó más que la multa en ' + slug(s))
+}
+for (const c of certificaciones) {
+  enlaceWeb(c.url)
+  const caso = brechas.find((b) => slug(b) === slug(c))
+  const dia = caso.incidente ?? caso.fecha
+  assert(c.desde <= dia, 'Certificado posterior al incidente en ' + slug(c))
+  assert(!c.hasta || c.hasta >= dia, 'Certificado caducado antes del incidente en ' + slug(c))
+  for (const parte of [c.norma, c.categoria, c.titular])
+    assert(!parte || c.texto.includes(parte), `Falta «${parte}» en el certificado de ${slug(c)}`)
 }
 // Algunos programas de correo cortan los enlaces más largos.
 for (const b of brechas) {
@@ -370,6 +379,8 @@ if (host) {
       const enlaces = propias.filter((fuente) => fuente.url).map((fuente) => fuente.url)
       assert.deepEqual(page.citation ?? [], enlaces, 'Fuentes citadas en ' + path)
       assert.equal(html.includes(`<li>${sinEnlace}</li>`), propias.length > enlaces.length, path)
+      const certificados = certificaciones.filter((c) => path === `/brecha/${slug(c)}/`)
+      assert.equal(contar(html, /href="\/criterios\/#certificados"/g), certificados.length, path)
       const { fecha, revision } = brechas.find((b) => path === `/brecha/${slug(b)}/`)
       assert(html.includes(`Aviso del <time datetime="${fecha}"`), 'Fecha del aviso en ' + path)
       assert(html.includes(`<time datetime="${revision}"`), 'Fecha de revisión en ' + path)
