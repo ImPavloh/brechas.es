@@ -241,7 +241,7 @@ form {
     margin-bottom: 30px;
   }
 }
-/* Ficha del titular en el aviso legal. */
+/* Foto del titular junto a sus datos, en el aviso legal y en los criterios. */
 .titular {
   display: flex;
   align-items: center;

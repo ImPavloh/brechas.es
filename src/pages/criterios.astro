@@ -52,15 +52,20 @@ const indice = [
       ))}
     </nav>
     <h2 id="responsable">Quién está detrás</h2>
-    <p>
-      brechas.es es una iniciativa ciudadana independiente creada por {autor.nombre}, midudev,
-      programador y divulgador. Sus perfiles están en
-      {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> y <Externo href={autor.github}>GitHub</Externo>.
-    </p>
-    <p>
-      <strong>Todos los gastos salen de su bolsillo.</strong> Ninguna entidad ha patrocinado la web ni ha colaborado en
-      la elaboración de sus listas.
-    </p>
+    <div class="titular">
+      <img src="/midudev.webp" width="132" height="132" alt={'Foto de ' + autor.nombre} decoding="async" />
+      <div>
+        <p>
+          brechas.es es una iniciativa ciudadana independiente creada por <strong>{autor.nombre}</strong>, midudev,
+          programador y divulgador. Sus perfiles están en
+          {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> y <Externo href={autor.github}>GitHub</Externo>.
+        </p>
+        <p>
+          <strong>Todos los gastos salen de su bolsillo.</strong> Ninguna entidad ha patrocinado la web ni ha colaborado en
+          la elaboración de sus listas.
+        </p>
+      </div>
+    </div>
     <h2 id="registro">Qué recoge el registro</h2>
     <p>
       Recogemos una selección de incidentes que afectan a personas en España. <strong>El registro es parcial</strong> y se
