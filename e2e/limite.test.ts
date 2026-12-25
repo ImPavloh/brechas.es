@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { claveIp } from '../src/data/ip'
+import { ipDePrueba } from './navegador'
 
 // La cuenta local dura un minuto: con otra IP, repetir las pruebas no hereda la de antes.
-const ip = '2001:db8:' + crypto.randomUUID().slice(9, 18).replace('-', ':') + '::1'
+const ip = ipDePrueba()
 const url = (ruta: string) => process.env.E2E_URL + ruta
 const navegador = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36'
 const avisar = (agente: string) =>
@@ -17,7 +18,10 @@ const avisar = (agente: string) =>
     },
     // Distinto cada vez: los avisos repetidos se rechazan.
     body: crypto.getRandomValues(new Uint8Array(500)),
-  }).then((r) => r.status)
+  }).then((r) => {
+    if (r.status === 429) expect(r.headers.get('Retry-After')).toBe('60')
+    return r.status
+  })
 /** Si la respuesta no ha llegado en segundo y medio. */
 const espera = (peticion: Promise<unknown>) =>
   Promise.race([peticion.then(() => false), Bun.sleep(1500).then(() => true)])
@@ -48,7 +52,9 @@ describe('límite por IP', () => {
           method: 'tools/call',
           params: { name: 'search_breaches', arguments: { company: 'iberdrola' } },
         }),
-      }).then(async (r) => ((await r.json()) as any).result.isError === true)
+      }).then(
+        async (r) => ((await r.json()) as { result: { isError?: boolean } }).result.isError === true,
+      )
     const primera = await buscar('curl/7.88.1')
     const resto = await Promise.all(Array.from({ length: 104 }, () => buscar(navegador)))
     expect(primera).toBe(false)
@@ -61,7 +67,10 @@ describe('límite por IP', () => {
       Array.from({ length: 33 }, () =>
         Bun.fetch(url('/api/correo'), {
           headers: { 'User-Agent': navegador, 'CF-Connecting-IP': ip },
-        }).then((r) => r.status),
+        }).then((r) => {
+          if (r.status === 429) expect(r.headers.get('Retry-After')).toBe('60')
+          return r.status
+        }),
       ),
     )
     expect(estados.filter((estado) => estado === 200)).toHaveLength(30)

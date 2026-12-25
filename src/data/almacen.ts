@@ -108,7 +108,12 @@ const cache = () => (caches as unknown as { default: Cache }).default
 const clave = (nombre: string) =>
   `${import.meta.env.SITE}/_registro?${new URLSearchParams({ nombre, formato })}`
 async function recuperar<T>(nombre: string) {
-  return (await cache().match(clave(nombre)))?.json() as Promise<T | undefined>
+  try {
+    const respuesta = await cache().match(clave(nombre))
+    if (respuesta?.ok) return (await respuesta.json()) as T
+  } catch {
+    // Si la copia de borde no está disponible, se recupera de KV o D1.
+  }
 }
 function guardar(nombre: string, datos: object) {
   const headers = { 'Cache-Control': 'public, s-maxage=604800' }

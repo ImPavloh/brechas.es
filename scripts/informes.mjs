@@ -3,10 +3,11 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { setTimeout as esperar } from 'node:timers/promises'
+import { documentoAepd, origenAepd as origen } from '../src/data/enlace-web.ts'
+import { leerCuerpo } from '../src/data/cuerpo.ts'
 
-const origen = 'https://www.aepd.es'
 const listado =
   origen +
   '/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion/notificaciones-de-brechas-de-datos-personales'
@@ -177,7 +178,10 @@ const avisar = (mes, nombre, obtenido, esperado) =>
 const suma = (tabla) => Object.values(tabla).reduce((total, valor) => total + valor, 0)
 
 function leer(pdf, mes, url) {
-  const texto = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' })
+  const texto = execFileSync('pdftotext', ['-layout', resolve(pdf), '-'], {
+    encoding: 'utf8',
+    timeout: 30_000,
+  })
   const cuerpo = texto.slice(texto.indexOf('Entrada de notificaciones'))
   const seccion = (clave) => {
     const inicio = cuerpo.search(new RegExp('^\\s*' + titulos[clave], 'm'))
@@ -260,10 +264,18 @@ const mesDe = (archivo) => {
 }
 
 async function publicados() {
-  const respuesta = await fetch(listado)
+  const respuesta = await fetch(listado, { redirect: 'error', signal: AbortSignal.timeout(30_000) })
   if (!respuesta.ok) throw new Error(`La AEPD ha respondido ${respuesta.status} al pedir el listado`)
-  const enlaces = (await respuesta.text()).matchAll(/href="([^"]*\/documento\/[^"]+\.pdf)"/g)
-  return new Map([...enlaces].map(([, ruta]) => [mesDe(ruta), new URL(ruta, origen).href]))
+  const bytes = await leerCuerpo(respuesta, 4 * 1024 * 1024)
+  if (!bytes) throw new Error('El listado de la AEPD supera los 4 MB')
+  const enlaces = new TextDecoder().decode(bytes).matchAll(/href="([^"]*\/documento\/[^"]+\.pdf)"/g)
+  const disponibles = new Map()
+  for (const [, ruta] of enlaces) {
+    const url = documentoAepd(ruta)
+    const mes = url && mesDe(url)
+    if (mes) disponibles.set(mes, url)
+  }
+  return disponibles
 }
 
 const informes = existsSync(destino) ? JSON.parse(readFileSync(destino, 'utf8')) : []
@@ -307,11 +319,14 @@ if (!archivos.length) {
       if (!url) throw new Error('La AEPD no ha publicado el informe de ' + mes)
       // El servidor rechaza las descargas seguidas.
       if (i) await esperar(30_000)
-      const respuesta = await fetch(url)
+      const respuesta = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(60_000) })
       if (!respuesta.ok || !respuesta.headers.get('content-type')?.includes('pdf'))
         throw new Error(`La AEPD ha respondido ${respuesta.status} a ${url}. Prueba más tarde`)
       const pdf = join(carpeta, mes + '.pdf')
-      writeFileSync(pdf, Buffer.from(await respuesta.arrayBuffer()))
+      const bytes = await leerCuerpo(respuesta, 16 * 1024 * 1024)
+      if (!bytes || Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-')
+        throw new Error('El documento de la AEPD supera los 16 MB o no es un PDF')
+      writeFileSync(pdf, bytes)
       guardar(leer(pdf, mes, url))
     }
   } finally {

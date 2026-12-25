@@ -1,29 +1,19 @@
-// Arranca la vista previa de la compilación, que sirve las páginas, los datos y la API local.
+// Cada archivo recibe su propio DOM y sus propios módulos, incluso si comparte la vista previa.
 import { afterAll } from 'bun:test'
-import { existsSync } from 'node:fs'
-import { assets, raiz } from './navegador'
+import type { Window } from 'happy-dom'
+import { arrancar } from './previa'
 
-if (!existsSync(assets)) throw new Error('No hay compilación: ejecuta antes bun run build')
-const libre = Bun.serve({ port: 0, fetch: () => new Response() })
-const puerto = String(libre.port)
-libre.stop(true)
-const servidor = Bun.spawn(
-  ['node', 'node_modules/astro/bin/astro.mjs', 'preview', '--ignore-lock', '--port', puerto],
-  // En local se usa la clave de prueba de Turnstile; sin esta variable, cada arranque avisa de que falta.
-  { cwd: raiz, stdout: 'ignore', env: { ...process.env, TURNSTILE: 'local' } },
-)
-afterAll(() => servidor.kill())
+// Los scripts se importan de la compilación y happy-dom no descarga CSS.
+const { happyDOM } = window as unknown as Window
+happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
 
-process.env.E2E_URL = 'http://localhost:' + puerto
-// Con el fetch de Bun: el de happy-dom anota cada intento fallido.
-const listo = () =>
-  Bun.fetch(process.env.E2E_URL + '/robots.txt').then(
-    (r) => r.ok,
-    () => false,
-  )
-const limite = Date.now() + 10_000
-while (!(await listo())) {
-  if (servidor.exitCode !== null || Date.now() > limite)
-    throw new Error('La vista previa no ha arrancado en el puerto ' + puerto)
-  await Bun.sleep(20)
+let puerto = process.env.BRECHAS_PUERTO_E2E
+if (!puerto) {
+  // Conserva el uso directo de bun test para ejecutar un solo archivo.
+  const previa = await arrancar()
+  afterAll(previa.parar)
+  puerto = previa.puerto
 }
+if (!/^\d{1,5}$/.test(puerto) || Number(puerto) < 1 || Number(puerto) > 65535)
+  throw new Error('El puerto de la vista previa no es válido')
+process.env.E2E_URL = 'http://localhost:' + puerto

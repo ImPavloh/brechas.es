@@ -1,3 +1,5 @@
+import { prepararMotor } from './cargar-motor'
+
 // Script ligero de la portada: atajos, panel de filtros, envío a la URL canónica y carga diferida de la gráfica.
 // No importa filtros.ts para evitar un micro-chunk compartido (859 B) que forzaba 2 RTT en serie en / y /brechas/.
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -29,7 +31,7 @@ const ir = () => {
 type Motor = typeof import('./registro-motor')
 let motor: Promise<Motor> | undefined
 const cargar = () =>
-  (motor ??= import('./registro-motor').catch((error: unknown) => {
+  (motor ??= prepararMotor(import('./registro-motor')).catch((error: unknown) => {
     motor = undefined
     throw error
   }))

@@ -8,7 +8,11 @@ Con Bun 1.5.0 y Node 26 (`cf` no funciona sobre Bun, y los scripts y Astro se ej
 
 Formatea el código con `bun fmt` y revísalo con `bun lint`. La configuración de ambos está en `bunfig.toml`. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `bun run check`.
 
-Los tests de extremo a extremo de `e2e/` usan `bun test` y happy-dom en lugar de un navegador, y tardan un par de segundos. Compila antes con `bun run build` y lánzalos con `bun run e2e`, que ejecuta `bun test --isolate`: sin aislarlos, las páginas compartirían el motor de búsqueda. Arrancan la vista previa de esa compilación con la base de datos local, abren cada página con su HTML y sus scripts compilados y comprueban la búsqueda y los filtros del registro, el buscador de la portada, «Mis empresas», los botones de las fichas y el envío cifrado de avisos. No corren en Workers Builds porque allí no hay base de datos local.
+Los `overrides` de `package.json` mantienen corregidas las dependencias de selectores y DOM de SVGO. Cuando Astro incorpore una versión de SVGO que ya las incluya, retira esos ajustes y comprueba `bun audit`, la compilación y la prueba de selectores SVG de `e2e/seguridad.test.ts`.
+
+Compila con `bun run build` y ejecuta las pruebas con `bun run e2e`. Se abre una sola vista previa de Astro con la base de datos local y se cierra al terminar. Cada archivo mantiene su propio DOM y sus propios módulos gracias a `bun test --isolate` y happy-dom. Para probar un archivo también puedes usar `bun test e2e/registro.test.ts`.
+
+Las pruebas abren las páginas con el HTML y los scripts compilados. Comprueban las cabeceras, las API, la búsqueda y los filtros del registro, el buscador de la portada, «Mis empresas», los botones de las fichas y el envío cifrado de avisos. No corren en Workers Builds porque allí no hay base de datos local.
 
 Las migraciones de D1 no se publican en GitHub. Si tienes tu copia de la carpeta `migrations`, `bun run datos` la aplica en local. Guarda una copia de seguridad, porque Git no la conserva. Sin ella, `bun run verificar` y la compilación leen el registro de la base de datos de producción si `config.local.json` o Workers Builds dan acceso a la cuenta de Cloudflare.
 
@@ -24,19 +28,21 @@ El dominio principal es `https://brechas.es`. Cloudflare fuerza HTTPS y una regl
 
 ## Rendimiento e indexación
 
-La portada, las listas y el formulario se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. La política de seguridad lleva los hashes del CSS y del script incluidos en el HTML: la compilación los añade a `_headers` y `src/middleware.ts` los calcula en las páginas del Worker.
+La portada, las listas y el formulario se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. El CSS se carga desde el propio sitio. La compilación calcula los hashes de los scripts de tema y transiciones. Las páginas estáticas solo autorizan el tema en `_headers`. El Worker autoriza además las transiciones en la portada y los listados. Los fragmentos de `X-Parcial` bloquean todos los scripts.
 
 `src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare, en dos copias: el índice para las listas y los textos largos para las fichas y el MCP. Las páginas y las búsquedas filtran esas copias con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada cinco minutos se comprueba en segundo plano leyendo una fila (quince como máximo si no hay visitas). Las copias duran una semana y un despliegue no las renueva, así que un cambio hecho en D1 sin una migración puede tardar ese tiempo en verse. Si cambias la estructura de las copias, sube `formato`.
 
 El HTML se guarda por versión de los datos y por despliegue: la portada, un día, y el resto, una semana.
 
-Al buscar o filtrar, `src/registro.ts` pide la misma URL con la cabecera `X-Parcial` y `src/data/parcial.ts` devuelve solo la lista. Ese archivo repite el marcado de `Listado.astro`, `Filas.astro` y `Etiquetas.astro`: si cambias uno, cambia el otro. El mensaje de las búsquedas sin resultados sale siempre de `src/data/sin-resultados.ts`.
+Al usar el buscador se descargan en paralelo el motor y el índice estático. El filtrado se hace en el navegador. Si faltan los archivos o se abre directamente una URL de búsqueda, responde el Worker. El navegador, `Listado.astro` y las respuestas con `X-Parcial` comparten las filas de `src/data/filas.ts`. Se reutilizan por objeto del registro hasta que cambia el índice. Los textos y atributos variables deben pasar por `esc` antes de incluirlos en el HTML. Las búsquedas sin resultados usan `src/data/sin-resultados.ts`.
+
+La compilación usa una única lectura del registro para las páginas, el índice, las tarjetas y el mosaico de logos. Si cambias el tamaño o la codificación del mosaico, actualiza su firma en `scripts/tarjetas.mjs`.
 
 El RSS lleva las últimas 50 fichas añadidas, de la más nueva a la más antigua (`src/data/altas.ts`). Revisar una ficha no la cambia de sitio ni de día. Como es estático, una brecha nueva llega a los lectores cuando se despliega.
 
-Si el RSS o el sitemap no han cambiado, Cloudflare responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
+Si el RSS o el sitemap no han cambiado, Cloudflare responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. El Worker distingue ruta, filtros y orden al revalidar cada listado. Las búsquedas y el formulario llevan `private, no-store`. El texto buscado puede seguir en la URL y el historial del navegador.
 
-En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain está desactivado en Cloudflare porque responde 503 a todas las precargas de las páginas de un Worker.
+En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. Excluye las búsquedas, los cambios de vista y orden, los datos, el formulario y «Mis empresas». Estas dos últimas páginas usan `Cross-Origin-Opener-Policy: same-origin` para aislar el borrador y la lista personal de otras webs. En el móvil se omite la precarga porque cada toque para desplazarse pediría una ficha. Speed Brain está desactivado en Cloudflare porque responde 503 a todas las precargas de las páginas de un Worker.
 
 Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. El orden va aparte, en `?orden=` (`antiguas`, `mayor-riesgo` o `menor-riesgo`), y no cambia la URL canónica. Las búsquedas y las listas vacías no se indexan.
 
@@ -66,7 +72,7 @@ El service worker (`src/data/sw.ts`) solo guarda `/sin-conexion/` con su CSS y s
 
 `/mcp` permite consultar el registro desde un asistente con la herramienta `search_breaches`. La ruta `src/pages/mcp.ts` implementa el protocolo sin dependencias ni sesiones y `src/data/mcp.ts` define la herramienta y hace la búsqueda. Para probarlo en local, ejecuta `bun run dev` y conéctate a `http://localhost:4321/mcp`.
 
-Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petición declara su versión, y las anteriores, que empiezan con `initialize`. No admite el antiguo transporte HTTP+SSE, sustituido en 2025. Cualquier web puede consultarlo, porque los datos son públicos y no hay credenciales.
+Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petición declara su versión, y las anteriores, que empiezan con `initialize`. No admite el antiguo transporte HTTP+SSE, sustituido en 2025. En producción admite orígenes HTTP y HTTPS. En local, el navegador debe usar el mismo origen. Los clientes nativos pueden omitir `Origin`. Las peticiones POST deben enviar `application/json` en UTF-8 y como máximo 65.536 bytes.
 
 `/conectar/` explica cómo añadirlo a cada asistente. Es una página estática, así que visitarla no ejecuta el Worker. Quien abre `/mcp` en el navegador llega a ella. Los nombres de los botones de Claude y ChatGPT cambian a menudo: revísalos con las páginas de ayuda que enlaza.
 
@@ -78,7 +84,7 @@ Sirve para consultar, no para copiar el registro. Las búsquedas amplias devuelv
 
 Antes de esa cuenta, `/mcp` pasa por el límite aproximado de Cloudflare (`BUSQUEDAS` en `cloudflare.config.ts`), de 120 búsquedas por minuto. No escribe nada, así que las ráfagas se frenan sin llamar al Durable Object.
 
-El cupo diario no se aplica a los servidores de Claude y ChatGPT, porque mucha gente comparte sus IP. `src/data/asistentes.ts` los reconoce por los rangos que publican Anthropic, que son fijos, y OpenAI, que se descargan cuando hacen falta y se guardan un día.
+El cupo diario no se aplica a los servidores de Claude y ChatGPT, porque mucha gente comparte sus IP. `src/data/asistentes.ts` los reconoce por los rangos que publican Anthropic, que son fijos, y OpenAI, que se descargan cuando hacen falta y se guardan un día. Si falla la renovación, se aplica el límite diario hasta obtener una lista válida y se reintenta al cabo de un minuto.
 
 `src/data/abuso.ts` también reconoce por su `User-Agent` a herramientas como curl. `/api/aviso` les responde 201 al cabo de un minuto y no guarda nada, porque el formulario solo funciona en un navegador. En `/mcp` y `/api/correo` solo se las hace esperar cuando pasan del límite. Quien cambie su `User-Agent` se salta la espera, pero no el límite.
 
@@ -122,7 +128,7 @@ Cada informe repite los doce meses anteriores, así que la serie mensual está c
 
 `/cve/` muestra los fallos publicados cada mes y los de cada tecnología. Los datos están en `src/data/cve.json` y no se actualizan solos: ejecuta `bun run cve` y vuelve a desplegar.
 
-- Los fallos salen de los [archivos anuales del NVD](https://nvd.nist.gov/vuln/data-feeds), unos 260 MB. Se cuentan por fecha de publicación y sin los rechazados. Pasa una carpeta para reutilizar una descarga: `bun run cve <carpeta>`.
+- Los fallos salen de los [archivos anuales del NVD](https://nvd.nist.gov/vuln/data-feeds), unos 260 MB. Se cuentan por fecha de publicación y sin los rechazados. Puedes reutilizar una descarga con `bun run cve <carpeta>`. Antes de guardar cada descarga nueva, el importador comprueba el tamaño y el SHA-256 del JSON con los metadatos del NVD. Al reutilizar archivos locales comprueba su estructura y el total de fichas. Si uno está dañado, retíralo de la carpeta para volver a descargarlo.
 - Los explotados salen del [catálogo de CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) y cuentan por el día en que se añadieron, aunque el fallo sea de otro año.
 - Las tecnologías se definen en `src/data/cve-tecnologias.ts` y sus logos, en `src/data/iconos-marcas.ts`. Un mismo fallo puede contar en varias.
 
@@ -130,7 +136,7 @@ Cada informe repite los doce meses anteriores, así que la serie mensual está c
 
 - El formulario funciona sin nombre ni correo. Cada envío usa AES-GCM con una clave aleatoria que se cifra con RSA-OAEP y la clave pública de `src/clave.json`. El Worker guarda el resultado en KV con una caducidad de 30 días. No se envía copia a Gmail.
 - Ejecuta `bun run avisos` en un terminal privado del equipo con la sesión de Cloudflare y la clave privada en `~/.config/brechas.es/avisos.pem`. El comando muestra los mensajes en claro. Evita compartir pantalla, copiar el historial o abrir enlaces sin verificar. Los avisos son contenido externo sin validar.
-- Turnstile comprueba cada envío en Cloudflare. El secreto `TURNSTILE` está en el Worker; en local se usan las claves de prueba, que siempre lo aceptan y necesitan conexión. El Worker nombra cada aviso con el hash de su contenido cifrado y rechaza los repetidos.
+- Antes de consultar el almacén, el Worker valida el resultado de Turnstile, el dominio y la acción `aviso`. El secreto `TURNSTILE` está en el Worker. Solo en localhost o 127.0.0.1, sin secreto configurado o con `TURNSTILE=local`, se usan las claves de prueba de Cloudflare, que necesitan conexión. El Worker nombra cada aviso con el hash de su contenido cifrado y rechaza los repetidos.
 - `bun run avisos --desde 2026-12-22T08:00Z` muestra solo los más recientes.
 - Conserva una copia segura y cifrada de la clave privada fuera del proyecto. Perderla impide recuperar los mensajes. No la subas a Cloudflare ni al repositorio.
 - El correo convencional a `aviso@brechas.es` llega por Cloudflare Email Routing a un Worker independiente, que está en un repositorio privado. La primera revisión está automatizada y los mensajes sencillos se contestan solos. La identidad del remitente puede ser visible. La conservación es distinta de la del formulario y se explica en `/criterios/#correo`.

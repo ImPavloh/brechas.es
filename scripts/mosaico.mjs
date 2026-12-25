@@ -7,12 +7,14 @@ import { leerRegistro } from './registro.mjs'
 const lado = 48
 
 /** Todos los logos en una sola imagen, en el orden de las empresas de /datos/registro.json. */
-export async function mosaico() {
-  const { empresas } = leerRegistro()
+export async function mosaico(
+  empresas = leerRegistro().empresas,
+  cargar = (id) => loadImage('public' + original(id)),
+) {
   const lienzo = createCanvas(columnas * lado, Math.ceil(empresas.length / columnas) * lado)
   const pincel = lienzo.getContext('2d')
   pincel.imageSmoothingQuality = 'high'
-  const logos = await Promise.all(empresas.map(({ id }) => loadImage('public' + original(id))))
+  const logos = await Promise.all(empresas.map(({ id }) => cargar(id)))
   for (const [i, logo] of logos.entries()) {
     const escala = lado / Math.max(logo.width, logo.height)
     const w = logo.width * escala

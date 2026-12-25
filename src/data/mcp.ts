@@ -135,7 +135,7 @@ function leer(argumentos: Record<string, unknown>) {
     return iso
   }
   const entero = (nombre: string, defecto: number, minimo: number, maximo: number) => {
-    const valor = argumentos[nombre] ?? defecto
+    const valor = argumentos[nombre] === undefined ? defecto : argumentos[nombre]
     exigir(
       Number.isSafeInteger(valor) && (valor as number) >= minimo && (valor as number) <= maximo,
       `${nombre} must be an integer from ${minimo} to ${maximo}.`,
@@ -201,8 +201,8 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
-    if (!contiene(nombreDe(b), empresa)) continue
-    if (!contiene(datosDe(b), datos)) continue
+    if (empresa.length && !contiene(nombreDe(b), empresa)) continue
+    if (datos.length && !contiene(datosDe(b), datos)) continue
     if (total++ < limite) pagina.push(b)
   }
 

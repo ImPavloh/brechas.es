@@ -1,3 +1,5 @@
+import { prepararMotor } from './cargar-motor'
+
 // Shell mínimo de /brechas/ y /empresas/ (~1 KB): el motor de búsqueda y el índice JSON
 // solo se descargan si el visitante enfoca el buscador o interactúa con filtros, pestañas u orden.
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -11,7 +13,7 @@ const reiteradas = campo<HTMLInputElement>('repite')
 type Motor = typeof import('./registro-motor')
 let motor: Promise<Motor> | undefined
 const cargar = () =>
-  (motor ??= import('./registro-motor').catch((error: unknown) => {
+  (motor ??= prepararMotor(import('./registro-motor')).catch((error: unknown) => {
     motor = undefined
     throw error
   }))

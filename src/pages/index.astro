@@ -8,7 +8,7 @@ import AyudaRiesgo from '../components/AyudaRiesgo.astro'
 import Buscador from '../components/Buscador.astro'
 import Contexto from '../components/Contexto.astro'
 import Explorar from '../components/Explorar.astro'
-import Filas from '../components/Filas.astro'
+import { filasBrechas } from '../data/filas'
 import Graves from '../components/Graves.astro'
 import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
@@ -46,9 +46,7 @@ const { brechas, empresas, instituciones } = recuento
   <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
     <Buscador vista="brechas" {anios} {sectores} {recuento} />
-    <div id="resultados">
-      <Filas brechas={ultimas} eager={0} />
-    </div>
+    <div id="resultados" set:html={filasBrechas(ultimas, {}, 0)} />
     <AyudaRiesgo />
     <a class="todas" href="/brechas/">
       Ver las {brechas} brechas <Icon name="arrow" size={17} />

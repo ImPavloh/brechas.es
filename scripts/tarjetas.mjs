@@ -4,7 +4,8 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
-import { leerRegistro } from './registro.mjs'
+import { mosaico } from './mosaico.mjs'
+import { columnas, rutaMosaico } from '../src/data/mosaico.ts'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
 import { claveSector, contar as contarListas, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia } from '../src/data/guias.ts'
@@ -24,8 +25,8 @@ async function enParalelo(elementos, limite, tarea) {
   await Promise.all(trabajadores)
 }
 
-export async function tarjetas({ dir }) {
-  const { brechas, empresas, historial, origenes, sanciones } = leerRegistro()
+export async function tarjetas({ dir, registro }) {
+  const { brechas, empresas, historial, origenes, sanciones } = registro
   const carpetaCache = '.astro/cache-tarjetas'
   await mkdir(carpetaCache, { recursive: true })
 
@@ -290,6 +291,18 @@ export async function tarjetas({ dir }) {
       while (indiceTarjeta < tareas.length) await guardar(tareas[indiceTarjeta++])
     }),
   )
+
+  // Los logos ya están leídos. Respeta el orden del índice: define la posición de cada empresa.
+  const firmas = await Promise.all(empresas.map(({ id }) => firmaLogo(id)))
+  const firmaMosaico = sha1([`mosaico-48-q50-s6:${columnas}:`, ...firmas])
+  const cacheMosaico = join(carpetaCache, 'mosaico-' + firmaMosaico + '.avif')
+  const archivoMosaico = new URL(rutaMosaico.slice(1), dir)
+  try {
+    await copyFile(cacheMosaico, archivoMosaico)
+  } catch {
+    const imagen = await mosaico(empresas, marcaDe)
+    await Promise.all([writeFile(archivoMosaico, imagen), writeFile(cacheMosaico, imagen)])
+  }
 
   // Los logos se muestran a 24–40 px. 64 px cubre >2x retina en listas/fichas y ahorra ~26 % en AVIF.
   await enParalelo(empresas, concurrencia, async ({ id }) => {

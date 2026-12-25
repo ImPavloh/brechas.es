@@ -3,25 +3,12 @@ import '../styles/registro.css'
 import '../styles/etiquetas-iconos.css'
 import AyudaRiesgo from './AyudaRiesgo.astro'
 import Buscador from './Buscador.astro'
-import Etiquetas from './Etiquetas.astro'
 import Explorar from './Explorar.astro'
-import Filas from './Filas.astro'
 import Icon from './Icon.astro'
-import Leyenda from './Leyenda.astro'
 import Layout from './Layout.astro'
-import Logo from './Logo.astro'
 import * as datos from '../data/consultas'
-import {
-  contar,
-  esInstitucion,
-  resumirLista,
-  ruta,
-  textosListado,
-  type Filtros,
-  type Vista,
-} from '../data/filtros'
-import { fecha, slug } from '../data/registro'
-import { sinResultados } from '../data/sin-resultados'
+import { resumirLista, ruta, type Filtros, type Vista } from '../data/filtros'
+import { slug } from '../data/registro'
 
 interface Props {
   vista: Vista
@@ -29,28 +16,8 @@ interface Props {
 }
 const { vista, filtros } = Astro.props
 const porEmpresa = vista !== 'brechas'
-const [brechas, anios, sectores] = await Promise.all([
-  datos.filtrar(filtros),
-  datos.anios(),
-  datos.sectores(),
-])
-const ids = new Set(brechas.map((b) => b.empresa))
-const empresas = porEmpresa
-  ? (await datos.empresas(ids)).filter((e) => esInstitucion(e) === (vista === 'instituciones'))
-  : []
-const recuento = contar(brechas)
-
-const vacio = recuento[vista]
-  ? ''
-  : sinResultados(
-      vista,
-      filtros,
-      await datos.empresas(),
-      (await datos.filtrar({ q: filtros.q })).length,
-      recuento,
-    )
-
-const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
+const [{ brechas, empresas, sectores, recuento, titulo, pagina, total, descripcion, noindex, resultados }, anios] =
+  await Promise.all([datos.listado(vista, filtros), datos.anios()])
 ---
 
 <Layout
@@ -73,7 +40,7 @@ const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sec
   items={
     porEmpresa ? empresas.map((e) => `/empresa/${e.id}/`) : brechas.map((b) => `/brecha/${slug(b)}/`)
   }
-  noindex={!!filtros.q || !recuento[vista]}
+  {noindex}
   transiciones
   sprite
 >
@@ -85,35 +52,7 @@ const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sec
     <span id="ancla-arriba" aria-hidden="true"></span>
     <h1 id="titulo">{titulo}</h1>
     <Buscador {vista} {anios} {sectores} {filtros} {recuento} />
-    <div id="resultados">
-      {!recuento[vista] ? (
-        <Fragment set:html={vacio} />
-      ) : porEmpresa ? (
-        <div id="empresas">
-          <Leyenda {empresas} sprite />
-          <div class="head grid">
-            <span>{vista === 'empresas' ? 'Empresa' : 'Institución'}</span>
-            <span>Brechas</span>
-            <span>Último aviso</span>
-          </div>
-          {empresas.map((e, i) => (
-            <a class="row grid" href={`/empresa/${e.id}/`}>
-              <strong>
-                <Logo id={e.id} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
-                <span class="nombre">
-                  {e.nombre}{' '}
-                  <Etiquetas empresa={e} iconos sprite />
-                </span>
-              </strong>
-              <span>{e.brechas}</span>
-              <time datetime={e.ultima}>{fecha(e.ultima, true)}</time>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <Filas {brechas} {filtros} />
-      )}
-    </div>
+    <div id="resultados" set:html={resultados} />
     <AyudaRiesgo />
     <p class="sr" aria-live="polite" id="total">
       {total}

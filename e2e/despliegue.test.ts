@@ -4,7 +4,7 @@ import { $, abrir, escribir, hasta } from './navegador'
 // Cada despliegue borra los archivos del anterior: la página abierta antes pide un motor que ya no existe.
 beforeAll(() =>
   abrir('/brechas/', (codigo) =>
-    codigo.replace(/registro-motor\.[\w-]+\.js/, 'registro-motor.borrado.js'),
+    codigo.replaceAll(/registro-motor\.[\w-]+\.js/g, 'registro-motor.borrado.js'),
   ),
 )
 

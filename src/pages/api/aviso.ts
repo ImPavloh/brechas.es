@@ -1,12 +1,17 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 import { entretener, esGuion, permitir } from '../../data/abuso'
+import { leerCuerpo } from '../../data/cuerpo'
 import { esPersona } from '../../data/turnstile'
 
 export const prerender = false
 
-const response = (status: number) =>
-  new Response(null, { status, headers: { 'Cache-Control': 'no-store' } })
+function response(status: number) {
+  const headers = new Headers({ 'Cache-Control': 'no-store' })
+  if (status === 405) headers.set('Allow', 'POST')
+  if (status === 429) headers.set('Retry-After', '60')
+  return new Response(null, { status, headers })
+}
 export const ALL: APIRoute = async ({ request, url }) => {
   const { AVISOS, TURNSTILE } = env
   if (request.method !== 'POST') return response(405)
@@ -25,13 +30,14 @@ export const ALL: APIRoute = async ({ request, url }) => {
   if (!codigo || codigo.length > 2048) return response(403)
   try {
     if (!(await permitir(request, 'aviso'))) return response(429)
-    const data = await request.arrayBuffer()
+    const data = await leerCuerpo(request, size)
+    if (!data) return response(413)
     if (data.byteLength !== size) return response(400)
+    if (!(await esPersona(codigo, url.hostname, TURNSTILE))) return response(403)
     // El cifrado da un resultado distinto cada vez: dos paquetes iguales son el mismo envío repetido.
     const nombre = 'aviso-' + new Uint8Array(await crypto.subtle.digest('SHA-256', data)).toHex()
     if ((await AVISOS.get(nombre)) !== null) return response(409)
-    if (!(await esPersona(codigo, url.hostname, TURNSTILE))) return response(403)
-    await AVISOS.put(nombre, new Uint8Array(data).toBase64(), {
+    await AVISOS.put(nombre, data.toBase64(), {
       expirationTtl: 30 * 86400,
     })
     return response(201)

@@ -208,6 +208,7 @@ if (host) {
   ]
   const seguridad = [
     'Content-Security-Policy',
+    'Strict-Transport-Security',
     'Referrer-Policy',
     'X-Content-Type-Options',
     'X-Frame-Options',
@@ -270,6 +271,7 @@ if (host) {
   for (const path of ['/', '/brechas/', `/brecha/${slug(brechas[0])}/`])
     assert(!excluida(path), 'Las reglas de precarga excluyen ' + path)
   assert(excluida('/avisar/'))
+  assert(excluida('/mis-empresas/'))
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
@@ -320,6 +322,8 @@ if (host) {
     assert.equal(res.status, 200, path)
     const html = await res.text()
     assert.deepEqual(proteccion(res), referencia, 'Cabeceras de seguridad en ' + path)
+    if (path === '/mis-empresas/' || path === '/avisar/')
+      assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin', path)
     for (const [, etiqueta, codigo] of html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)) {
       // El script antibots que añade Cloudflare se bloquea a propósito.
       if (codigo.includes('/cdn-cgi/')) continue
@@ -590,7 +594,15 @@ if (host) {
   assert.equal((await mcp(Array(11).fill(ping))).status, 400, 'Lote demasiado grande en /mcp')
   assert.equal((await mcp({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202)
   const web = await mcp(ping, { Origin: 'https://example.org' })
-  assert.equal(web.headers.get('access-control-allow-origin'), '*')
+  if (new URL(host).origin === site) {
+    assert.equal(web.status, 200)
+    assert.equal(web.headers.get('access-control-allow-origin'), '*')
+  } else {
+    assert.equal(web.status, 403)
+    assert.equal(web.headers.get('access-control-allow-origin'), null)
+    assert.equal((await mcp(ping, { Origin: new URL(host).origin })).status, 200)
+  }
+  assert.equal((await mcp(ping, { Origin: 'null' })).status, 403)
   assert.equal((await pedir('/mcp')).status, 405)
   // En el navegador, la dirección lleva a las instrucciones.
   const visita = await fetch(new URL('/mcp', host), {

@@ -1,14 +1,6 @@
 import { ruta, type Filtros, type Recuento, type Vista } from './filtros.ts'
 import { parecidos } from './parecidos.ts'
-
-const entidades: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#x27;',
-}
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entidades[c])
+import { esc } from './html.ts'
 
 const filtradaPor = (...filtros: unknown[]) => filtros.some(Boolean)
 
@@ -37,7 +29,7 @@ export function sinResultados(
   }
   const filtrada = filtradaPor(anio, riesgo, sector, reiteradas)
   const sugeridas = q && !sinFiltros ? parecidos(q, empresas) : []
-  const enlaces = sugeridas.map((e) => `<a href="/empresa/${e.id}/">${esc(e.nombre)}</a>`)
+  const enlaces = sugeridas.map((e) => `<a href="/empresa/${esc(e.id)}/">${esc(e.nombre)}</a>`)
   const lista =
     enlaces.length > 1 ? `${enlaces.slice(0, -1).join(', ')} o ${enlaces.at(-1)}` : (enlaces[0] ?? '')
   const titular = q

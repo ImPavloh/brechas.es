@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { enRangos } from '../src/data/asistentes'
+import { ipDePrueba } from './navegador'
 
 // Con una IP propia, las búsquedas no gastan el límite de otros tests.
-const ip = '2001:db8:' + crypto.randomUUID().slice(9, 18).replace('-', ':') + '::1'
+const ip = ipDePrueba()
 
 interface Resultado {
   isError?: boolean
@@ -73,7 +74,37 @@ describe('/mcp sirve para consultar, no para copiar el registro', () => {
 
   test('reconoce los rangos de IP de los asistentes', () => {
     expect(enRangos('160.79.111.255', ['160.79.104.0/21'])).toBe(true)
+    expect(enRangos('160.79.104.1', ['0.0.0.0/0', '160.79.104.0/', '160.79.104.0/21/21'])).toBe(false)
+    expect(enRangos('160.79.103.256', ['160.79.104.0/21'])).toBe(false)
     expect(enRangos('160.79.112.0', ['160.79.104.0/21'])).toBe(false)
     expect(enRangos('223.255.0.7', ['192.0.2.1/32', '223.255.0.0/29'])).toBe(true)
+  })
+})
+
+describe('validación de mensajes de /mcp', () => {
+  const ping = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+  const enviar = (body: BodyInit, headers: Record<string, string> = {}) =>
+    Bun.fetch(process.env.E2E_URL + '/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body,
+    })
+
+  test('en local solo acepta el origen propio o un cliente sin Origin', async () => {
+    expect((await enviar(ping)).status).toBe(200)
+    expect((await enviar(ping, { Origin: process.env.E2E_URL! })).status).toBe(200)
+    for (const Origin of ['null', 'https://otro.test', 'https://otro.test/pagina'])
+      expect((await enviar(ping, { Origin })).status).toBe(403)
+  })
+
+  test('exige JSON en UTF-8 y limita el tamaño antes de procesarlo', async () => {
+    expect((await enviar(ping, { 'Content-Type': 'application/json; charset=utf-8' })).status).toBe(200)
+    expect((await enviar(ping, { 'Content-Type': 'text/plain' })).status).toBe(415)
+    expect((await enviar(new Uint8Array([34, 255, 34]))).status).toBe(400)
+    expect((await enviar(' '.repeat(65_537))).status).toBe(413)
+    expect(
+      (await enviar(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: [] }))).status,
+    ).toBe(400)
+    expect((await buscar({ limit: null })).isError).toBe(true)
   })
 })

@@ -1,30 +1,35 @@
 // Cuenta los fallos de seguridad (CVE) publicados cada mes y los de cada tecnología, y los guarda en
 // src/data/cve.json. Uso: bun run cve [carpeta con los archivos del NVD ya descargados]
-import { createReadStream, createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Readable } from 'node:stream'
-import { pipeline } from 'node:stream/promises'
-import { createGunzip } from 'node:zlib'
+import { leerJson } from '../src/data/cuerpo.ts'
+import { descargarNvd, leerNvd, pedir } from './nvd.mjs'
 import { tecnologias } from '../src/data/cve-tecnologias.ts'
 
 const destino = 'src/data/cve.json'
-const nvd = 'https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-'
 const cisa = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
 const hoy = new Date().toISOString().slice(0, 10)
 const actual = Number(hoy.slice(0, 4))
 const primero = 2019
 const carpeta = process.argv[2] ?? join(tmpdir(), 'brechas-nvd-' + hoy)
-mkdirSync(carpeta, { recursive: true })
-
-async function pedir(url) {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`${url} responde ${res.status}`)
-  return res
+mkdirSync(carpeta, { recursive: true, mode: 0o700 })
+if (!process.argv[2]) {
+  const info = lstatSync(carpeta)
+  if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || info.mode & 0o022)))
+    throw new Error('Elige una carpeta privada para la caché del NVD')
 }
 
 const mensual = new Map()
-const porTecnologia = new Map(tecnologias.map((t) => [t.id, new Set()]))
+const porTecnologia = new Map(tecnologias.map((t) => [t.id, 0]))
 const vistos = new Set()
 let corte = ''
 
@@ -57,59 +62,42 @@ function contar(texto) {
   const lista = afectados(cve)
   for (const t of tecnologias)
     if (t.origen?.includes(cve.sourceIdentifier) || lista.some((par) => t.patron.test(par)))
-      porTecnologia.get(t.id).add(cve.id)
-}
-
-// node:readline no sirve: también corta por U+2028, que aparece dentro de algunos textos.
-async function* lineasDe(archivo) {
-  let resto = ''
-  for await (const trozo of createReadStream(archivo).pipe(createGunzip()).setEncoding('utf8')) {
-    const lineas = (resto + trozo).split(/\r?\n/)
-    resto = lineas.pop()
-    yield* lineas
-  }
-  yield resto
-}
-
-/** Los archivos pesan hasta 700 MB: se leen por líneas y solo se guarda en memoria un fallo cada vez. */
-async function leer(archivo) {
-  let registro
-  let interesa = false
-  for await (const linea of lineasDe(archivo)) {
-    if (!registro) {
-      if (linea.startsWith('  "timestamp"')) {
-        const dia = linea.match(/\d{4}-\d\d-\d\d/)[0]
-        if (dia > corte) corte = dia
-      } else if (linea.startsWith('  "vulnerabilities"')) registro = ['{']
-      continue
-    }
-    if (linea === '  }, {' || linea.startsWith('  } ]')) {
-      if (interesa) contar(registro.join('\n') + '}')
-      registro = ['{']
-      interesa = false
-      continue
-    }
-    if (linea.startsWith('      "published"')) interesa = Number(linea.match(/"(\d{4})-/)[1]) >= primero
-    registro.push(linea)
-  }
+      porTecnologia.set(t.id, porTecnologia.get(t.id) + 1)
 }
 
 const anios = Array.from({ length: actual - 2002 + 1 }, (_, i) => 2002 + i)
 const archivoDe = (anio) => join(carpeta, anio + '.gz')
 const pendientes = anios.filter((anio) => !existsSync(archivoDe(anio)))
-await Promise.all(
-  Array.from({ length: 4 }, async () => {
-    for (let anio; (anio = pendientes.shift());)
-      await pipeline(
-        Readable.fromWeb((await pedir(`${nvd}${anio}.json.gz`)).body),
-        createWriteStream(archivoDe(anio)),
-      )
-  }),
-)
-for (const anio of anios) await leer(archivoDe(anio))
+// Solo se reutilizan las descargas completas que coinciden con la suma de comprobación del NVD.
+const temporal = pendientes.length ? mkdtempSync(join(carpeta, '.descarga-')) : undefined
+const nuevos = new Map()
+try {
+  const descargas = await Promise.allSettled(
+    Array.from({ length: Math.min(4, pendientes.length) }, async () => {
+      for (let anio; (anio = pendientes.shift());) {
+        const archivo = join(temporal, anio + '.gz')
+        nuevos.set(anio, { archivo, meta: await descargarNvd(anio, archivo) })
+      }
+    }),
+  )
+  // Si una conexión falla, conservar los demás años verificados para el próximo intento.
+  const fallo = descargas.find((r) => r.status === 'rejected')
+  for (const anio of anios) {
+    const nuevo = nuevos.get(anio)
+    if (fallo && !nuevo && !existsSync(archivoDe(anio))) continue
+    const dia = await leerNvd(nuevo?.archivo ?? archivoDe(anio), primero, contar, nuevo?.meta)
+    if (nuevo) renameSync(nuevo.archivo, archivoDe(anio))
+    if (dia > corte) corte = dia
+  }
+  if (fallo) throw fallo.reason
+} finally {
+  if (temporal) rmSync(temporal, { recursive: true, force: true })
+}
 
 // El último día está a medias: se cuenta hasta el corte del archivo, que se genera de madrugada.
-const { vulnerabilities } = await (await pedir(cisa)).json()
+const { vulnerabilities, count } = await leerJson(await pedir(cisa), 16 * 1024 * 1024)
+if (!Array.isArray(vulnerabilities) || !count || vulnerabilities.length !== count)
+  throw new Error('Catálogo de CISA incompleto')
 const explotados = vulnerabilities.filter((v) => v.dateAdded.startsWith(String(actual)))
 const esDe = (t) => (v) => t.patron.test(`${v.vendorProject} ${v.product}`.toLowerCase())
 const recientes = vulnerabilities
@@ -131,7 +119,7 @@ const datos = {
   tecnologias: Object.fromEntries(
     tecnologias.map((t) => [
       t.id,
-      { fallos: porTecnologia.get(t.id).size, explotados: explotados.filter(esDe(t)).length },
+      { fallos: porTecnologia.get(t.id), explotados: explotados.filter(esDe(t)).length },
     ]),
   ),
   recientes,

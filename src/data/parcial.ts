@@ -1,147 +1,16 @@
-import * as datos from './consultas'
-import {
-  cabecera,
-  contar,
-  esInstitucion,
-  ruta,
-  textosListado,
-  type Filtros,
-  type Vista,
-} from './filtros'
-import {
-  fecha,
-  miniatura,
-  original,
-  riesgos,
-  slug,
-  type Distintivos,
-  type Empresa,
-  type Resumen,
-} from './registro'
-import { sinResultados } from './sin-resultados'
+import { listado } from './consultas'
+import { ruta, type Filtros, type Vista } from './filtros'
+import { esc } from './html'
 import { conMarca } from './textos'
-
-const entidadesHtml: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#x27;',
-}
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => entidadesHtml[c])
-
-const iconoUse = (name: string, size: number) =>
-  `<svg aria-hidden="true" width="${size}" height="${size}"><use href="#i-${name}"></use></svg>`
-
-const logoHtml = (id: string, i: number) => {
-  const loading = i < 6 ? 'eager' : 'lazy'
-  const src = import.meta.env.PROD ? miniatura(id) : original(id)
-  return `<img src="${src}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt="">`
-}
-
-function leyendaHtml(empresas: (Distintivos & { revisar?: string | null })[]) {
-  let pendiente = false
-  let ibex = false
-  let publica = false
-  let factura = false
-  let participada = false
-  for (const e of empresas) {
-    if (!pendiente && e.revisar) pendiente = true
-    if (!ibex && e.ibex35) ibex = true
-    if (!publica && e.publica) publica = true
-    if (!factura && e.gran_empresa) factura = true
-    if (!participada && e.participacion_publica) participada = true
-    if (pendiente && ibex && publica && factura && participada) break
-  }
-  const items: [string, string][] = []
-  if (pendiente) items.push(['pendiente', 'Alcance por confirmar'])
-  if (ibex) items.push(['ibex', 'IBEX 35'])
-  if (publica) items.push(['publica', 'Sector público'])
-  if (factura) items.push(['factura', 'Factura +1.000 M€'])
-  if (participada) items.push(['participada', 'Participación pública'])
-  if (!items.length) return ''
-  return `<ul class="leyenda-lista" aria-hidden="true">${items
-    .map(([clase, texto]) => `<li>${iconoUse(clase, 15)}${texto}</li>`)
-    .join('')}</ul>`
-}
-
-function etiquetasIconosHtml(empresa: Distintivos & { nombre: string }, porConfirmar: boolean) {
-  const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
-  const partes: string[] = []
-  if (porConfirmar)
-    partes.push(
-      `<span class="icono pendiente" role="img" aria-label="Alcance por confirmar">${iconoUse('pendiente', 17)}</span>`,
-    )
-  if (ibex35) {
-    if (ibex35 === nombre)
-      partes.push(
-        `<span class="icono ibex-propia" role="img" aria-label="IBEX 35">${iconoUse('ibex', 17)}</span>`,
-      )
-    else {
-      const d = esc(`Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`)
-      partes.push(
-        `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('ibex', 17)}</span>`,
-      )
-    }
-  }
-  if (publica) {
-    const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
-    const label = publica === 'empresa' ? 'Empresa pública' : 'Organismo público'
-    partes.push(
-      `<span class="icono ${fija}" role="img" aria-label="${label}">${iconoUse('publica', 17)}</span>`,
-    )
-  }
-  if (gran_empresa)
-    partes.push(
-      `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
-    )
-  if (participacion_publica) {
-    const d = esc('Participación pública: ' + participacion_publica)
-    partes.push(
-      `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('participada', 17)}</span>`,
-    )
-  }
-  return partes.length ? `<span class="etiquetas">${partes.join('')}</span>` : ''
-}
-
-const riesgoHtml = (nivel: Resumen['riesgo']) =>
-  `<span class="risk level${riesgos.indexOf(nivel)}">${nivel}</span>`
 
 /** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {
-  const porEmpresa = vista !== 'brechas'
-  const [brechas, sectores] = await Promise.all([datos.filtrar(filtros), datos.sectores()])
-  const ids = new Set(brechas.map((b) => b.empresa))
-  const empresas: Empresa[] = porEmpresa
-    ? (await datos.empresas(ids)).filter((e) => esInstitucion(e) === (vista === 'instituciones'))
-    : []
-  const recuento = contar(brechas)
-  const { titulo, pagina, total, descripcion } = textosListado(vista, filtros, sectores, recuento)
-  const noindex = !!filtros.q || !recuento[vista]
+  const { brechas, recuento, titulo, pagina, total, descripcion, noindex, resultados } = await listado(
+    vista,
+    filtros,
+  )
   const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/'
   const canonical = site.origin + path
-
-  let resultados: string
-  if (!recuento[vista]) {
-    const [todas, sinFiltros] = await Promise.all([datos.empresas(), datos.filtrar({ q: filtros.q })])
-    resultados = sinResultados(vista, filtros, todas, sinFiltros.length, recuento)
-  } else if (porEmpresa) {
-    const filas = empresas
-      .map(
-        (e, i) =>
-          `<a class="row grid" href="/empresa/${e.id}/"><strong>${logoHtml(e.id, i)}<span class="nombre">${esc(e.nombre)} ${etiquetasIconosHtml(e, false)}</span></strong><span>${e.brechas}</span><time datetime="${e.ultima}">${fecha(e.ultima, true)}</time></a>`,
-      )
-      .join('')
-    resultados = `<div id="empresas">${leyendaHtml(empresas)}<div class="head grid"><span>${vista === 'empresas' ? 'Empresa' : 'Institución'}</span><span>Brechas</span><span>Último aviso</span></div>${filas}</div>`
-  } else {
-    const filas = brechas
-      .map(
-        (b, i) =>
-          `<a class="row grid" href="/brecha/${slug(b)}/"><time datetime="${b.fecha}">${fecha(b.fecha, true)}</time><strong>${logoHtml(b.empresa, i)}<span class="nombre">${esc(b.nombre)} ${etiquetasIconosHtml(b, !!b.revisar)}</span></strong><span class="data">${esc(b.resumen)}</span>${riesgoHtml(b.riesgo)}</a>`,
-      )
-      .join('')
-    resultados = `<div id="brechas">${leyendaHtml(brechas)}${cabecera(filtros)}${filas}</div>`
-  }
 
   const head = noindex
     ? `<title>${esc(conMarca(pagina))}</title><meta name="description" content="${esc(descripcion)}"><meta name="robots" content="noindex">`

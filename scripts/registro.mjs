@@ -55,6 +55,13 @@ export function leerRegistro() {
     : existsSync('migrations')
       ? leerMigraciones('migrations')
       : leerD1()
+  // Estas claves se usan también como rutas al escribir páginas, tarjetas y miniaturas en disco.
+  for (const { id } of empresas)
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error('Identificador de empresa no válido')
+  for (const { empresa, fecha } of brechas)
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(empresa) || !/^\d{4}-\d{2}-\d{2}$/.test(fecha))
+      throw new Error('Identificador de brecha no válido')
+
   if (muestra && !avisado) {
     avisado = true
     console.warn(`Registro de muestra: ${brechas.length} fichas de ${empresas.length} entidades`)

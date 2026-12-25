@@ -31,6 +31,7 @@ const limpiar = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
 
 let empresas = new Map<string, Empresa>()
+let catalogo: Empresa[] = []
 
 type Hijo = Node | string
 function crear<K extends keyof HTMLElementTagNameMap>(
@@ -180,7 +181,7 @@ function encontrar(texto: string) {
   const buscado = limpiar(texto)
   if (!buscado) return []
   const guardadas = new Set(leerMias())
-  const libres = [...empresas.values()].filter((e) => !guardadas.has(e.id))
+  const libres = catalogo.filter((e) => !guardadas.has(e.id))
   const empieza = (e: Empresa) =>
     e.texto.startsWith(buscado) ? 0 : e.texto.includes(' ' + buscado) ? 1 : 2
   return libres
@@ -198,7 +199,7 @@ function buscar() {
     const ya = mias().find((e) => e.texto.includes(limpiar(texto)))
     if (ya) aviso = `${ya.nombre} ya está en tu lista.`
     else {
-      lista = parecidos(texto, [...empresas.values()])
+      lista = parecidos(texto, catalogo)
       aviso = lista.length
         ? `No tenemos ninguna brecha de «${texto}». ¿Es una de estas?`
         : `No tenemos ninguna brecha de «${texto}». Puede que no conste o que nos falte.`
@@ -273,6 +274,7 @@ async function cargar() {
   }))
   for (const [i, dia, riesgo, resumen, , , letras] of b)
     lista[i].casos.push({ fecha: dia, riesgo, resumen, letras })
+  catalogo = lista
   empresas = new Map(lista.map((empresa) => [empresa.id, empresa]))
   pintar()
   if (campo.value) buscar()

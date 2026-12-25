@@ -6,8 +6,11 @@ import type { Window } from 'happy-dom'
 export const raiz = join(import.meta.dir, '..')
 export const assets = join(raiz, '.cloudflare/output/v1/workers/default/assets')
 
+// Cada prueba de límites usa su propia red de documentación para no heredar el cupo de otra.
+export const ipDePrueba = () => '2001:db8:' + crypto.randomUUID().slice(9, 18).replace('-', ':') + '::1'
+
 /**
- * Todos los archivos comparten la ventana: abre una página por archivo y deja todo como estaba.
+ * Las pruebas de un archivo comparten la ventana. Abre una página por archivo.
  * `retocar` cambia el código de los scripts, por ejemplo para pedir un archivo que ya no existe.
  */
 export async function abrir(ruta: string, retocar?: (codigo: string) => string) {
@@ -15,8 +18,6 @@ export async function abrir(ruta: string, retocar?: (codigo: string) => string) 
   const url = new URL(ruta, process.env.E2E_URL)
   const html = await (await fetch(url)).text()
   happyDOM.setURL(url.href)
-  // happy-dom no descarga CSS ni JS: los scripts se importan de la compilación.
-  happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
   document.open()
   document.write(html)
   document.close()

@@ -1,5 +1,5 @@
 import clave from './clave.json'
-import { claveDePrueba, esLocal, origenTurnstile } from './data/turnstile'
+import { accionAviso, claveDePrueba, esLocal, origenTurnstile } from './data/turnstile'
 
 interface Turnstile {
   render(caja: HTMLElement, opciones: Record<string, unknown>): string
@@ -40,6 +40,7 @@ async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
       }
       id = turnstile.render(caja, {
         sitekey: claveTurnstile,
+        action: accionAviso,
         language: 'es',
         theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
         size: 'flexible',

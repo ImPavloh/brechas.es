@@ -2,9 +2,7 @@
 
 /** Sin caracteres de control ni invisibles, que pueden manejar el terminal u ocultar texto. */
 export const limpiar = (texto) =>
-  texto
-    .replace(/\r\n?/g, '\n')
-    .replace(/[^\P{C}\n\t]|[\u2028\u2029\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu, '')
+  texto.replace(/\r\n?/g, '\n').replace(/[^\P{C}\n\t]|[\u2028\u2029]|\p{Variation_Selector}/gu, '')
 
 /** Cada línea lleva una marca: así el texto no puede hacerse pasar por otro aviso ni por el programa. */
 export const citar = (texto) =>

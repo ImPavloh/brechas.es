@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
@@ -15,6 +14,11 @@ import { rutaMosaico } from './src/data/mosaico.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hash = (codigo) => 'sha256-' + createHash('sha256').update(codigo).digest('base64')
+const versionBuild = Date.now().toString(36)
+
+// Una sola lectura de las migraciones o de D1 para las páginas, el índice, los logos y las tarjetas.
+let registro
+const registroDelBuild = () => (registro ??= leerRegistro())
 
 // Expone el registro en compilación solo para páginas prerenderizadas (fichas, empresas, sitemap, RSS y
 // el índice estático del buscador): 0 bytes añadidos al Worker en runtime.
@@ -37,7 +41,7 @@ function registroEstaticoPlugin() {
           origenes,
           sanciones,
           certificaciones,
-        } = leerRegistro()
+        } = registroDelBuild()
         const sancionPorSlug = new Map(sanciones.map((s) => [s.empresa + '-' + s.fecha, s]))
         const certificacionesPorSlug = Map.groupBy(certificaciones, (c) => c.empresa + '-' + c.fecha)
         const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
@@ -184,16 +188,6 @@ function aepdPortadaPlugin() {
   }
 }
 
-// Evita el helper __vitePreload (~1,8 KB) en import() dinámicos del cliente (solo cargan JS puro).
-function sinModulePreloadPlugin() {
-  return {
-    name: 'sin-module-preload',
-    configEnvironment(name) {
-      if (name === 'client') return { build: { modulePreload: false } }
-    },
-  }
-}
-
 export default defineConfig({
   site: 'https://brechas.es',
   // No usamos astro:assets en runtime: evita empaquetar el endpoint /_image y ~43 KB muertos en el Worker.
@@ -204,7 +198,10 @@ export default defineConfig({
   },
   session: false,
   integrations: [
-    { name: 'estilos', hooks: { 'astro:build:done': estilos } },
+    {
+      name: 'estilos',
+      hooks: { 'astro:build:done': (salida) => estilos(salida, hash(codigoTema), versionBuild) },
+    },
     {
       name: 'mosaico-logos',
       hooks: {
@@ -220,10 +217,6 @@ export default defineConfig({
             }
           })
         },
-        'astro:build:done': async ({ dir }) => {
-          const { mosaico } = await import('./scripts/mosaico.mjs')
-          await writeFile(new URL(rutaMosaico.slice(1), dir), await mosaico())
-        },
       },
     },
     {
@@ -231,17 +224,17 @@ export default defineConfig({
       hooks: {
         'astro:build:done': async ({ dir }) => {
           const { tarjetas } = await import('./scripts/tarjetas.mjs')
-          await tarjetas({ dir })
+          await tarjetas({ dir, registro: registroDelBuild() })
         },
       },
     },
   ],
   build: { inlineStylesheets: 'never' },
   vite: {
-    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin(), sinModulePreloadPlugin()],
-    build: { assetsInlineLimit: 0, modulePreload: false },
+    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin()],
+    build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
     define: {
-      'import.meta.env.BRECHAS_BUILD': JSON.stringify(Date.now().toString(36)),
+      'import.meta.env.BRECHAS_BUILD': JSON.stringify(versionBuild),
       'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hash(codigoTransiciones)),
       'import.meta.env.BRECHAS_TEMA_HASH': JSON.stringify(hash(codigoTema)),
     },

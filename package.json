@@ -16,14 +16,14 @@
     "cve": "node scripts/cve.mjs",
     "muestra": "node scripts/muestra.mjs",
     "verificar": "node scripts/verificar.mjs",
-    "e2e": "bun test --isolate",
+    "e2e": "bun e2e/previa.ts",
     "build:ci": "bun run verificar && bun run check && cf build",
     "deploy:ci": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
     "@cloudflare/vite-plugin": "2.0.3",
-    "astro": "7.5.1"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
@@ -40,7 +40,8 @@
   ],
   "license": "MIT",
   "overrides": {
-    "domutils": "4.1.2",
-    "css-what": "8.1.0"
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
   }
 }

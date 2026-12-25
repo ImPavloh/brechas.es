@@ -1,6 +1,17 @@
-import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
+import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
-import { claveSector, contar, ordenar, ruta, type Filtros, type Vista } from './filtros'
+import { filasBrechas, filasEmpresas } from './filas'
+import { sinResultados } from './sin-resultados'
+import {
+  claveSector,
+  contar,
+  esInstitucion,
+  ordenar,
+  ruta,
+  textosListado,
+  type Filtros,
+  type Vista,
+} from './filtros'
 import { graves, riesgos, type Brecha, type Empresa, type Resumen } from './registro'
 
 export async function totales() {
@@ -45,8 +56,18 @@ export async function sectores() {
 }
 
 /** Los enlaces a las listas de cada año, riesgo y sector, con lo que hay en ellas. Sin las vacías. */
+const gruposPorIndice = new WeakMap<Indice, Map<Vista, ReturnType<typeof agrupar>>>()
+
 export async function facetas(vista: Vista) {
   const idx = await leerIndice()
+  let vistas = gruposPorIndice.get(idx)
+  if (!vistas) gruposPorIndice.set(idx, (vistas = new Map()))
+  let grupos = vistas.get(vista)
+  if (!grupos) vistas.set(vista, (grupos = agrupar(idx, vista)))
+  return grupos
+}
+
+function agrupar(idx: Indice, vista: Vista) {
   const porRiesgo = Map.groupBy(idx.brechas, (b) => b.riesgo)
   const repetidas = idx.reiteradas()
   const enlace = (texto: string, filtros: Filtros, brechas: Entrada[] = []) => ({
@@ -108,15 +129,48 @@ export async function filtrar({
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
       (!repetidas || repetidas.has(b.empresa)) &&
-      contiene(textoDe(b), buscadas),
+      (!buscadas.length || contiene(textoDe(b), buscadas)),
   )
   return ordenar(resultado, orden)
 }
 
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */
-export async function empresas(ids?: Set<string>): Promise<Empresa[]> {
-  const ordenadas = (await leerIndice()).empresasOrdenadas()
-  return ids ? ordenadas.filter((e) => ids.has(e.id)) : ordenadas
+export async function empresas(): Promise<Empresa[]> {
+  return (await leerIndice()).empresasOrdenadas()
+}
+
+// Las respuestas completas y parciales comparten las mismas filas y recuentos.
+export async function listado(vista: Vista, filtros: Filtros) {
+  const [brechas, listaSectores] = await Promise.all([filtrar(filtros), sectores()])
+  const recuento = contar(brechas)
+  const textos = textosListado(vista, filtros, listaSectores, recuento)
+  let entidades: Empresa[] = []
+  let resultados: string
+  if (!recuento[vista]) {
+    const todas = await empresas()
+    const sinFiltros =
+      filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
+        ? (await filtrar({ q: filtros.q })).length
+        : brechas.length
+    resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento)
+  } else if (vista === 'brechas') {
+    resultados = filasBrechas(brechas, filtros)
+  } else {
+    const ids = new Set(brechas.map((b) => b.empresa))
+    entidades = (await empresas()).filter(
+      (e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'),
+    )
+    resultados = filasEmpresas(entidades, vista)
+  }
+  return {
+    ...textos,
+    brechas,
+    empresas: entidades,
+    recuento,
+    sectores: listaSectores,
+    resultados,
+    noindex: !!filtros.q || !recuento[vista],
+  }
 }
 
 export async function ficha(id: string) {

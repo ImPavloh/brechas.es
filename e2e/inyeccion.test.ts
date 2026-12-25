@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from 'bun:test'
-import { $, abrir, delServidor, escribir, hasta } from './navegador'
+import { $, abrir, delServidor, escribir, hasta, ipDePrueba } from './navegador'
 
 const ataque = `"'><img src=x onerror=alert(1)><script>alert(1)</script>`
 
@@ -36,11 +36,13 @@ test('la API rechaza lo que no sale del formulario', async () => {
 
 test('un aviso repetido se rechaza aunque traiga una comprobación válida', async () => {
   const cuerpo = crypto.getRandomValues(new Uint8Array(500))
+  const ip = ipDePrueba()
   const enviar = () =>
     Bun.fetch(process.env.E2E_URL + '/api/aviso', {
       method: 'POST',
       headers: {
         Origin: process.env.E2E_URL!,
+        'CF-Connecting-IP': ip,
         'Content-Type': 'application/octet-stream',
         'X-Turnstile': 'XXXX.DUMMY.TOKEN.XXXX',
       },

@@ -6,13 +6,15 @@ interface Props {
   texto: string
 }
 const partes = Astro.props.texto.split(/\[([^\]]+)\]\(([^)]+)\)/)
+// Las guías admiten rutas del sitio, el teléfono de ayuda y enlaces HTTP(S) validados por Externo.
+const interno = (url: string) => url === 'tel:017' || /^\/(?![\/\\])[^\s\\]*$/.test(url)
 ---
 
 {partes.map((parte, i) =>
   i % 3 === 0 ? (
     parte
   ) : i % 3 === 1 ? (
-    partes[i + 1].startsWith('http') ? (
+    !interno(partes[i + 1]) ? (
       <Externo href={partes[i + 1]}>{parte}</Externo>
     ) : (
       <a href={partes[i + 1]}>{parte}</a>

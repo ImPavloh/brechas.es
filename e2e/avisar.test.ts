@@ -31,7 +31,7 @@ test('no deja enviar hasta el mínimo de caracteres', () => {
   expect(enviar.disabled).toBe(false)
 })
 
-type Opciones = { callback: (codigo: string) => void; 'error-callback': () => void }
+type Opciones = { action: string; callback: (codigo: string) => void; 'error-callback': () => void }
 // El formulario guarda el primer Turnstile que encuentra: se cambia su respuesta, no el objeto.
 let responder: (opciones: Opciones) => void
 const conTurnstile = (respuesta: typeof responder) => {
@@ -58,9 +58,28 @@ test('sin la comprobación no se envía nada y se conserva el texto', async () =
   expect(texto.value).toBe(mensaje)
 })
 
+test('si se alcanza el límite, conserva el borrador y permite reintentar', async () => {
+  conTurnstile((opciones) => opciones.callback('codigo-de-prueba'))
+  const envio = spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 429 }))
+  try {
+    $<HTMLFormElement>('#aviso').requestSubmit()
+    await hasta(() => $('#estado').textContent!.includes('Demasiados intentos'))
+    expect(texto.value).toBe(mensaje)
+    expect(texto.readOnly).toBe(false)
+    expect(enviar.disabled).toBe(false)
+    expect(enviar.hasAttribute('aria-busy')).toBe(false)
+    expect($('#recibo').hidden).toBe(true)
+  } finally {
+    envio.mockRestore()
+  }
+})
+
 test('envía el aviso cifrado y muestra el recibo', async () => {
   // Sin llegar a la API local: guardaría el aviso y gastaría el límite de envíos.
-  conTurnstile((opciones) => opciones.callback('codigo-de-prueba'))
+  conTurnstile((opciones) => {
+    expect(opciones.action).toBe('aviso')
+    opciones.callback('codigo-de-prueba')
+  })
   const envio = spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
   $<HTMLFormElement>('#aviso').requestSubmit()
   await hasta(() => !$('#recibo').hidden)
@@ -68,8 +87,14 @@ test('envía el aviso cifrado y muestra el recibo', async () => {
   envio.mockRestore()
   expect(url).toBe('/api/aviso')
   expect(opciones?.method).toBe('POST')
+  expect(opciones?.credentials).toBe('omit')
+  expect(opciones?.redirect).toBe('error')
   expect(opciones?.headers).toEqual({ 'X-Turnstile': 'codigo-de-prueba' })
   const cuerpo = new TextDecoder().decode(await (opciones!.body as Blob).arrayBuffer())
   expect(cuerpo).not.toContain('Ejemplo')
   expect(texto.value).toBe('')
+  expect(document.activeElement).toBe($('#recibo'))
+  $('#otro').click()
+  expect(document.activeElement).toBe(texto)
+  expect($('#recibo').hidden).toBe(true)
 })
