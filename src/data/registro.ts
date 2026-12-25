@@ -55,7 +55,13 @@ export interface Certificacion {
   titular: string | null
   desde: string
   hasta: string | null
-  texto: string
+  /** Día o mes del incidente. Si no consta, el de su detección o publicación, según `hito`. */
+  momento: string
+  hito: 'Ataque' | 'Incidente' | 'Se detectó' | 'Se conoció'
+  cubre: string
+  /** Si se sabe que el certificado incluía lo atacado. */
+  incluia: 'Sí' | 'No consta' | 'No lo menciona'
+  nota: string
   url: string
 }
 export interface Empresa extends Distintivos {

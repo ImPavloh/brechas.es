@@ -1,4 +1,4 @@
--- Generado con `bun run muestra` con las migraciones hasta la 0083. No lo edites: vuelve a generarlo.
+-- Generado con `bun run muestra` con las migraciones hasta la 0084. No lo edites: vuelve a generarlo.
 -- Borra la muestra anterior para que `bun run datos` la sustituya en la base de datos local.
 DROP TABLE IF EXISTS fuentes;
 DROP TABLE IF EXISTS certificaciones;
@@ -53,7 +53,7 @@ CREATE TABLE "fuentes" (
   PRIMARY KEY (empresa, fecha, orden),
   FOREIGN KEY (empresa, fecha) REFERENCES brechas (empresa, fecha) ON UPDATE CASCADE ON DELETE CASCADE
 ) STRICT;
-CREATE TABLE certificaciones (
+CREATE TABLE "certificaciones" (
   empresa TEXT NOT NULL,
   fecha TEXT NOT NULL,
   norma TEXT NOT NULL CHECK (norma IN ('ENS', 'ISO 27001')),
@@ -61,7 +61,11 @@ CREATE TABLE certificaciones (
   titular TEXT CHECK (titular <> ''),
   desde TEXT NOT NULL CHECK (desde IS date(desde)),
   hasta TEXT CHECK (hasta IS NULL OR (hasta IS date(hasta) AND hasta > desde)),
-  texto TEXT NOT NULL,
+  momento TEXT NOT NULL CHECK (momento IS date(momento) OR momento || '-01' IS date(momento || '-01')),
+  hito TEXT NOT NULL CHECK (hito IN ('Ataque', 'Incidente', 'Se detectó', 'Se conoció')),
+  cubre TEXT NOT NULL CHECK (cubre <> ''),
+  incluia TEXT NOT NULL CHECK (incluia IN ('Sí', 'No consta', 'No lo menciona')),
+  nota TEXT NOT NULL CHECK (nota <> ''),
   url TEXT NOT NULL CHECK (url GLOB 'https://?*'),
   PRIMARY KEY (empresa, fecha, norma),
   FOREIGN KEY (empresa, fecha) REFERENCES brechas (empresa, fecha) ON UPDATE CASCADE ON DELETE CASCADE,
@@ -134,7 +138,7 @@ INSERT INTO sanciones (empresa, fecha, autoridad, tipo, importe, pagado, nota, e
 INSERT INTO sanciones (empresa, fecha, autoridad, tipo, importe, pagado, nota, expediente, url) VALUES ('juntaandalucia', '2026-11-23', 'CTPDA', 'infraccion', NULL, NULL, NULL, 'RPS-2026/075', 'https://www.ctpdandalucia.es/area-de-proteccion-de-datos/resoluciones-mas-destacadas-consejo-materia-proteccion-datos/rps-2026075');
 INSERT INTO sanciones (empresa, fecha, autoridad, tipo, importe, pagado, nota, expediente, url) VALUES ('ertzaintza', '2025-04-16', 'AVPD', 'apercibimiento', NULL, NULL, NULL, 'R25-041', 'https://www.lanbide.euskadi.eus/contenidos/resolucion_avpd/r25_041/es_def/adjuntos/PI24-006_RES_R25-041.pdf');
 INSERT INTO sanciones (empresa, fecha, autoridad, tipo, importe, pagado, nota, expediente, url) VALUES ('vilafranca', '2022-12-20', 'APDCAT', 'resolucion', NULL, NULL, NULL, 'PS 55/2022', 'https://seu.apdcat.cat/ca/documentPublic/download/3606');
-INSERT INTO certificaciones (empresa, fecha, norma, categoria, titular, desde, hasta, texto, url) VALUES ('redes', '2026-12-19', 'ENS', 'MEDIA', NULL, '2018-01-10', '2027-12-07', 'Red.es tenía el certificado del Esquema Nacional de Seguridad (ENS) desde enero de 2018. El actual, de categoría MEDIA, cubre RedIRIS, la gestión de programas y la sede electrónica, incluido el registro de dominios .es. La entidad no ha dicho qué sistemas fueron atacados.', 'https://gobernanza.ccn-cert.cni.es/amparo/API/public/certificaciones/61a884f3-bb3b-44b3-ba02-dbfaf019ca1d/download');
+INSERT INTO certificaciones (empresa, fecha, norma, categoria, titular, desde, hasta, momento, hito, cubre, incluia, nota, url) VALUES ('redes', '2026-12-19', 'ENS', 'MEDIA', NULL, '2018-01-10', '2027-12-07', '2026-12-19', 'Se conoció', 'RedIRIS, la gestión de programas y la sede electrónica, incluido el registro de dominios .es, según el certificado actual.', 'No consta', 'La entidad no ha dicho qué sistemas fueron atacados.', 'https://gobernanza.ccn-cert.cni.es/amparo/API/public/certificaciones/61a884f3-bb3b-44b3-ba02-dbfaf019ca1d/download');
 INSERT INTO fuentes (empresa, fecha, orden, titulo, url) VALUES ('redsys', '2026-12-14', 1, 'RTVE · Alcance y respuesta de Redsys', 'https://www.rtve.es/noticias/20261214/plataforma-pagos-redsys-reconoce-ciberataque-pasado-30-noviembre-pero-sin-danos-a-clientes/17357763.shtml');
 INSERT INTO fuentes (empresa, fecha, orden, titulo, url) VALUES ('redsys', '2026-12-14', 2, 'Cadena SER · Avisos de las entidades bancarias', 'https://cadenaser.com/nacional/2026/12/14/un-ciberataque-a-redsys-roba-los-datos-de-medio-millon-de-tarjetas-de-bancos-espanoles-cadena-ser/');
 INSERT INTO fuentes (empresa, fecha, orden, titulo, url) VALUES ('iberia', '2026-06-01', 1, 'AEPD · Resolución del procedimiento', 'https://www.aepd.es/documento/ps-00437-2024.pdf');

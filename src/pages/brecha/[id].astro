@@ -3,6 +3,7 @@ import { brechas, origenes } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
+import Certificado from '../../components/Certificado.astro'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Externo from '../../components/Externo.astro'
 import Riesgo from '../../components/Riesgo.astro'
@@ -101,12 +102,6 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         </p>
       )
     )}
-    {b.certificaciones.map((c) => (
-      <p>
-        {c.texto} <Externo href={c.url}>Ver la fuente</Externo> o{' '}
-        <a href="/criterios/#certificados">qué significa un certificado</a>.
-      </p>
-    ))}
     <h2>Qué datos pudieron quedar expuestos</h2>
     <p>{b.datos}</p>
     <h2>Qué hizo {b.publica === 'organismo' ? 'la entidad' : 'la empresa'}</h2>
@@ -138,6 +133,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
       <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">línea gratuita de INCIBE</Externo>.
     </p>
     <Pregunta {nombre} privacidad={b.privacidad} aviso={b.revisar ? undefined : b.aviso} />
+    {b.certificaciones.map((c) => <Certificado certificado={c} />)}
     <h2>Fuentes</h2>
     <ul class="sources">
       {b.fuentes.map(([label, href]) => (

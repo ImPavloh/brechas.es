@@ -1,0 +1,95 @@
+---
+import '../styles/certificado.css'
+import Externo from './Externo.astro'
+import { fecha, type Certificacion } from '../data/registro'
+
+interface Props {
+  certificado: Certificacion
+}
+const { norma, categoria, titular, desde, hasta, momento, hito, cubre, incluia, nota, url } =
+  Astro.props.certificado
+
+const niveles = ['BÁSICA', 'MEDIA', 'ALTA'] as const
+const nivel = categoria ? niveles.indexOf(categoria) + 1 : 0
+const detalle = categoria
+  ? `Esquema Nacional de Seguridad, categoría ${categoria.toLowerCase()}` +
+    (categoria === 'ALTA' ? ', la más exigente' : '')
+  : 'Norma internacional de seguridad de la información'
+
+// Algunos incidentes solo tienen mes: se dibujan a mediados.
+const soloMes = momento.length === 7
+const mes = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'short', year: 'numeric' })
+const cuando = soloMes ? mes.format(new Date(momento)) : fecha(momento, true)
+const suceso = hito + (hito.startsWith('Se ') ? (soloMes ? ' en ' : ' el ') : ', ') + cuando
+const ms = (dia: string) => Date.parse(dia)
+// Sin fecha de fin no hay escala: la línea queda abierta por la derecha.
+const punto = hasta
+  ? ((ms(soloMes ? momento + '-15' : momento) - ms(desde)) / (ms(hasta) - ms(desde))) * 100
+  : 62
+const x = Math.min(98.5, Math.max(1.5, punto)).toFixed(2) + '%'
+// Cerca de un extremo, el rótulo crece hacia el otro lado para no salirse.
+const ancla = punto < 35 ? 'start' : punto > 65 ? 'end' : 'middle'
+
+// Borde ondulado del sello.
+const ondas = 24
+const sello = Array.from({ length: ondas }, (_, i) => {
+  const vertice = (paso: number, radio: number) => {
+    const angulo = ((i + paso) / ondas) * 2 * Math.PI
+    return `${(44 + radio * Math.sin(angulo)).toFixed(1)} ${(44 - radio * Math.cos(angulo)).toFixed(1)}`
+  }
+  return `${i ? '' : 'M' + vertice(0, 39.5)}Q${vertice(0.5, 46)} ${vertice(1, 39.5)}`
+}).join('')
+---
+
+<section class="certificado">
+  <svg class="sello" viewBox="0 0 88 88" aria-hidden="true">
+    <path d={sello} />
+    <circle cx="44" cy="44" r="34" />
+    {categoria ? (
+      <>
+        <text x="44" y="48" font-size="21">ENS</text>
+        {niveles.map((_, i) => (
+          <rect class:list={[i >= nivel && 'vacio']} x={27.5 + i * 11.5} y="56" width="10" height="4" rx="2" />
+        ))}
+      </>
+    ) : (
+      <>
+        <text x="44" y="42" font-size="17">ISO</text>
+        <text x="44" y="59" font-size="17">27001</text>
+      </>
+    )}
+  </svg>
+  <div class="cabecera">
+    <h2>{titular ? titular + ' tenía' : 'Tenía'} el certificado {norma}</h2>
+    <p>{detalle}</p>
+  </div>
+  <svg
+    class="vigencia"
+    width="100%"
+    height="82"
+    role="img"
+    aria-label={`En vigor desde el ${fecha(desde)}${hasta ? ' hasta el ' + fecha(hasta) : ', sin fecha de fin conocida'}. ${suceso}.`}
+  >
+    <text class="hito" {x} y="14" text-anchor={ancla}>{suceso}</text>
+    <line class="resto" class:list={[!hasta && 'abierta']} x1={x} x2="100%" y1="44" y2="44" />
+    <line class="cumplido" x1="0" x2={x} y1="44" y2="44" />
+    <line class="aguja" x1={x} x2={x} y1="22" y2="44" />
+    <circle cx={x} cy="44" r="7" />
+    <text x="0" y="76">Desde {fecha(desde, true)}</text>
+    <text x="100%" y="76" text-anchor="end">{hasta ? 'Hasta ' + fecha(hasta, true) : 'No consta el fin'}</text>
+  </svg>
+  <dl>
+    <div>
+      <dt>Qué cubre</dt>
+      <dd>{cubre}</dd>
+    </div>
+    <div>
+      <dt>¿Incluía lo atacado?</dt>
+      <dd><strong>{incluia}.</strong> {nota}</dd>
+    </div>
+  </dl>
+  <p class="enlaces">
+    <Externo href={url}>Ver la fuente</Externo>
+    <a href="/criterios/#certificados">Qué significa un certificado</a>
+  </p>
+</section>

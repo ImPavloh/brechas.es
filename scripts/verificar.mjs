@@ -91,11 +91,16 @@ for (const s of sanciones) {
 for (const c of certificaciones) {
   enlaceWeb(c.url)
   const caso = brechas.find((b) => slug(b) === slug(c))
-  const dia = caso.incidente ?? caso.fecha
-  assert(c.desde <= dia, 'Certificado posterior al incidente en ' + slug(c))
-  assert(!c.hasta || c.hasta >= dia, 'Certificado caducado antes del incidente en ' + slug(c))
-  for (const parte of [c.norma, c.categoria, c.titular])
-    assert(!parte || c.texto.includes(parte), `Falta «${parte}» en el certificado de ${slug(c)}`)
+  // Si solo consta el mes, el certificado tiene que estar en vigor el mes entero.
+  const [inicio, fin] =
+    c.momento.length === 7 ? [c.momento + '-01', c.momento + '-31'] : [c.momento, c.momento]
+  assert(c.desde <= inicio, 'Certificado posterior al incidente en ' + slug(c))
+  assert(!c.hasta || c.hasta >= fin, 'Certificado caducado antes del incidente en ' + slug(c))
+  assert(c.momento <= c.fecha, 'Incidente posterior al aviso en el certificado de ' + slug(c))
+  assert(
+    !caso.incidente || c.momento === caso.incidente,
+    'Otro día del incidente en el certificado de ' + slug(c),
+  )
 }
 // Algunos programas de correo cortan los enlaces más largos.
 for (const b of brechas) {
