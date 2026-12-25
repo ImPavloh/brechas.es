@@ -51,7 +51,7 @@ export interface Certificacion {
   norma: 'ENS' | 'ISO 27001'
   /** Solo en el ENS. */
   categoria: 'BÁSICA' | 'MEDIA' | 'ALTA' | null
-  /** Proveedor certificado, o null si es la propia entidad. */
+  /** Proveedor o filial con el certificado, o null si es la propia entidad. */
   titular: string | null
   desde: string
   hasta: string | null

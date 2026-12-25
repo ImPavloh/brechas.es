@@ -111,16 +111,17 @@ const indice = [
     </p>
     <h2 id="certificados">Qué dicen los certificados de seguridad</h2>
     <p>
-      Algunas fichas indican si la entidad, o el proveedor atacado, tenía un certificado del Esquema
+      Algunas fichas indican si la entidad, una filial o el proveedor atacado tenía un certificado del Esquema
       Nacional de Seguridad (ENS) o de la norma ISO 27001. <strong>Solo lo ponemos si una fuente da una
       fecha anterior al incidente</strong>: el
       {' '}<Externo href="https://ens.ccn.cni.es/registro-de-certificados-ens/">registro oficial del ENS</Externo>,
-      el propio certificado o una resolución. Si solo lo alega la empresa, sin fechas, no lo recogemos.
+      el propio certificado o una resolución. Si no se sabe cuándo ocurrió, usamos el día en que se conoció.
+      Si solo lo alega la empresa, sin fechas, no lo recogemos.
     </p>
     <p>
-      <strong>Un certificado cubre unos sistemas concretos, no a toda la entidad.</strong> Por eso contamos
-      qué incluye y si se sabe que abarcaba lo atacado. El alcance puede haber cambiado al renovarlo. La
-      categoría del ENS (básica, media o alta) depende del daño que causaría un incidente.
+      <strong>Un certificado cubre unos sistemas concretos, no a toda la entidad.</strong> Lo
+      indicamos aunque no conste que abarcara lo atacado, y contamos qué incluye. El alcance puede haber
+      cambiado al renovarlo. La categoría del ENS (básica, media o alta) depende del daño que causaría un incidente.
     </p>
     <p>
       Tenerlo no impide una brecha ni prueba que se protegieran bien los datos. La AEPD lo recordó al
@@ -130,8 +131,8 @@ const indice = [
     </p>
     <p>
       <strong>Si una ficha no menciona ninguno, no significa que la entidad no lo tuviera.</strong> El
-      registro del ENS solo muestra los certificados en vigor y no hemos encontrado uno equivalente para
-      la ISO 27001.
+      registro del ENS no guarda los certificados antiguos y no hemos encontrado uno equivalente para la
+      ISO 27001.
     </p>
     <h2 id="riesgo">Cómo estimamos el riesgo</h2>
     <p>
