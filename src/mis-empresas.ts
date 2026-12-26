@@ -192,17 +192,23 @@ function pintar() {
   )
 }
 
+/** Encaja con el nombre o el identificador si contiene lo escrito tal cual o todas sus palabras. */
+function coincide(texto: string) {
+  const buscado = limpiar(texto)
+  const encaja = contiene(palabras(texto))
+  return (e: Empresa) => e.texto.includes(buscado) || e.id.includes(buscado) || encaja(e.texto)
+}
+
 /** Primero las que empiezan por lo escrito y después las que lo contienen. */
 function encontrar(texto: string) {
   const buscado = limpiar(texto)
   if (!buscado) return []
-  const encaja = contiene(palabras(texto))
   const guardadas = new Set(leerMias())
   const libres = catalogo.filter((e) => !guardadas.has(e.id))
   const empieza = (e: Empresa) =>
     e.texto.startsWith(buscado) ? 0 : e.texto.includes(' ' + buscado) ? 1 : 2
   return libres
-    .filter((e) => e.texto.includes(buscado) || e.id.includes(buscado) || encaja(e.texto))
+    .filter(coincide(texto))
     .sort((a, b) => empieza(a) - empieza(b) || a.nombre.localeCompare(b.nombre, lang))
 }
 
@@ -213,7 +219,7 @@ function buscar() {
   let aviso = ''
   let lista = encontradas.slice(0, maximo)
   if (texto && !encontradas.length) {
-    const ya = mias().find((e) => e.texto.includes(limpiar(texto)))
+    const ya = mias().find(coincide(texto))
     if (ya) aviso = t(`${ya.nombre} ya está en tu lista.`, `${ya.nombre} ja és a la teva llista.`)
     else {
       lista = parecidos(texto, catalogo)
