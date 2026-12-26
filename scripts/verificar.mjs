@@ -163,7 +163,7 @@ for (const ca of [false, true]) {
   descriptions.clear()
   for (const b of local.brechas)
     verificarTextos(
-      conMarca(tituloBrecha(b, ca)),
+      conMarca(tituloBrecha(b, ca, local.historial.get(b.empresa).length)),
       descripcionBrecha(b, ca),
       (ca ? '/ca/bretxa/' : '/brecha/') + slug(b) + '/',
     )

@@ -276,5 +276,12 @@ export function textosListado(
   const enEspana = titulo + t(' en España', ' a Espanya')
   const pagina =
     filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
+  if (vista === 'brechas' && !detalle && !filtros.q) {
+    const anio = new Date().getFullYear()
+    return { titulo, pagina: t(`Últimas brechas de seguridad en España (${anio})`, `Últimes bretxes de seguretat a Espanya (${anio})`), total, descripcion }
+  }
+  if (filtros.sector && pagina.length > limites.titulo) {
+    return { titulo, pagina: pagina.replace(t(' de seguridad', ' de seguretat'), ''), total, descripcion }
+  }
   return { titulo, pagina, total, descripcion }
 }
