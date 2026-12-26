@@ -1,6 +1,7 @@
 // «Mis empresas»: cruza las que has marcado con el registro. La lista no sale del navegador.
 // Los logos salen de una sola imagen con todos: pedirlos sueltos revelaría qué empresas ha marcado cada persona.
 import type { RegistroCliente } from 'virtual:registro-estatico'
+import { contiene, palabras } from './data/busqueda'
 import { datosCruzables } from './data/cruce'
 import { guardarMias, leerMias } from './data/mias'
 import { columnas, posicion, rutaMosaico } from './data/mosaico'
@@ -195,12 +196,13 @@ function pintar() {
 function encontrar(texto: string) {
   const buscado = limpiar(texto)
   if (!buscado) return []
+  const encaja = contiene(palabras(texto))
   const guardadas = new Set(leerMias())
   const libres = catalogo.filter((e) => !guardadas.has(e.id))
   const empieza = (e: Empresa) =>
     e.texto.startsWith(buscado) ? 0 : e.texto.includes(' ' + buscado) ? 1 : 2
   return libres
-    .filter((e) => e.texto.includes(buscado) || e.id.includes(buscado))
+    .filter((e) => e.texto.includes(buscado) || e.id.includes(buscado) || encaja(e.texto))
     .sort((a, b) => empieza(a) - empieza(b) || a.nombre.localeCompare(b.nombre, lang))
 }
 

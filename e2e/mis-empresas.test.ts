@@ -49,6 +49,14 @@ test('sin datos conocidos no muestra un cero', async () => {
   $('#resultados [data-anadir="iberdrola"]').click()
 })
 
+test('encuentra una entidad en catalán y sin escribir su nombre entero', () => {
+  for (const texto of ['ayuntamiento ejido', 'ajuntament ejido']) {
+    escribir($<HTMLInputElement>('#empresa'), texto)
+    expect($('#resultados button').textContent).toBe('Ayuntamiento de El Ejido')
+    expect($('#estado').textContent).toBe('')
+  }
+})
+
 test('quitarla vacía la lista', () => {
   $('[data-quitar="iberdrola"]').click()
   expect(localStorage.getItem('mis-empresas')).toBeNull()
