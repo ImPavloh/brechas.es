@@ -17,6 +17,7 @@ import {
 import { riesgos, type Distintivos, type Riesgo, type Empresa } from './data/registro'
 import { contiene, normalizar, palabras } from './data/busqueda'
 import { filasBrechas, filasEmpresas, gruposExplorar, pestanas } from './data/filas'
+import { categoriaPorClave, expone } from './data/categorias'
 import { enCa, sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
@@ -37,6 +38,7 @@ const filtrosSelect = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const year = campo<HTMLSelectElement>('year')
 const risk = campo<HTMLSelectElement>('risk')
 const sector = campo<HTMLSelectElement>('sector')
+const dato = campo<HTMLSelectElement>('dato')
 const reiteradas = campo<HTMLInputElement>('repite')
 
 interface BrechaLocal extends Distintivos {
@@ -46,6 +48,8 @@ interface BrechaLocal extends Distintivos {
   riesgo: Riesgo
   /** Clave del sector, como en la URL. */
   sector: string
+  /** Letras de los datos expuestos, como «dneo». */
+  letras: string
   resumen: string
   revisar: boolean
   texto: string
@@ -69,7 +73,7 @@ export function iniciar(indice: Promise<RegistroCliente | null>) {
       const clavesSector = raw.e.map((e) => claveSector(e[6]))
       const brechas: BrechaLocal[] = new Array(raw.b.length)
       for (let i = 0; i < raw.b.length; i++) {
-        const [ei, fechaIso, riesgoIdx, resumen, extraNorm, revisar] = raw.b[i]
+        const [ei, fechaIso, riesgoIdx, resumen, extraNorm, revisar, letras] = raw.b[i]
         const [id, nombre, ibex35, gran_empresa, publica, participacion_publica] = raw.e[ei]
         conteo[ei]++
         if (!ultima[ei]) ultima[ei] = fechaIso
@@ -83,6 +87,7 @@ export function iniciar(indice: Promise<RegistroCliente | null>) {
           fecha: fechaIso,
           riesgo: riesgos[riesgoIdx],
           sector: clavesSector[ei],
+          letras,
           resumen,
           revisar: !!revisar,
           texto: `${normalizar(`${nombre} ${id} ${resumen}`)} ${extraNorm}`,
@@ -135,11 +140,13 @@ function filtrosFormulario(): Filtros {
 
 function filtrarLocal(datos: DatosLocales, filtros: Filtros) {
   const buscadas = palabras(filtros.q)
+  const categoria = categoriaPorClave(filtros.dato)
   const filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
     if (filtros.anio && !b.fecha.startsWith(filtros.anio)) continue
     if (filtros.riesgo && b.riesgo !== filtros.riesgo) continue
     if (filtros.sector && b.sector !== filtros.sector) continue
+    if (categoria && !expone(b.letras, categoria)) continue
     if (filtros.reiteradas && !datos.repetidas.has(b.empresa)) continue
     if (!contiene(b.texto, buscadas)) continue
     filtradas.push(b)
@@ -167,7 +174,8 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   let resultadosHtml: string
   if (!recuento[vista]) {
     const sinFiltros =
-      filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
+      filtros.q &&
+      (filtros.anio || filtros.riesgo || filtros.sector || filtros.dato || filtros.reiteradas)
         ? filtrarLocal(datos, { q: filtros.q }).length
         : filtradas.length
     resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento, ca)
@@ -368,6 +376,7 @@ export function alVolver() {
   year.value = estado.anio ?? ''
   risk.value = estado.riesgo ? clave(estado.riesgo) : ''
   sector.value = estado.sector ?? ''
+  dato.value = estado.dato ?? ''
   reiteradas.checked = !!estado.reiteradas
   fijarOrden(vista === 'brechas' ? estado.orden : undefined)
   void actualizar(false, true, { vista, filtros: estado })

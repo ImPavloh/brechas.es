@@ -66,6 +66,22 @@ test('los filtros llevan a su URL canónica', async () => {
   await comoElServidor()
 })
 
+test('el filtro por tipo de dato coincide con el servidor', async () => {
+  $('#limpiar').click()
+  await hasta(() => location.pathname + location.search === '/brechas/')
+  $<HTMLSelectElement>('#dato').value = 'dni-o-pasaporte'
+  $('#filtros').dispatchEvent(new Event('change', { bubbles: true }))
+  await hasta(() => location.pathname === '/brechas/dato-dni-o-pasaporte/')
+  expect(fichas().length).toBeGreaterThan(0)
+  await comoElServidor()
+
+  $<HTMLSelectElement>('#dato').value = 'salud'
+  $('#filtros').dispatchEvent(new Event('change', { bubbles: true }))
+  await hasta(() => location.pathname === '/brechas/dato-salud/')
+  expect(fichas().length).toBeGreaterThan(0)
+  await comoElServidor()
+})
+
 test('al cambiar de pestaña, «Explora el registro» enlaza a las listas de esa vista', async () => {
   $('#limpiar').click()
   await hasta(() => location.pathname === '/brechas/')
@@ -79,6 +95,7 @@ test('al cambiar de pestaña, «Explora el registro» enlaza a las listas de esa
 
 test('sin resultados propone la empresa parecida', async () => {
   $('#limpiar').click()
+  await hasta(() => location.pathname + location.search === '/brechas/')
   escribir($<HTMLInputElement>('#buscar'), 'iberdola')
   const sugerencia = await hasta(() => document.querySelector('#empty .sugerencia a'))
   expect(sugerencia.getAttribute('href')).toBe('/empresa/iberdrola/')

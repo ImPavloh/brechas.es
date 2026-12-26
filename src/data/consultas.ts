@@ -1,4 +1,5 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
+import { categoriaPorClave, expone } from './categorias'
 import { contiene, normalizar, palabras } from './busqueda'
 import { filasBrechas, filasEmpresas, gruposExplorar } from './filas'
 import { sinResultados } from './sin-resultados'
@@ -90,19 +91,22 @@ export async function filtrar(filtros: Filtros, ca = false) {
 
 function filtrarEn(
   idx: Indice,
-  { anio, riesgo, sector: clave, reiteradas, q, orden }: Filtros,
+  { anio, riesgo, sector: clave, dato, reiteradas, q, orden }: Filtros,
 ): Entrada[] {
   const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
+  const categoria = categoriaPorClave(dato)
   if (clave && !sector) return []
+  if (dato && !categoria) return []
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
-  if (!riesgo && !sector && !reiteradas && !buscadas.length) return ordenar(origen, orden)
+  if (!riesgo && !sector && !categoria && !reiteradas && !buscadas.length) return ordenar(origen, orden)
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
+      (!categoria || expone(b.letras, categoria)) &&
       (!repetidas || repetidas.has(b.empresa)) &&
       (!buscadas.length || contiene(textoDe(b), buscadas)),
   )
@@ -124,7 +128,8 @@ export async function listado(vista: Vista, filtros: Filtros, ca = false) {
   if (!recuento[vista]) {
     const todas = await empresas(ca)
     const sinFiltros =
-      filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
+      filtros.q &&
+      (filtros.anio || filtros.riesgo || filtros.sector || filtros.dato || filtros.reiteradas)
         ? (await filtrar({ q: filtros.q }, ca)).length
         : brechas.length
     resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca)

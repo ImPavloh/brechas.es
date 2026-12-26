@@ -8,6 +8,7 @@ import {
   type Recuento,
   type Vista,
 } from './filtros'
+import { categoriasDato, claveDeCategoria } from './categorias'
 import { claveSector, elegirIdioma, nivel, localizar, sectorLocal } from './idioma'
 import { esc } from './html'
 import {
@@ -43,7 +44,7 @@ export function pestanas(actual: Vista, filtros: Filtros, recuento: Recuento, ca
     .join('')
 }
 
-/** Los enlaces a las listas de cada año, riesgo y sector, con lo que hay en ellas. Sin las vacías. */
+/** Los enlaces a las listas de cada año, riesgo, sector y dato, con lo que hay en ellas. Sin las vacías. */
 export function gruposExplorar(
   vista: Vista,
   sectores: string[],
@@ -58,6 +59,7 @@ export function gruposExplorar(
     Sector: sectores
       .map((s): [string, Filtros] => [sectorLocal(s, ca), { sector: claveSector(s) }])
       .sort(([a], [b]) => a.localeCompare(b, ca ? 'ca' : 'es')),
+    [t('Datos', 'Dades')]: categoriasDato.map((c) => [ca ? c.ca : c.es, { dato: claveDeCategoria(c) }]),
     Historial: [[t('Con más de una brecha', 'Amb més d’una bretxa'), { reiteradas: true }]],
   }
   const enlace = ([texto, filtros]: [string, Filtros]) => {

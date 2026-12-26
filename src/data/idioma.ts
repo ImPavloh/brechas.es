@@ -1,3 +1,4 @@
+import { categoriasDato, claveDeCategoria, enClave } from './categorias.ts'
 import type { Riesgo } from './registro.ts'
 
 // Las claves y los identificadores del registro son estables. Solo se traducen los
@@ -62,21 +63,19 @@ export const sectoresCa = new Map(
 export const sectorLocal = (nombre: string, ca: boolean) =>
   ca ? (sectoresCa.get(nombre) ?? nombre) : nombre
 
-export const claveSector = (sector: string) =>
-  sector
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+export const claveSector = enClave
 
-const filtrosCa = [
+const filtrosCa: string[][] = [
   ['reiteradas', 'reiterades'],
   ...Object.entries(riesgosCa).map(([es, ca]) => [
     'riesgo-' + claveSector(es),
     'risc-' + claveSector(ca),
   ]),
   ...Array.from(sectoresCa, ([es, ca]) => ['sector-' + claveSector(es), 'sector-' + claveSector(ca)]),
+  ...categoriasDato.map((categoria) => [
+    'dato-' + claveDeCategoria(categoria),
+    'dada-' + claveDeCategoria(categoria, true),
+  ]),
 ]
 
 const diccionario = (invertir: boolean) => {
