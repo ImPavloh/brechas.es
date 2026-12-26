@@ -3,6 +3,7 @@ import type { Riesgo } from './registro.ts'
 // Las claves y los identificadores del registro son estables. Solo se traducen los
 // segmentos de navegación, nunca los nombres de las entidades ni la consulta.
 export const seccionesCa = {
+  '2026': '2026',
   brechas: 'bretxes',
   brecha: 'bretxa',
   empresas: 'empreses',

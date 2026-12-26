@@ -222,9 +222,27 @@ export default defineConfig({
       hooks: { 'astro:build:done': (salida) => estilos(salida, hash(codigoTema), versionBuild) },
     },
     {
-      name: 'mosaico-logos',
+      name: 'imagenes-del-registro',
       hooks: {
         'astro:server:setup': ({ server }) => {
+          for (const ca of [false, true]) {
+            const base = ca ? '/ca/2026' : '/2026'
+            for (const [ruta, vertical] of [
+              [base + '/resumen.png', true],
+              ['/og' + base + '.png', false],
+            ]) {
+              server.middlewares.use(ruta, async (_, res, next) => {
+                try {
+                  const { laminaAnual } = await import('./scripts/lamina-anual.mjs')
+                  const imagen = laminaAnual(registroDelBuild().brechas, ca, vertical)
+                  res.setHeader('Content-Type', 'image/png')
+                  res.end(imagen)
+                } catch (error) {
+                  next(error)
+                }
+              })
+            }
+          }
           server.middlewares.use(rutaMosaico, async (_, res, next) => {
             try {
               const { mosaico } = await import('./scripts/mosaico.mjs')

@@ -29,6 +29,8 @@ interface Props {
   /** La entidad de la página es un organismo público: cuelga de «Instituciones». */
   institucion?: boolean
   imagePath?: string
+  /** Cabecera compacta de la edición anual. */
+  anuario?: boolean
   dataset?: { periodo: string; fuentes: string[]; licencia: string; archivos: [string, string][] }
   /** Incluye el script de transición del logo en listas y portada. */
   transiciones?: boolean
@@ -38,6 +40,7 @@ interface Props {
 
 const { title, description, noindex, article, items, revision, dataset, transiciones, sprite } = Astro.props
 const { company, institucion, modified = revision, imagePath, sources = article?.sources } = Astro.props
+const { anuario } = Astro.props
 const origin = Astro.site!.origin
 const error = Astro.response.status === 404 || /^\/404\/?$/.test(Astro.url.pathname)
 const { ca, lang, t, enlace } = idioma(error ? { pathname: Astro.originPathname } : Astro.url)
@@ -217,6 +220,7 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
       [t('Sanciones', 'Sancions'), '/sanciones/'],
       [t('Plazos', 'Terminis'), '/plazos/'],
       [t('Estadísticas', 'Estadístiques'), '/estadisticas/', 'cifras'],
+      [t('Informe de 2026', 'Informe del 2026'), '/2026/', 'calendar'],
       [t('Fallos de seguridad', 'Errors de seguretat'), '/cve/', 'fallo'],
     ],
   ],
@@ -302,7 +306,7 @@ const actual = (href: string) =>
       </>
     )}
   </head>
-  <body>
+  <body class:list={{ anuario }}>
     {sprite && (
       <svg class="sr" aria-hidden="true">
         {iconosLista.map((name) => (
@@ -323,7 +327,7 @@ const actual = (href: string) =>
     <a class="skip" href="#contenido">
       {t('Saltar al contenido', 'Ves al contingut')}
     </a>
-    <header class="frame lateral">
+    <header class:list={['frame', anuario ? 'cabecera-anual' : 'lateral']}>
       <a href={enlace('/')} class="brand">
         <Huella id="huella-g" width={30} height={32} />
         brechas.es
@@ -337,11 +341,12 @@ const actual = (href: string) =>
         </svg>
         {t('Català', 'Castellano')}
       </a>
-      <button class="abrir-menu" type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú')}>
+      <slot name="acciones" />
+      <button class="abrir-menu" hidden={anuario} type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú')}>
         <Icon name="menu" size={22} />
       </button>
       {/* En escritorio está siempre a la vista. En pantallas menores es un popover, sin JavaScript. */}
-      <div id="menu" popover>
+      <div id="menu" popover hidden={anuario}>
         <button
           class="cerrar-menu"
           type="button"

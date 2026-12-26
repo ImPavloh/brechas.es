@@ -4,6 +4,7 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
+import { laminaAnual } from './lamina-anual.mjs'
 import { mosaico } from './mosaico.mjs'
 import { columnas, rutaMosaico } from '../src/data/mosaico.ts'
 import { guiasCa } from '../src/data/guias-ca.ts'
@@ -386,6 +387,13 @@ export async function tarjetas({ dir, registro }) {
       while (indiceTarjeta < tareas.length) await guardar(tareas[indiceTarjeta++])
     }),
   )
+
+  // El informe tiene una portada horizontal y una lámina vertical descargable.
+  for (const ca of [false, true]) {
+    const base = ca ? 'ca/2026' : '2026'
+    await writeFile(new URL('og/' + base + '.png', dir), laminaAnual(registro.brechas, ca, false))
+    await writeFile(new URL(base + '/resumen.png', dir), laminaAnual(registro.brechas, ca, true))
+  }
 
   // Los logos ya están leídos. Respeta el orden del índice: define la posición de cada empresa.
   const firmas = await Promise.all(empresas.map(({ id }) => firmaLogo(id)))

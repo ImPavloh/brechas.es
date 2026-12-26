@@ -27,6 +27,7 @@ export const GET: APIRoute = ({ site }) => {
   const ultima = reciente(brechas)
   const paths: [string, string?][] = [
     ['/', ultima],
+    ['/2026/', reciente(porAnio.get('2026') ?? [])],
     ...[
       '/avisar/',
       '/aviso-legal/',

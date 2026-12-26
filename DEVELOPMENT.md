@@ -45,6 +45,12 @@ La tabla privada `traducciones` guarda cada texto una vez y usa el original comp
 
 La primera publicación con catalán requiere aplicar el esquema y los textos a D1 con `bun run datos --remoto` antes de que Workers Builds lea el registro. Esta orden también actualiza el índice bilingüe en KV. Para trabajar en local basta `bun run datos`. El repositorio público solo contiene las traducciones usadas en `muestra/`.
 
+## Informe anual de 2026
+
+Cada compilación genera `/2026/` y `/ca/2026/`, sus tarjetas sociales y las láminas verticales en `resumen.png`. El informe toma las fichas del registro público por fecha de aviso o publicación. Cada ficha aporta un trazo a la huella, incluso cuando varias corresponden al mismo incidente. Las medianas de tiempo desde la detección y desde el incidente usan solo los casos con fechas exactas para cada cálculo.
+
+Los recuentos se calculan en `src/data/anuario.ts`. El caso de Yotpo es una selección editorial con enlaces a las fichas del año. Para revisar el informe, prueba el cambio de idioma en `/2026/#cap-6` y ejecuta `bun test e2e/anuario.test.ts` tras compilar.
+
 ## Rendimiento e indexación
 
 La portada, las listas, el formulario y los errores 404 se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. El CSS se carga desde el propio sitio. La compilación calcula los hashes de los scripts de tema y transiciones. Las páginas estáticas solo autorizan el tema en `_headers`. El Worker autoriza además las transiciones en la portada y los listados. Los fragmentos de `X-Parcial` bloquean todos los scripts.

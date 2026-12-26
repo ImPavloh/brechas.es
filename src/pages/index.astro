@@ -48,6 +48,14 @@ const { brechas, empresas, instituciones } = recuento
         'Registre públic de bretxes de seguretat i\u00a0exposició de dades personals a Espanya',
       )}</span>
     </h1>
+    <a class="enlace-anual" href={enlace('/2026/')}>
+      <svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <path stroke="#ff6c92" d="M2 12C2 4 9 1 14 3" />
+        <path stroke="#ffbc68" d="M5 16C8 11 5 7 11 7S14 13 18 17M18 5Q21 8 20 12" />
+        <path stroke="#aa9fff" d="M8 19Q11 15 11 11M13 16l2 4" />
+      </svg>
+      {t('La huella de 2026', 'L’empremta del 2026')} <Icon name="arrow" />
+    </a>
   </section>
   <Graves brechas={graves} />
   <section aria-label={t('Últimas brechas', 'Últimes bretxes')} id="registro">

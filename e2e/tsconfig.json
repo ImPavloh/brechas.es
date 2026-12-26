@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["**/*"],
+  "include": ["**/*", "../src/env.d.ts"],
   "exclude": [],
   "compilerOptions": { "types": ["bun"], "lib": ["ESNext", "DOM", "DOM.Iterable"] }
 }

@@ -57,6 +57,24 @@
   letter-spacing: -0.024em;
   text-wrap: balance;
 }
+.intro .enlace-anual {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin: 20px auto -12px;
+  padding: 0 16px;
+  border: 1px solid #aa9fff75;
+  border-radius: 40px;
+  background: #25194a;
+  color: #fff8f1;
+  text-decoration: none;
+  font-weight: 550;
+  font-size: 15px;
+}
+.intro .enlace-anual:hover {
+  color: #ffbc68;
+}
 .todas {
   display: flex;
   align-items: center;

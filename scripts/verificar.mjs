@@ -223,6 +223,7 @@ if (host) {
   const castellano = [
     ...listas.keys(),
     ...brechas.map((b) => `/brecha/${slug(b)}/`),
+    '/2026/',
     '/manifiesto/',
     '/criterios/',
     '/aviso-legal/',
@@ -420,6 +421,20 @@ if (host) {
     const bytes = Buffer.from(await preview.arrayBuffer())
     assert.equal(bytes.readUInt32BE(16), 1200, imagen)
     assert.equal(bytes.readUInt32BE(20), 630, imagen)
+    if (path === '/2026/') {
+      const casos = brechas.filter((b) => b.fecha.startsWith('2026-'))
+      assert.equal(contar(html, /data-mes="/g), 12, url)
+      for (const caso of casos) {
+        const ficha = enlace('/brecha/' + slug(caso) + '/')
+        assert(html.includes(`href="${ficha}"`), `${url} no enlaza a ${ficha}`)
+      }
+      const lamina = await pedir(url + 'resumen.png')
+      assert.equal(lamina.status, 200, url)
+      assert.equal(lamina.headers.get('content-type'), 'image/png', url)
+      const png = Buffer.from(await lamina.arrayBuffer())
+      assert.equal(png.readUInt32BE(16), 1080, url)
+      assert.equal(png.readUInt32BE(20), 1920, url)
+    }
     assert(!html.includes('noindex'), path)
     // Una entidad de HTML, como &amp;, cuenta como un solo carácter.
     const leer = (patron) => html.match(patron)?.[1].replace(/&#?\w+;/g, '&')
@@ -570,6 +585,8 @@ if (host) {
   }
   // Sin la barra final, la redirección es permanente.
   for (const path of [
+    '/2026/',
+    '/ca/2026/',
     '/cve/',
     '/guias/dni/',
     '/brechas/2026/',
