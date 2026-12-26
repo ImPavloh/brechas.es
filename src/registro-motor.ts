@@ -16,7 +16,7 @@ import {
 } from './data/filtros'
 import { riesgos, type Distintivos, type Riesgo, type Empresa } from './data/registro'
 import { contiene, normalizar, palabras } from './data/busqueda'
-import { filasBrechas, filasEmpresas, pestanas } from './data/filas'
+import { filasBrechas, filasEmpresas, gruposExplorar, pestanas } from './data/filas'
 import { enCa, sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
@@ -133,10 +133,9 @@ function filtrosFormulario(): Filtros {
   return leer('', new URLSearchParams(campos))!
 }
 
-function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
-  const porEmpresa = vista !== 'brechas'
+function filtrarLocal(datos: DatosLocales, filtros: Filtros) {
   const buscadas = palabras(filtros.q)
-  let filtradas: BrechaLocal[] = []
+  const filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
     if (filtros.anio && !b.fecha.startsWith(filtros.anio)) continue
     if (filtros.riesgo && b.riesgo !== filtros.riesgo) continue
@@ -145,7 +144,12 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
     if (!contiene(b.texto, buscadas)) continue
     filtradas.push(b)
   }
-  filtradas = ordenar(filtradas, filtros.orden)
+  return ordenar(filtradas, filtros.orden)
+}
+
+function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
+  const porEmpresa = vista !== 'brechas'
+  const filtradas = filtrarLocal(datos, filtros)
   const recuento = contar(filtradas)
   const { titulo, pagina, total, descripcion } = textosListado(
     vista,
@@ -164,7 +168,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   if (!recuento[vista]) {
     const sinFiltros =
       filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
-        ? datos.brechas.filter((b) => contiene(b.texto, buscadas)).length
+        ? filtrarLocal(datos, { q: filtros.q }).length
         : filtradas.length
     resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento, ca)
   } else if (porEmpresa) {
@@ -284,6 +288,13 @@ export async function actualizar(
     if (h1) h1.textContent = titulo
     document.getElementById('vistas')!.innerHTML = vistasHtml
     document.getElementById('resultados')!.innerHTML = resultadosHtml
+    if (!escribiendo)
+      document.getElementById('facetas')!.innerHTML = gruposExplorar(
+        vistaFinal,
+        datos.sectores,
+        (f) => filtrarLocal(datos, f),
+        ca,
+      )
     // La portada no lo tiene.
     const parrafo = document.getElementById('resumen-lista')
     if (parrafo) parrafo.textContent = resumen
