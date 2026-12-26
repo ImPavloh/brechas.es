@@ -65,6 +65,7 @@ const lema = t(
   'Registre públic de bretxes de seguretat i exposició de dades personals a Espanya',
 )
 const imageAlt = home ? 'brechas.es · ' + lema : article ? article.company + ' · ' + article.headline : title
+const telegram = 'https://t.me/brechas_es'
 const publisher = {
   '@type': 'Organization',
   '@id': origin + '/#organizacion',
@@ -73,7 +74,7 @@ const publisher = {
   logo: { '@type': 'ImageObject', url: origin + '/icon-512.png', width: 512, height: 512 },
   description: lema,
   publishingPrinciples: absolute('/criterios/'),
-  sameAs: [autor.github + '/brechas.es'],
+  sameAs: [autor.github + '/brechas.es', telegram],
   founder: {
     '@type': 'Person',
     name: autor.nombre,
@@ -230,6 +231,7 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
       [t('Guías', 'Guies'), '/guias/', 'salvavidas'],
       [t('Mis empresas', 'Les meves empreses'), '/mis-empresas/', 'marcador'],
       [t('Conectar tu IA', 'Connecta la teva IA'), '/conectar/', 'asistente'],
+      ['Canal de Telegram', telegram, 'telegram'],
       ['Canal RSS', '/rss.xml', 'rss'],
     ],
   ],

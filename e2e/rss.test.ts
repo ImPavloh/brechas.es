@@ -28,8 +28,9 @@ test('el canal da las fichas de la más nueva a la más antigua, sin repetir y c
   expect((await pedir(new URL(enlaces[0]).pathname)).status).toBe(200)
 })
 
-test('el menú enlaza el canal', async () => {
+test('el menú enlaza el RSS y el canal de Telegram', async () => {
   const html = await (await pedir('/')).text()
   const menu = html.slice(html.indexOf('id="menu"'), html.indexOf('</header>'))
   expect(menu).toContain('href="/rss.xml"')
+  expect(menu).toContain('href="https://t.me/brechas_es"')
 })
