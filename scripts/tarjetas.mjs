@@ -6,6 +6,7 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
 import { laminaAnual } from './lamina-anual.mjs'
 import { mosaico } from './mosaico.mjs'
+import { pintarFicha } from './tarjeta-ficha.mjs'
 import { columnas, rutaMosaico } from '../src/data/mosaico.ts'
 import { guiasCa } from '../src/data/guias-ca.ts'
 import { elegirIdioma, enCa, nivel as riesgoLocal, sectorLocal } from '../src/data/idioma.ts'
@@ -49,7 +50,11 @@ export async function tarjetas({ dir, registro }) {
     fuentesBuf.push(buf)
     if (!GlobalFonts.register(buf, family)) throw new Error('No se pudo cargar ' + family)
   }
-  const firmaBase = sha1(['og-v1-png8:', huellaBuf, ...fuentesBuf])
+  // El diseño de las fichas entra en la firma: al cambiarlo se renuevan sus tarjetas en caché.
+  const diseno = await Promise.all(
+    ['scripts/tarjeta-ficha.mjs', 'src/data/titular.ts'].map((archivo) => readFile(archivo)),
+  )
+  const firmaBase = sha1(['og-v2-png8:', huellaBuf, ...fuentesBuf, ...diseno])
   const huella = await loadImage(huellaBuf)
   const tinta = '#19191b'
   const gris = '#575759'
@@ -133,7 +138,7 @@ export async function tarjetas({ dir, registro }) {
       throw new Error('Titular demasiado largo para la tarjeta ' + value)
     }
 
-    return async function guardar({ path, categoria, titulo, pie, detalle, empresa }) {
+    return async function guardar({ path, categoria, titulo, pie, detalle, empresa, riesgo }) {
       const file = new URL('og' + path.slice(0, -1) + '.png', dir)
       await crearDirectorio(file)
       const nombreEmpresa = empresa ? historial.get(empresa)[0].nombre : ''
@@ -147,16 +152,35 @@ export async function tarjetas({ dir, registro }) {
         '\0',
         detalle,
         '\0',
+        riesgo ?? '',
+        '\0',
         nombreEmpresa,
         '\0',
         empresa ? await firmaLogo(empresa) : '',
       ])
       const enCache = join(carpetaCache, 'og-' + clave + '.png')
+      const exportar = () => {
+        const png8 = encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
+        return Promise.all([writeFile(file, png8), writeFile(enCache, png8)])
+      }
       try {
         await copyFile(enCache, file)
         return
       } catch {
         // No estaba en caché: se renderiza y se guarda para los siguientes builds.
+      }
+      if (riesgo) {
+        pintarFicha(ctx, {
+          huella,
+          marca: await marcaDe(empresa),
+          nombre: nombreEmpresa,
+          titulo,
+          aviso: pie,
+          riesgo,
+          etiqueta: categoria,
+          nivel: detalle,
+        })
+        return exportar()
       }
       ctx.fillStyle = '#fcfbf8'
       ctx.fillRect(0, 0, 1200, 630)
@@ -186,8 +210,7 @@ export async function tarjetas({ dir, registro }) {
       ctx.textAlign = 'right'
       texto(detalle, 1130, 572, '29px RegistroSans', tinta, 385)
       ctx.textAlign = 'left'
-      const png8 = encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
-      await Promise.all([writeFile(file, png8), writeFile(enCache, png8)])
+      return exportar()
     }
   }
 
@@ -233,11 +256,12 @@ export async function tarjetas({ dir, registro }) {
         : []),
       ...brechas.map((b) => ({
         path: '/brecha/' + slug(b) + '/',
-        categoria: t('Ficha de seguridad', 'Fitxa de seguretat'),
+        categoria: t('Riesgo estimado', 'Risc estimat'),
         titulo: b.titulo,
         pie: avisoDel(b.fecha, ca) + fecha(b.fecha, false, ca),
-        detalle: t('Riesgo estimado ', 'Risc estimat ') + riesgoLocal(b.riesgo, ca).toLowerCase(),
+        detalle: riesgoLocal(b.riesgo, ca).toLowerCase(),
         empresa: b.empresa,
+        riesgo: b.riesgo,
       })),
       ...empresas.map((e) => {
         const casos = historial.get(e.id)
