@@ -33,7 +33,7 @@ addEventListener('activate', (e) => {
       for (const clave of await caches.keys())
         if (clave.startsWith('sin-conexion-') && clave !== cache) await caches.delete(clave)
       // La página se pide a la vez que arranca el service worker, para no retrasarla.
-      // En Firefox, si la precarga falla, sale su página de error en lugar de la nuestra
+      // En Firefox, si la precarga falla, sale su página de error en lugar de la nuestra.
       const precarga = registration.navigationPreload
       await (navigator.userAgent.includes('Firefox/') ? precarga?.disable() : precarga?.enable())
       await clients.claim()
@@ -47,17 +47,31 @@ const guardado = async (clave, error) => {
   throw error
 }
 
+// El plazo cubre tanto la precarga del navegador como la petición del propio worker.
+const navegar = async (e) => {
+  const control = new AbortController()
+  let espera
+  try {
+    return await Promise.race([
+      (async () => (await e.preloadResponse) || fetch(e.request, { signal: control.signal }))(),
+      new Promise((_, rechazar) => {
+        espera = setTimeout(() => {
+          control.abort()
+          rechazar(new Error('Tiempo de espera agotado'))
+        }, 10000)
+      }),
+    ])
+  } catch (error) {
+    return guardado(/^\\/ca(?:\\/|$)/.test(new URL(e.request.url).pathname) ? catala : pagina, error)
+  } finally {
+    clearTimeout(espera)
+  }
+}
+
 addEventListener('fetch', (e) => {
   const { request } = e
   if (request.method !== 'GET') return
-  if (request.mode === 'navigate')
-    e.respondWith(
-      Promise.race([
-        (async () => (await e.preloadResponse) || fetch(request))(),
-        // Durante los partidos, algunos operadores dejan la conexión colgada
-        new Promise((_, rechazar) => setTimeout(rechazar, 10000)),
-      ]).catch((error) => guardado(/^\\/ca(?:\\/|$)/.test(new URL(request.url).pathname) ? catala : pagina, error)),
-    )
+  if (request.mode === 'navigate') e.respondWith(navegar(e))
   else if (/^\\/_astro\\/.+\\.(css|woff2)$/.test(new URL(request.url).pathname))
     e.respondWith(guardado(request).catch(() => fetch(request)))
 })

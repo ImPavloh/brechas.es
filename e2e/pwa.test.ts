@@ -61,15 +61,24 @@ test('sin red o si no responde, el service worker enseña la página sin conexi�
         }),
       ),
   }
-  new Function('addEventListener', 'skipWaiting', 'caches', 'fetch', 'setTimeout', codigoSw('prueba'))(
+  let plazo: number | undefined
+  let cancelada = false
+  const nombres = ['addEventListener', 'skipWaiting', 'caches', 'fetch', 'setTimeout', 'clearTimeout']
+  new Function(...nombres, codigoSw('prueba'))(
     (tipo: string, f: (e: unknown) => void) => (oyentes[tipo] = f),
     () => {},
     { open: async () => cache, match: async (r: string) => guardados.get(ruta(r))?.clone() },
-    (r: string) => {
+    (r: string, opciones?: RequestInit) => {
       if (red === 'bien') return pedir(r)
+      opciones?.signal?.addEventListener('abort', () => (cancelada = true))
       return red === 'cortada' ? Promise.reject(new TypeError('Sin red')) : new Promise(() => {})
     },
-    (f: () => void) => red === 'colgada' && f(),
+    (f: () => void, ms: number) => {
+      plazo = ms
+      if (red === 'colgada') queueMicrotask(f)
+      return 1
+    },
+    () => (plazo = undefined),
   )
   let instalado: Promise<unknown> | undefined
   oyentes.install({ waitUntil: (p: Promise<unknown>) => (instalado = p) })
@@ -83,20 +92,29 @@ test('sin red o si no responde, el service worker enseña la página sin conexi�
   expect(archivos.some((a) => a.endsWith('.css'))).toBe(true)
   expect(archivos.some((a) => a.endsWith('.woff2'))).toBe(true)
 
-  const responder = (url: string, mode: string) => {
+  const responder = (
+    url: string,
+    mode: string,
+    preloadResponse: Promise<Response | undefined> = Promise.resolve(undefined),
+  ) => {
     let respuesta: Promise<Response> | undefined
     oyentes.fetch({
       request: { method: 'GET', mode, url: base + url },
-      preloadResponse: Promise.resolve(undefined),
+      preloadResponse,
       respondWith: (p: Promise<Response>) => (respuesta = p),
     })
     return respuesta
   }
   expect(await (await responder('/brechas/', 'navigate'))!.text()).not.toContain('<h1>Sin conexión')
+  expect(plazo).toBeUndefined()
   // El resto de peticiones no pasa por el service worker.
   expect(responder('/datos/registro.json', 'cors')).toBeUndefined()
   for (red of ['cortada', 'colgada']) {
-    expect(await (await responder('/brechas/', 'navigate'))!.text()).toContain('<h1>Sin conexión')
+    const pagina = responder('/brechas/', 'navigate')
+    expect(plazo).toBe(10000)
+    expect(await (await pagina)!.text()).toContain('<h1>Sin conexión')
+    expect(cancelada).toBe(red === 'colgada')
+    expect(plazo).toBeUndefined()
     expect(await (await responder('/ca/bretxes/', 'navigate'))!.text()).toContain('<h1>Sense connexió')
     expect(
       (await responder(
@@ -105,4 +123,12 @@ test('sin red o si no responde, el service worker enseña la página sin conexi�
       ))!.status,
     ).toBe(200)
   }
+  red = 'colgada'
+  const pendiente = new Promise<Response>(() => {})
+  expect(await (await responder('/brechas/', 'navigate', pendiente))!.text()).toContain(
+    '<h1>Sin conexión',
+  )
+  const lista = Promise.resolve(new Response('Precarga'))
+  red = 'cortada'
+  expect(await (await responder('/brechas/', 'navigate', lista))!.text()).toBe('Precarga')
 })
